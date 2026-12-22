@@ -1,0 +1,24 @@
+# Troubleshooting
+
+**Windows protected your PC.** See [Getting started](GETTING_STARTED.md#windows-warns-me).
+
+**It is slow, or the picture is jerky.**
+1. Settings, Graphics: "In use now" has to show your graphics card, not the graphics in the processor. If it does not, choose "Fast card" and start again.
+2. Choose Low or Medium, or a lower resolution with the slider.
+3. Install the newest driver from NVIDIA, AMD or Intel. Laptops: plug in the charger.
+
+**No picture, or it stops while starting.** After two failed starts the game begins with the simplest graphics by itself. You can force that: make a shortcut to FACTORY LIFE.exe and add ` --safe-graphics` at the end of the target.
+
+**"The graphics driver was reset."** Your game was saved. Press Start again, then Continue. If it happens often, update the driver or choose a lower quality.
+
+**The mouse does not turn the view.** Click into the picture. After Esc, Windows needs a second before a game may take the mouse again.
+
+**A saved game is missing or damaged.** The game takes the newest good copy by itself and says so in the main menu. By hand: Load game, "Copies of …", choose one, choose a slot.
+
+**I want to back up my games, or take them to another computer.** Load game, Export writes a file. Import on the other side. Or copy the folder `%APPDATA%\FACTORY LIFE\saves`.
+
+**My games from the browser version.** Open the old version in the browser, Load game, Export. In the Windows version: Load game, Import.
+
+**No sound.** Settings, Sound. Then the volume mixer of Windows.
+
+**It still does not work.** Main menu, Community and support, Report a bug, and switch on the technical details. If the game does not start at all: the log is in `%APPDATA%\FACTORY LIFE\logs`. Send it to shahvaivik@gmail.com, and read it before: it should not contain anything private.

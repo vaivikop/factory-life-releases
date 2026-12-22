@@ -1,0 +1,48 @@
+name: "Feature request"
+description: "Suggest a feature"
+title: ""
+labels: ["feature-request"]
+body:
+  - type: markdown
+    attributes:
+      value: "What is missing? The name and the description are needed. Please leave out anything private: everybody can read this."
+  - type: textarea
+    id: description
+    attributes:
+      label: "How would it work?"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Which problem does it solve?"
+  - type: textarea
+    id: benefit
+    attributes:
+      label: "What would be better then?"
+  - type: input
+    id: priority
+    attributes:
+      label: "How important is it to you?"
+      description: "Nice to have / Important / I would play much more"
+  - type: textarea
+    id: more
+    attributes:
+      label: "Anything else?"
+  - type: input
+    id: version
+    attributes:
+      label: "Version"
+      description: "Shown at the bottom of the main menu, for example 1.1.0-rc.1"
+    validations:
+      required: true
+  - type: input
+    id: edition
+    attributes:
+      label: "Edition"
+      description: "Installed / Portable"
+  - type: textarea
+    id: system
+    attributes:
+      label: "Computer"
+      description: "Windows version, processor, memory, graphics. The game can fill this in"

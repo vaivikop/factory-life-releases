@@ -1,0 +1,35 @@
+name: "Saved game"
+description: "A saved game is missing, damaged or wrong"
+title: ""
+labels: ["save-system"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not delete anything yet: the folder keeps older copies. Please leave out anything private: everybody can read this."
+  - type: textarea
+    id: description
+    attributes:
+      label: "What happened to the saved game?"
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: "Did a copy under Load game, Copies help?"
+  - type: input
+    id: version
+    attributes:
+      label: "Version"
+      description: "Shown at the bottom of the main menu, for example 1.1.0-rc.1"
+    validations:
+      required: true
+  - type: input
+    id: edition
+    attributes:
+      label: "Edition"
+      description: "Installed / Portable"
+  - type: textarea
+    id: system
+    attributes:
+      label: "Computer"
+      description: "Windows version, processor, memory, graphics. The game can fill this in"
