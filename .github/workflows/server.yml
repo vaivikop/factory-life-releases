@@ -1,0 +1,58 @@
+# The sign-up server as the owner starts it: setup.sh, a real container, a mail, the link in it, a restart, and https
+name: Server
+on:
+  push: { paths: ['server/**', '.github/workflows/server.yml'] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      mail:
+        image: axllent/mailpit:latest
+        env: { MP_SMTP_AUTH_ACCEPT_ANY: 1, MP_SMTP_AUTH_ALLOW_INSECURE: 1 }
+        ports: ['1025:1025', '8025:8025']
+    defaults: { run: { working-directory: server, shell: 'bash -eo pipefail {0}' } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: setup.sh
+        run: |
+          printf '%s\n' https://api.example.com/ owner@example.com 172.17.0.1:1025 'a b@c:d/é' 45080 y n | sh setup.sh | tee out
+          grep -q 'mail account works' out
+          grep -q 'proxy_pass http://127.0.0.1:45080' out
+          [ "$(stat -c %a .env)" = 600 ]
+      - name: Only this server reaches the port, and nobody is root
+        run: |
+          ss -ltnH | grep ':45080' | tee ports
+          grep -q '127.0.0.1:45080' ports && ! grep -qE '(0\.0\.0\.0|\*|\[::\]):45080' ports
+          [ "$(docker compose exec -T api id -un)" = node ]
+          ! docker compose exec -T api touch /app/x
+      - name: Sign up, read the mail, open the link, download
+        run: |
+          S='Origin: https://vaivikop.github.io'
+          curl -sf -H "$S" -H 'Content-Type: application/json' -d '{"name":"Test Player","email":"test@example.com","pay":"yes","amount":399,"agree":true}' http://127.0.0.1:45080/api/join -D head
+          grep -qi 'access-control-allow-origin: https://vaivikop.github.io' head
+          curl -sf http://127.0.0.1:8025/view/latest.txt > mail
+          LINK=$(grep -oE '/d/[A-Za-z0-9_-]{32}' mail | head -1)
+          curl -sf "http://127.0.0.1:45080$LINK" | grep -q 'the workshop is yours'
+          TO=$(curl -s -o /dev/null -w '%{redirect_url}' -d file=FACTORY-LIFE-Setup.exe "http://127.0.0.1:45080$LINK/get")
+          echo "$TO"; curl -sfIL -o /dev/null "$TO"
+      - name: The list survives a new container
+        run: |
+          docker compose down
+          docker compose up -d --build
+          KEY=$(sed -n 's/^ADMIN_KEY=//p' .env)
+          for i in $(seq 20); do curl -sf http://127.0.0.1:45080/health && break; sleep 1; done
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:45080/admin/players)" = 401 ]
+          curl -sf -H "Authorization: Bearer $KEY" http://127.0.0.1:45080/admin/players | tee list
+          grep -q '"downloads":1' list
+      - name: https by itself
+        run: |
+          sed -i 's/^DOMAIN=.*/DOMAIN=localhost/; s/^COMPOSE_PROFILES=.*/COMPOSE_PROFILES=https/' .env
+          docker compose up -d
+          for i in $(seq 20); do curl -skf https://localhost/health && break; sleep 1; done
+          curl -skf https://localhost/health | grep -q '"ok":true'
+      - if: failure()
+        run: docker compose logs --tail 60

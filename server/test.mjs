@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, test } from 'node:test';
+import { cell, clean, start } from './server.mjs';
+
+const dir = mkdtempSync(join(tmpdir(), 'fl-api-'));
+const KEY = 'k'.repeat(32);
+const mails = [];
+let s, at;
+const body = {
+  name: 'Asha  Patel',
+  email: 'Asha@Example.com',
+  phone: '+91 98765-43210',
+  pay: 'yes',
+  amount: '399',
+  currency: 'INR',
+  agree: true,
+};
+const post = (path, b, o = {}) =>
+  fetch(at + path, {
+    method: 'POST',
+    redirect: 'manual',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(b),
+    ...o,
+  });
+const token = () => /\/d\/([\w-]{32})\n/.exec(mails.at(-1).text)[1];
+const admin = (path, o = {}) => fetch(at + path, { ...o, headers: { Authorization: `Bearer ${KEY}` } });
+
+before(async () => {
+  s = await start(
+    {
+      PUBLIC_URL: 'https://api.test/',
+      SITE_URL: 'https://site.test/game',
+      ADMIN_KEY: KEY,
+      DATA_DIR: dir,
+      MAIL_FROM: 'x@y.zz',
+      PORT: '0',
+      DOWNLOADS_PER_LINK: '2',
+    },
+    { sendMail: async (m) => void mails.push(m) },
+  );
+  at = `http://127.0.0.1:${s.address().port}`;
+});
+after(async () => {
+  s.closeAllConnections();
+  await new Promise((r) => s.close(r));
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('checks what people type', () => {
+  assert.deepEqual(clean(body).entry, {
+    name: 'Asha Patel',
+    email: 'asha@example.com',
+    phone: '+919876543210',
+    pay: 'yes',
+    amount: 399,
+    currency: 'INR',
+    news: 0,
+  });
+  assert.equal(clean({ ...body, phone: '' }).entry.phone, '');
+  for (const [k, v] of [
+    ['name', 'A'],
+    ['email', 'a@b'],
+    ['email', 'a b@c.de'],
+    ['phone', '12ab'],
+    ['pay', 'lots'],
+    ['amount', '-1'],
+    ['amount', ''],
+    ['agree', false],
+  ])
+    assert.ok(clean({ ...body, [k]: v }).wrong[k], `${k} ${v}`);
+  assert.equal(clean({ ...body, pay: 'no', amount: '' }).entry.amount, null);
+  assert.equal(cell('=1+1'), "'=1+1");
+  assert.equal(cell('+91987'), "'+91987");
+  assert.equal(cell('a,"b"'), '"a,""b"""');
+  assert.equal(cell(-5), '-5');
+});
+test('a sign-up brings a mail, the link gives the file as often as promised, and then no more', async () => {
+  const r = await post('/api/join', body);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('access-control-allow-origin'), 'https://site.test');
+  assert.equal(mails.length, 1);
+  assert.equal(mails[0].to.address, 'asha@example.com');
+  const t = token();
+  // mail programs open links by themselves: that uses nothing up
+  for (let i = 0; i < 5; i++) assert.equal((await fetch(`${at}/d/${t}`)).status, 200);
+  assert.match(await (await fetch(`${at}/d/${t}`)).text(), /2 downloads left/);
+  const get = () =>
+    fetch(`${at}/d/${t}/get`, {
+      method: 'POST',
+      redirect: 'manual',
+      body: new URLSearchParams({ file: 'FACTORY-LIFE-Setup.exe' }),
+    });
+  const f = await get();
+  assert.equal(f.status, 303);
+  assert.equal(
+    f.headers.get('location'),
+    'https://github.com/vaivikop/factory-life-releases/releases/latest/download/FACTORY-LIFE-Setup.exe',
+  );
+  assert.equal((await get()).status, 303);
+  assert.equal((await get()).status, 410);
+  assert.equal((await fetch(`${at}/d/${'x'.repeat(32)}`)).status, 410);
+});
+test('the same address keeps its first entry and gets a new link, at most four a day', async () => {
+  for (let i = 0; i < 4; i++) assert.equal((await post('/api/join', { ...body, name: 'Somebody Else' })).status, 200);
+  assert.equal(mails.length, 4);
+  const l = await (await admin('/admin/players')).json();
+  assert.equal(l.length, 1);
+  assert.equal(l[0].name, 'Asha Patel');
+  assert.equal(l[0].downloads, 2);
+});
+test('machines, nonsense and other files get nothing', async () => {
+  const n = mails.length;
+  assert.equal((await post('/api/join', { ...body, email: 'bot@x.yz', company: 'Bot' })).status, 200);
+  assert.equal((await post('/api/join', { ...body, email: 'nope' })).status, 422);
+  assert.equal(mails.length, n);
+  const t = token();
+  for (const file of ['../test.mjs', 'players.db', 'latest.yml'])
+    assert.equal(
+      (await fetch(`${at}/d/${t}/get`, { method: 'POST', body: new URLSearchParams({ file }) })).status,
+      404,
+    );
+  assert.equal((await fetch(`${at}/%2e%2e/.env`)).status, 404);
+});
+test('the list opens only with the key, and people can delete themselves', async () => {
+  assert.equal((await fetch(`${at}/admin/players`)).status, 401);
+  assert.equal((await fetch(`${at}/admin/players`, { headers: { Authorization: 'Bearer x' } })).status, 401);
+  const csv = await (await admin('/admin/players.csv')).text();
+  assert.match(csv, /Asha Patel,asha@example\.com,'\+919876543210,yes,399,INR/);
+  const t = token();
+  assert.equal((await fetch(`${at}/d/${t}/forget`, { method: 'POST' })).status, 200);
+  assert.deepEqual(await (await admin('/admin/players')).json(), []);
+  assert.equal((await fetch(`${at}/d/${t}`)).status, 410);
+});
+test('too many sign-ups from one place are slowed down', async () => {
+  let last;
+  for (let i = 0; i < 31; i++) last = await post('/api/join', { ...body, email: `p${i}@x.yz` });
+  assert.equal(last.status, 429);
+});

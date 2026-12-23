@@ -1,0 +1,49 @@
+# Easiest: sh setup.sh. By hand: fill in .env, then docker compose up -d --build
+name: factory-life
+
+services:
+  api:
+    build: .
+    image: factory-life-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # inside the container these two are always the same, whatever .env says
+      PORT: 8080
+      DATA_DIR: /data
+    ports:
+      # The outside port is the first number. 127.0.0.1 means that only this server itself reaches it, and
+      # whatever does https in front of it. BIND=0.0.0.0 in .env opens it to everybody, without encryption.
+      - '${BIND:-127.0.0.1}:${HOST_PORT:-45080}:8080'
+    volumes:
+      - players:/data
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/health']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    # It needs no rights and writes nowhere except into its volume
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    logging:
+      options: { max-size: 5m, max-file: '3' }
+
+  # https with a certificate of its own, for a server where nothing does that yet. COMPOSE_PROFILES=https in .env
+  # switches it on. It needs the ports 80 and 443, and DOMAIN has to point to this server.
+  https:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    depends_on: [api]
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to api:8080
+    ports: ['80:80', '443:443']
+    volumes:
+      - certificates:/data
+
+volumes:
+  # The list of players. "docker compose down" keeps it, "docker compose down -v" deletes it
+  players:
+  certificates:

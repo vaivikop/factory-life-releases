@@ -71,4 +71,4 @@ The easiest way is in the game: **Community and support** in the main menu. It f
 
 Made by Vaivik Shah. [Credits](CREDITS.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md)
 
-This place holds the game, its guides and the reports of players. The source code is not public. FACTORY LIFE is entertainment and a look into how factories work, not training for real machines.
+This place holds the game, its guides, the reports of players, and the small [server](server/README.md) behind the sign-up form. The source code of the game is not public. FACTORY LIFE is entertainment and a look into how factories work, not training for real machines.

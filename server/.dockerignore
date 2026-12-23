@@ -1,0 +1,8 @@
+node_modules
+data
+.env
+.env.example
+compose.yaml
+README.md
+setup.sh
+test.mjs
