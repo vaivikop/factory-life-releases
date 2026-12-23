@@ -25,7 +25,7 @@ body:
     id: version
     attributes:
       label: "Version"
-      description: "Shown at the bottom of the main menu, for example 1.1.0-rc.1"
+      description: "Shown at the bottom of the main menu, for example 1.2.0"
     validations:
       required: true
   - type: input

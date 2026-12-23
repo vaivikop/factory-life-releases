@@ -4,9 +4,19 @@
 
 *Start small. Build your factory. Automate your empire.*
 
+## Open beta
+
+**The game is open for everybody.** Free, no key, no registration, no account: download it, play, and say what you think. It can be played from the first order to the automatic factory. Beta means that few people have played it so far, that you will find faults, and that prices and pay will still change. Your saved games are meant to go on in later versions.
+
+**What helps most:**
+
+1. **Does it start?** Windows 10 and AMD graphics are not tested yet. [Tell me if it does not](https://github.com/vaivikop/factory-life-releases/issues/new?template=installation.yml)
+2. **Where did you get stuck or bored,** and after how many minutes? [Write a review](https://github.com/vaivikop/factory-life-releases/issues/new?template=gameplay_feedback.yml)
+3. **What went wrong?** [Report a bug](https://github.com/vaivikop/factory-life-releases/issues/new?template=bug_report.yml)
+
 ## Download
 
-### [Download FACTORY LIFE for Windows](https://vaivikop.github.io/factory-life-releases/)
+### [Download the open beta for Windows](https://vaivikop.github.io/factory-life-releases/)
 
 Free, for Windows 10 and 11, 64 bit. Or directly:
 
@@ -17,7 +27,7 @@ Free, for Windows 10 and 11, 64 bit. Or directly:
 
 These links always lead to the newest version. The game says in its main menu when there is a new one, and updates itself with one click.
 
-The files are not signed yet, so Windows shows a blue window the first time: [why, and how to check the file](GETTING_STARTED.md#windows-warns-me). Nothing else is needed: no account, no launcher, no internet.
+The files are not signed yet, so Windows shows a blue window the first time: [why, and how to check the file](GETTING_STARTED.md#windows-warns-me). **If Smart App Control is switched on in Windows 11, it blocks the game completely:** [what that means](TROUBLESHOOTING.md#smart-app-control-blocks-the-game). Nothing else is needed: no account, no launcher, no internet.
 
 ## Pictures from the game
 
@@ -42,7 +52,7 @@ All of them are unretouched, from the Windows version at the High level. The lar
 - **An office computer** with 15 programs, and an engineering studio that simulates your own hall
 - **Career, sandbox and challenges,** 26 research projects, a guide that explains everything new
 
-It is a **single-player** game. Playing together is [planned](ROADMAP.md), not built.
+It is a **single-player** game. Playing together is an [idea for later](ROADMAP.md), not built.
 
 ## Before you play
 

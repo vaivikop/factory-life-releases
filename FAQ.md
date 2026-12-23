@@ -1,10 +1,12 @@
 # Questions and answers
 
+**What does open beta mean?** Everybody can play, without a key or registration. The game is complete enough for a whole career, but few people have played it, so expect faults and changes. [What helps most](README.md#open-beta)
+
 **Does it cost anything?** No.
 
 **Do I need the internet or an account?** No. At the start it asks GitHub whether there is a new version, and you can switch that off. Everything else works without. Links in Community and support open your browser or mail program, when you click them.
 
-**Can I play with friends?** Not yet. It is planned for version 1.3.
+**Can I play with friends?** Not yet. It is an idea for later, without a date.
 
 **Which languages?** English. Amounts are shown in rupees or dollars.
 
@@ -15,6 +17,8 @@
 **Is my data collected?** No. [Privacy](PRIVACY.md)
 
 **Why does Windows warn me?** The game has no paid signature yet. [How to check the file](GETTING_STARTED.md#windows-warns-me)
+
+**Windows blocks it, and there is no "Run anyway"?** That is [Smart App Control](TROUBLESHOOTING.md#smart-app-control-blocks-the-game).
 
 **Will an update delete my games?** No. They are in your user folder, and older formats are taken over. Before the format changes, a copy is kept.
 

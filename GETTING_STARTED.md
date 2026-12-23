@@ -21,6 +21,8 @@ Windows shows **"Windows protected your PC"** for every program that has no paid
 2. Compare the result with `SHA256SUMS.txt` in the release. Every letter has to be the same.
 3. If it is, choose **More info** and **Run anyway**. If it is not, delete the file and download it again.
 
+If there is no **Run anyway**, it is [Smart App Control](TROUBLESHOOTING.md#smart-app-control-blocks-the-game).
+
 A checksum shows that the file arrived as it was published. It does not replace a signature. If your virus scanner names a **specific** threat, do not run the file, and please tell me.
 
 ## The first order

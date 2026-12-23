@@ -1,6 +1,6 @@
 # What has changed
 
-## 1.2.0 (2026-12-23)
+## 1.2.0 (2026-12-23), open beta
 
 - The second order is a choice, and one of the offers is a new product
 - The telephone rings: twelve kinds of calls, each with a decision
