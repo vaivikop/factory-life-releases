@@ -38,8 +38,8 @@ new=y
 if [ -f .env ]; then new=$(ask 'There is a .env already. Fill it in again? y or n' n); fi
 if [ "$new" = y ]; then
   say ''
-  say 'The public hostname that the tunnel has in Cloudflare, for example api.yourdomain.com'
-  domain=$(ask 'Address' | sed -e 's#^https*://##' -e 's#/.*$##')
+  say 'The public hostname that the tunnel has in Cloudflare'
+  domain=$(ask 'Address' api-factorylife.vaivik.in | sed -e 's#^https*://##' -e 's#/.*$##')
   case $domain in *.*) ;; *) say 'That is not an address'; exit 1 ;; esac
   say ''
   say 'The mail account that sends the links. Gmail needs an app password: https://myaccount.google.com/apppasswords'

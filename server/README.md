@@ -29,10 +29,10 @@ The script asks for the address, the mail account, the token and the folder for 
 
 | | |
 |---|---|
-| Hostname | `api.yourdomain.com` |
+| Hostname | `api-factorylife.vaivik.in` |
 | Service | `HTTP` and `factory-life-api:8080` |
 
-Then open `https://api.yourdomain.com/health` in a browser. It says `{"ok":true}`. **Send that address to Vaivik.** The website shows the form as soon as it knows the address.
+Then open `https://api-factorylife.vaivik.in/health` in a browser. It says `{"ok":true}`. **Send that address to Vaivik.** The website shows the form as soon as it knows the address.
 
 Without the script:
 
@@ -78,7 +78,7 @@ sh setup.sh
 
 | | |
 |---|---|
-| The list of players | `https://api.yourdomain.com/admin`, with the key from the script. Also as a table for Excel |
+| The list of players | `https://api-factorylife.vaivik.in/admin`, with the key from the script. Also as a table for Excel |
 | New version of this program | `git pull && docker compose up -d --build` |
 | Something is wrong | `docker compose logs --tail 50` |
 | Error 502 at Cloudflare | The service is not `factory-life-api:8080`, or the tunnel is in another network |
