@@ -28,7 +28,7 @@ services:
       options: { max-size: 10m, max-file: '3' }
 
   api:
-    build: { context: ., target: api }
+    build: { context: '${BUILD_CONTEXT:-.}', target: api }
     image: factory-life-api:latest
     container_name: factory-life-api
     restart: unless-stopped
@@ -63,7 +63,7 @@ services:
     logging: *logging
 
   backup:
-    build: { context: ., target: backup }
+    build: { context: '${BUILD_CONTEXT:-.}', target: backup }
     image: factory-life-backup:latest
     container_name: factory-life-backup
     restart: unless-stopped

@@ -163,5 +163,16 @@ jobs:
           for i in $(seq 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' factory-life-api)" = healthy ] && break; sleep 2; done
           KEY=$(jq -r '.[] | select(.name == "ADMIN_KEY").value' env.json)
           docker run --rm --network cloudflared-vaivik-net alpine wget -qO- --header "Authorization: Bearer $KEY" http://factory-life-api:8080/admin/feedback | grep 'still here'
+      - name: The compose file pasted into the web editor
+        run: |
+          docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}'
+          STACK=$(curl -sf -H "Authorization: Bearer $JWT" "$URL/stacks" | jq -r '.[0].Id')
+          curl -sf -X DELETE -H "Authorization: Bearer $JWT" "$URL/stacks/$STACK?endpointId=$ID"; docker rmi -f factory-life-api factory-life-backup > /dev/null
+          curl -sf "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/server/compose.yaml" > compose.yaml
+          jq -n --slurpfile e env.json --rawfile c compose.yaml --arg b "https://github.com/$GITHUB_REPOSITORY.git#$GITHUB_REF_NAME:server" '{Name:"factory-life",StackFileContent:$c,Env:($e[0]+[{name:"BUILD_CONTEXT",value:$b}])}' > stack.json
+          curl -s -m 600 -o answer -w 'http %{http_code}\n' -H "Authorization: Bearer $JWT" -H 'Content-Type: application/json' "$URL/stacks/create/standalone/string?endpointId=$ID" -d @stack.json | tee code; grep -q 'http 200' code || { head -c 900 answer; exit 1; }
+          for i in $(seq 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' factory-life-api)" = healthy ] && break; sleep 2; done
+          KEY=$(jq -r '.[] | select(.name == "ADMIN_KEY").value' env.json)
+          docker run --rm --network cloudflared-vaivik-net alpine wget -qO- --header "Authorization: Bearer $KEY" http://factory-life-api:8080/admin/feedback | grep 'still here'
       - if: failure()
         run: docker ps -a; for c in portainer factory-life-api factory-life-mysql factory-life-backup; do echo "== $c"; docker logs --tail 30 $c 2>&1 || true; done
