@@ -54,7 +54,7 @@ jobs:
           fill ADMIN_KEY "$(openssl rand -hex 24)"; fill MYSQL_PASSWORD 'p@ss w0rd#1'; fill MYSQL_ROOT_PASSWORD "$(openssl rand -hex 24)"
           fill SMTP_HOST 172.17.0.1; fill SMTP_PORT 1025; fill SMTP_SECURE none; fill SMTP_USER owner@example.com; fill SMTP_PASSWORD 'mail secret'; fill SMTP_FROM owner@example.com
           fill COMPOSE_PROFILES ''; fill DATA_PATH "$PWD/data"; fill BACKUP_PATH "$PWD/backups"
-          docker compose up -d --build --wait --wait-timeout 240
+          docker compose up -d --build --wait --wait-timeout 120 || { docker compose logs --tail 25; exit 1; }
           docker compose ps --format 'table {{.Name}}\t{{.Image}}\t{{.Status}}'
           docker logs factory-life-api 2>&1 | tee log
           grep -q 'mail account works' log
@@ -133,7 +133,7 @@ jobs:
       - name: Portainer, and folders that do not exist yet
         run: |
           docker network create cloudflared-vaivik-net
-          docker run -d --name portainer -p 9000:9000 -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer-ce:lts
+          docker run -d --name portainer -p 9000:9000 -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer-ce:lts --no-setup-token
           for i in $(seq 60); do curl -sf "$URL/system/status" && break; sleep 1; done
           PW=$(openssl rand -hex 16); echo "::add-mask::$PW"
           curl -sf "$URL/users/admin/init" -d "{\"Username\":\"admin\",\"Password\":\"$PW\"}" > /dev/null

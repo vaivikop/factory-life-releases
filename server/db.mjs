@@ -49,6 +49,8 @@ export async function connect(env) {
     database: env.DB_NAME,
     user: env.DB_USER,
     password: env.DB_PASSWORD,
+    // encrypted with the certificate that MySQL makes for itself. Nobody has signed it, so it cannot be verified: both ends are in a network of their own
+    ssl: { rejectUnauthorized: false },
     charset: 'utf8mb4',
     timezone: 'Z',
     connectionLimit: 10,
