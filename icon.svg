@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- FACTORY LIFE: a hall with a sawtooth roof, its chimney, and one box leaving on the conveyor -->
+  <rect x="8" y="8" width="240" height="240" rx="34" fill="#14171a"/>
+  <rect x="8" y="8" width="240" height="240" rx="34" fill="none" stroke="#39434a" stroke-width="6"/>
+  <path fill="#ffc21f" d="M44 176V74h28v44l38-34v34l38-34v34l38-34h26v92z"/>
+  <path fill="#14171a" d="M64 142h26v34H64zM106 142h24v18h-24zM146 142h24v18h-24zM186 142h14v18h-14z"/>
+  <rect x="32" y="188" width="192" height="13" fill="#c9d1d6"/>
+  <path fill="#c9d1d6" d="M50 201h12v17H50zM122 201h12v17h-12zM194 201h12v17h-12z"/>
+</svg>

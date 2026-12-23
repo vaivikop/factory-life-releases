@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FACTORY LIFE: download the factory game for Windows</title>
+<meta name="description" content="Take over a small workshop, make parts with your own hands, and build it up until robots do the work. Free for Windows 10 and 11.">
+<link rel="canonical" href="https://vaivikop.github.io/factory-life-releases/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FACTORY LIFE">
+<meta property="og:description" content="Start small. Build your factory. Automate your empire. Free for Windows.">
+<meta property="og:image" content="https://vaivikop.github.io/factory-life-releases/img/share.jpg">
+<meta property="og:url" content="https://vaivikop.github.io/factory-life-releases/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d1012">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="preload" href="fonts/barlow-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/factory.webp" as="image" fetchpriority="high">
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:400;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:600;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--dark:#0d1012;--side:#15191c;--text:#f1f3f2;--soft:#b3bcc1;--rule:#2f373c;--hot:#f2b01e;--ink:#16110a;--blue:#5fb4ec;--wide:1180px;--pad:clamp(20px,5vw,56px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--dark);color:var(--text);font:400 18px/1.55 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:600;line-height:1;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+a{color:inherit;text-underline-offset:4px}
+a:hover{color:var(--hot)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+img{display:block;width:100%;height:auto}
+.in{max-width:var(--wide);margin-inline:auto;padding-inline:var(--pad)}
+/* the first screen is the main menu of the game: a dark column, and the running hall beside it */
+.top{display:grid;grid-template-columns:minmax(380px,460px) 1fr;min-height:min(100svh,900px)}
+.col{background:var(--dark);padding:clamp(28px,5vh,56px) clamp(24px,3vw,46px);display:flex;flex-direction:column;gap:26px}
+.hall{background:url(img/factory.webp) 40% 50%/cover}
+h1{font-size:clamp(76px,8.4vw,124px);line-height:.84;text-transform:uppercase}
+h1 span{display:block;color:var(--hot)}
+.col p{color:var(--soft)}
+.get{display:block;background:var(--hot);color:var(--ink);text-decoration:none;padding:18px 22px 17px;margin-top:6px}
+.get:hover{background:#ffc648;color:var(--ink)}
+.get b{display:block;font:600 34px/1 "Barlow Condensed",sans-serif}
+.get span{font-size:16px}
+.col .tag{margin-top:auto;font-weight:600;color:var(--text)}
+.small{font-size:16px;color:var(--soft)}
+.small a{color:var(--text)}
+section{padding-block:clamp(56px,9vw,104px)}
+h2{font-size:clamp(38px,5vw,60px);margin-bottom:22px}
+h3{font-size:30px;margin-bottom:8px}
+.warn{background:var(--side);border-block:1px solid var(--rule)}
+.warn .in{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);align-items:start}
+.warn p{color:var(--soft)}
+.warn p+p{margin-top:14px}
+ol{margin:0;padding:0;list-style:none;counter-reset:n}
+ol li{counter-increment:n;display:grid;grid-template-columns:44px 1fr;gap:16px;padding-block:16px;border-top:1px solid var(--rule)}
+ol li:last-child{border-bottom:1px solid var(--rule)}
+ol li::before{content:counter(n);background:var(--text);color:var(--dark);width:36px;height:36px;display:grid;place-content:center;font:600 22px/1 "Barlow Condensed",sans-serif}
+code{font:400 15px/1.5 Consolas,ui-monospace,monospace;background:var(--dark);padding:2px 6px;overflow-wrap:anywhere}
+.play{display:grid;gap:clamp(48px,8vw,96px)}
+.row{display:grid;grid-template-columns:1.55fr 1fr;gap:clamp(22px,4vw,56px);align-items:end}
+.row:nth-child(even){grid-template-columns:1fr 1.55fr}
+.row:nth-child(even) img{order:2}
+.row p{color:var(--soft);max-width:44ch}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:13px 0;border-top:1px solid var(--rule)}
+tr:last-child :is(th,td){border-bottom:1px solid var(--rule)}
+th{font-weight:600;width:34%;padding-right:20px}
+td{color:var(--soft)}
+.facts .in{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,80px)}
+details{border-top:1px solid var(--rule);padding-block:14px}
+details:last-child{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--soft);padding-top:8px}
+.end{background:var(--hot);color:var(--ink)}
+.end .in{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:center;justify-content:space-between}
+.end h2{margin:0}
+.end section,.end{padding-block:clamp(36px,6vw,64px)}
+.end a.get{background:var(--dark);color:var(--text);margin:0}
+.end a.get:hover{background:#242b30}
+footer{padding-block:34px;font-size:16px;color:var(--soft)}
+footer .in{display:flex;flex-wrap:wrap;gap:10px 26px}
+@media (max-width:820px){
+  .top{grid-template-columns:1fr;min-height:0}
+  .hall{order:-1;height:44svh;background-position:50% 50%}
+  .warn .in,.facts .in,.row,.row:nth-child(even){grid-template-columns:1fr}
+  .row:nth-child(even) img{order:0}
+  h1{font-size:clamp(72px,23vw,112px)}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="col">
+    <h1>Factory <span>Life</span></h1>
+    <p>Take over a small workshop. Cut, drill and pack with your own hands, get paid, and put the money back in until robots do the work.</p>
+    <a class="get" data-get href="https://github.com/vaivikop/factory-life-releases/releases/latest/download/FACTORY-LIFE-Setup.exe">
+      <b>Download for Windows</b>
+      <span data-about>Free. Windows 10 and 11, 64 bit. 150 MB</span>
+    </a>
+    <p class="small">Prefer not to install? <a href="https://github.com/vaivikop/factory-life-releases/releases/latest/download/FACTORY-LIFE-Portable.exe">Portable version</a>, one file.<br>
+      Windows shows a blue warning the first time. <a href="#warning">Why, and what to do</a></p>
+    <p class="tag">Start small. Build your factory. Automate your empire.</p>
+  </div>
+  <div class="hall" role="img" aria-label="A finished factory in the game: machines, conveyors and employees in a bright hall"></div>
+</header>
+
+<main>
+<section class="warn" id="warning">
+  <div class="in">
+    <div>
+      <h2>Windows will stop you once</h2>
+      <p>The game is new and made by one person. Windows shows “Windows protected your PC” for every program that few people have downloaded so far. It has not found anything bad in it.</p>
+      <p>To be sure that you have the real file, compare its checksum with <a href="https://github.com/vaivikop/factory-life-releases/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>. In PowerShell, in the folder of the file: <code>Get-FileHash .\FACTORY-LIFE-Setup.exe</code></p>
+      <p>If your virus scanner names a certain threat, do not start the file, and please <a href="https://github.com/vaivikop/factory-life-releases/issues">tell me</a>.</p>
+    </div>
+    <ol>
+      <li><div>Open the file you have downloaded.</div></li>
+      <li><div>In the blue window, choose <b>More info</b>.</div></li>
+      <li><div>Check that it says <b>FACTORY-LIFE-Setup.exe</b>, then choose <b>Run anyway</b>. It installs for you alone, without an administrator password.</div></li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="in play">
+    <article class="row">
+      <img src="img/hands.webp" srcset="img/hands-s.webp 800w, img/hands.webp 1600w" sizes="(max-width:820px) 100vw, 700px" width="1600" height="900" loading="lazy" alt="Two gloved hands work at a drilling machine: one holds the part, the other pulls the lever">
+      <div><h3>Your hands do the work</h3><p>Every machine wants something else from you. Hold the needle in the green, let go in time, follow the line. Careless work ruins the part, and you can see it.</p></div>
+    </article>
+    <article class="row">
+      <img src="img/phone.webp" srcset="img/phone-s.webp 800w, img/phone.webp 1600w" sizes="(max-width:820px) 100vw, 700px" width="1600" height="900" loading="lazy" alt="The workshop at the start. A card says that a workshop is closing and offers its press for half the price">
+      <div><h3>The telephone rings</h3><p>A workshop closes and sells its press for half the price. A customer is in trouble and pays almost double. Somebody offers to help for a few hours. You decide.</p></div>
+    </article>
+    <article class="row">
+      <img src="img/line.webp" srcset="img/line-s.webp 800w, img/line.webp 1600w" sizes="(max-width:820px) 100vw, 700px" width="1600" height="900" loading="lazy" alt="An automatic line with a saw, a drill, a robot arm behind a yellow fence, and conveyors">
+      <div><h3>Then the hall runs without you</h3><p>Feeders, conveyors that split and join, robot arms, employees and your own rules. 18 products, from steel plates to water pumps.</p></div>
+    </article>
+    <article class="row">
+      <img src="img/offers.webp" srcset="img/offers-s.webp 800w, img/offers.webp 1600w" sizes="(max-width:820px) 100vw, 700px" width="1600" height="900" loading="lazy" alt="The orders page of the office computer with offers of different customers">
+      <div><h3>Customers remember you</h3><p>Rush, bulk with money in advance, mixed orders, supply agreements that pay more every time. Deliver well, and strangers become friends of the house.</p></div>
+    </article>
+  </div>
+</section>
+
+<section class="facts">
+  <div class="in">
+    <div>
+      <h2>Before you start</h2>
+      <table>
+        <tr><th scope="row">Windows</th><td>10 or 11, 64 bit. Tested on Windows 11</td></tr>
+        <tr><th scope="row">Processor</th><td>4 cores, better 6</td></tr>
+        <tr><th scope="row">Memory</th><td>8 GB, better 16 GB</td></tr>
+        <tr><th scope="row">Graphics</th><td>Runs on the graphics inside newer Intel processors at Low. At High better with a graphics card</td></tr>
+        <tr><th scope="row">Storage</th><td>1 GB</td></tr>
+        <tr><th scope="row">Controls</th><td>Keyboard and mouse</td></tr>
+        <tr><th scope="row">Language</th><td>English. Amounts in rupees or dollars</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Questions</h2>
+      <details><summary>Does it cost anything?</summary><p>No. No account, no advertising, nothing to buy in the game.</p></details>
+      <details><summary>Do I need the internet?</summary><p>Only for the download. The game asks GitHub at the start whether there is a new version, and you can switch that off.</p></details>
+      <details><summary>How do I get updates?</summary><p>From version 1.2 on, the main menu says when there is a new one, and one click installs it. From 1.1, download it here once more: it installs over the old one, and your saved games stay.</p></details>
+      <details><summary>Can I play with friends?</summary><p>Not yet. It is planned.</p></details>
+      <details><summary>Something is wrong, or missing</summary><p>In the game: Community and support. Or write an <a href="https://github.com/vaivikop/factory-life-releases/issues/new/choose">issue</a>, or a mail to <a href="mailto:shahvaivik@gmail.com">shahvaivik@gmail.com</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+<div class="end">
+  <div class="in">
+    <h2>The workshop is yours</h2>
+    <a class="get" href="https://github.com/vaivikop/factory-life-releases/releases/latest/download/FACTORY-LIFE-Setup.exe"><b>Download for Windows</b></a>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="in">
+    <span>Made by Vaivik Shah</span>
+    <a href="https://github.com/vaivikop/factory-life-releases/releases">All versions</a>
+    <a href="https://github.com/vaivikop/factory-life-releases/blob/main/GETTING_STARTED.md">Getting started</a>
+    <a href="https://github.com/vaivikop/factory-life-releases/discussions">Discussions</a>
+    <a href="https://github.com/vaivikop/factory-life-releases/blob/main/PRIVACY.md">Privacy</a>
+    <a href="https://github.com/vaivikop/factory-life-releases/blob/main/CREDITS.md">Credits</a>
+  </div>
+</footer>
+<script>
+// The button always leads to the newest version, also without this. With it, it says which one that is.
+fetch('https://api.github.com/repos/vaivikop/factory-life-releases/releases/latest')
+  .then((r) => (r.ok ? r.json() : null))
+  .then((r) => {
+    const f = r?.assets?.find((a) => a.name === 'FACTORY-LIFE-Setup.exe');
+    if (!f || !/^v[\w.-]{1,20}$/.test(r.tag_name)) return;
+    document.querySelector('[data-about]').textContent =
+      `Version ${r.tag_name.slice(1)}, free. Windows 10 and 11, 64 bit. ${Math.round(f.size / 1e6)} MB`;
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
