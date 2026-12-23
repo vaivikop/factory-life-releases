@@ -38,7 +38,19 @@ const SCHEMA = [
     created_at DATETIME(3) NOT NULL,
     KEY feedback_email (email)
   ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4`,
+  `CREATE TABLE IF NOT EXISTS downloads (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    player_id INT UNSIGNED NOT NULL,
+    file VARCHAR(80) NOT NULL,
+    version VARCHAR(40) NOT NULL DEFAULT '',
+    created_at DATETIME(3) NOT NULL,
+    KEY downloads_player (player_id),
+    KEY downloads_created (created_at),
+    CONSTRAINT downloads_player_fk FOREIGN KEY (player_id) REFERENCES players (id) ON DELETE CASCADE
+  ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4`,
 ];
+/** Columns that came later: table, column, what it is. They are added once, and what is stored stays. */
+const LATER = [['feedback', 'done', 'TINYINT UNSIGNED NOT NULL DEFAULT 0']];
 /** Waiting does not help against these. */
 const HOPELESS = new Set(['ER_ACCESS_DENIED_ERROR', 'ER_DBACCESS_DENIED_ERROR', 'ER_BAD_DB_ERROR']);
 
@@ -60,6 +72,13 @@ export async function connect(env) {
   for (let i = 1; ; i++) {
     try {
       for (const sql of SCHEMA) await pool.query(sql);
+      for (const [table, column, type] of LATER) {
+        const [[{ n }]] = await pool.query(
+          'SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?',
+          [table, column],
+        );
+        if (!n) await pool.query(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+      }
       break;
     } catch (e) {
       if (i >= 30 || HOPELESS.has(e.code)) {
@@ -88,6 +107,15 @@ export async function connect(env) {
     return together(work, tries - 1);
   };
 
+  const addLink = (q, player, link) =>
+    q('INSERT INTO links (hash, player_id, uses_left, created_at, expires_at) VALUES (?, ?, ?, ?, ?)', [
+      link.hash,
+      player,
+      link.uses,
+      link.created,
+      link.expires,
+    ]);
+
   return {
     alive: () => run('SELECT 1'),
     close: () => pool.end(),
@@ -107,14 +135,15 @@ export async function connect(env) {
           since,
         ]);
         if (n >= most) return null;
-        await q('INSERT INTO links (hash, player_id, uses_left, created_at, expires_at) VALUES (?, ?, ?, ?, ?)', [
-          link.hash,
-          player.id,
-          link.uses,
-          link.created,
-          link.expires,
-        ]);
+        await addLink(q, player.id, link);
         return player;
+      }),
+    /** One more link for somebody who is there already. */
+    newLink: (id, link) =>
+      together(async (q) => {
+        const [player] = await q('SELECT id, name, email FROM players WHERE id = ? FOR UPDATE', [id]);
+        if (player) await addLink(q, player.id, link);
+        return player ?? null;
       }),
     link: async (hash) =>
       (
@@ -126,16 +155,20 @@ export async function connect(env) {
         )
       )[0] ?? null,
     /** Takes one download from a link. False if there was none left. */
-    download: (hash, player) =>
+    download: (hash, player, file, version) =>
       together(async (q) => {
         const { affectedRows } = await q(
           'UPDATE links SET uses_left = uses_left - 1 WHERE hash = ? AND uses_left > 0',
           [hash],
         );
         if (!affectedRows) return false;
-        await q('UPDATE players SET downloads = downloads + 1, last_download_at = ? WHERE id = ?', [
-          new Date(),
+        const now = new Date();
+        await q('UPDATE players SET downloads = downloads + 1, last_download_at = ? WHERE id = ?', [now, player]);
+        await q('INSERT INTO downloads (player_id, file, version, created_at) VALUES (?, ?, ?, ?)', [
           player,
+          file,
+          version,
+          now,
         ]);
         return true;
       }),
@@ -165,9 +198,29 @@ export async function connect(env) {
       ]),
     feedback: () =>
       run(
-        'SELECT id, created_at AS at, kind, rating, title, body AS text, email, version FROM feedback ORDER BY id DESC',
+        'SELECT id, created_at AS at, kind, rating, title, body AS text, email, version, done FROM feedback ORDER BY id DESC',
       ),
     removeFeedback: async (id) => (await run('DELETE FROM feedback WHERE id = ?', [id])).affectedRows,
+
+    markFeedback: async (id, done) =>
+      (await run('UPDATE feedback SET done = ? WHERE id = ?', [done ? 1 : 0, id])).affectedRows,
+
+    /** What happened since `since`, for the first page of the admin panel. */
+    overview: async (since) => {
+      const [signups, downloads, latest, [{ links }], [{ bytes }]] = await Promise.all([
+        run('SELECT agreed_at AS at FROM players WHERE agreed_at > ? ORDER BY agreed_at', [since]),
+        run('SELECT created_at AS at FROM downloads WHERE created_at > ? ORDER BY created_at', [since]),
+        run(
+          `SELECT d.created_at AS at, d.file, d.version, p.id, p.name
+           FROM downloads d JOIN players p ON p.id = d.player_id ORDER BY d.id DESC LIMIT 30`,
+        ),
+        run('SELECT COUNT(*) AS links FROM links WHERE expires_at > ? AND uses_left > 0', [new Date()]),
+        run(
+          'SELECT CAST(COALESCE(SUM(data_length + index_length), 0) AS UNSIGNED) AS bytes FROM information_schema.tables WHERE table_schema = DATABASE()',
+        ),
+      ]);
+      return { signups: signups.map((r) => r.at), downloads: downloads.map((r) => r.at), latest, links, bytes };
+    },
 
     /** Links that nobody can use any more. */
     sweep: (before) => run('DELETE FROM links WHERE expires_at < ?', [before]),

@@ -7,13 +7,15 @@ RUN npm ci --omit=dev --ignore-scripts
 
 FROM node:24-alpine AS api
 LABEL org.opencontainers.image.title="factory-life-api" \
-      org.opencontainers.image.description="Sign-ups, download links and feedback for FACTORY LIFE" \
+      org.opencontainers.image.description="Sign-ups, downloads, feedback and the admin panel of FACTORY LIFE" \
       org.opencontainers.image.source="https://github.com/vaivikop/factory-life-releases"
-ENV NODE_ENV=production PORT=8080
+ENV NODE_ENV=production PORT=8080 FILES_PATH=/files
 WORKDIR /app
 COPY --chown=node:node --from=dependencies /app/node_modules ./node_modules
-COPY --chown=node:node package.json server.mjs db.mjs ./
+COPY --chown=node:node package.json server.mjs db.mjs files.mjs ./
 COPY --chown=node:node public ./public
+# the volume for the files of the game gets its owner from here
+RUN mkdir /files && chown node:node /files
 USER node
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=4 \

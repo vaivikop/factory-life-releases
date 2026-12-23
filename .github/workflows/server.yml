@@ -80,8 +80,14 @@ jobs:
           curl -sf http://127.0.0.1:8025/view/latest.txt > mail
           LINK=$(grep -oE '/d/[A-Za-z0-9_-]{32}' mail | head -1)
           curl -sf "$AT$LINK" | grep -q 'the workshop is yours'
+          # the server fetches the game by itself, and gives it out byte for byte, without a word about where it is from
+          KEY=$(sed -n 's/^ADMIN_KEY=//p' .env)
+          for i in $(seq 60); do V=$(curl -sf -H "Authorization: Bearer $KEY" "$AT/admin/overview" | jq -r '.files.version // empty'); [ -n "$V" ] && break; sleep 2; done
+          curl -sf -H "Authorization: Bearer $KEY" "$AT/admin/overview" | jq -c '{files, mail, bytes}'; [ -n "$V" ]
           TO=$(curl -s -o /dev/null -w '%{redirect_url}' -d file=FACTORY-LIFE-Setup.exe "$AT$LINK/get")
-          echo "$TO"; curl -sfIL -o /dev/null "$TO"
+          case "$TO" in "$AT"/get/*) ;; *) echo "$TO"; exit 1;; esac
+          curl -sf -o game.exe -D got "$TO"; cat got; if grep -qi github got mail; then exit 1; fi
+          curl -sfL "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/SHA256SUMS.txt" | grep Setup.exe | sed 's/FACTORY-LIFE-Setup.exe/game.exe/' | sha256sum -c; rm game.exe
           curl -sf -H 'Content-Type: application/json' -d '{"kind":"review","rating":5,"text":"Good press","version":"1.4.1"}' "$AT/api/feedback" | grep -q '"ok":true'
           [ "$(curl -s -o /dev/null -w '%{http_code}' "$AT/admin/players")" = 401 ]
           cat > list <<'SH'
@@ -105,6 +111,8 @@ jobs:
           docker compose down
           docker compose up -d --wait --wait-timeout 120
           bash list players | grep -q '"downloads":1'
+          # the game is still there as well, and is not fetched again
+          bash list overview | jq -e '.files.version and .latest[0].file == "FACTORY-LIFE-Setup.exe"'
       - name: Put the backup into an empty database
         run: |
           docker compose down; sudo rm -rf data/mysql

@@ -1,43 +1,47 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="noindex" />
-  <title>Players</title>
-  <link rel="stylesheet" href="/style.css" />
-  <main class="wide">
-    <h1>FACTORY LIFE</h1>
-    <form id="login" class="row">
-      <input
-        id="key"
-        type="password"
-        autocomplete="current-password"
-        aria-label="Admin key"
-        placeholder="Admin key"
-        required
-      />
-      <button class="get">Open</button>
-    </form>
-    <p id="note" role="status"></p>
-    <div id="all" hidden>
-      <p class="row" id="tabs">
-        <button id="see-players" type="button" aria-pressed="true">Players</button>
-        <button id="see-feedback" type="button" aria-pressed="false">Feedback</button>
-      </p>
-      <div id="feedback" hidden></div>
-      <div id="players">
-        <div class="tiles" id="tiles"></div>
-        <p><button id="csv" type="button">Download all as a table (CSV, opens in Excel)</button></p>
-        <div class="scroll">
-          <table>
-            <thead>
-              <tr id="head"></tr>
-            </thead>
-            <tbody id="rows"></tbody>
-          </table>
-        </div>
-      </div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>FACTORY LIFE admin</title>
+    <link rel="stylesheet" href="/admin.css" />
+    <script src="/admin.js" defer></script>
+  </head>
+  <body>
+    <main id="door" hidden>
+      <form id="login">
+        <h1>FACTORY <b>LIFE</b></h1>
+        <label for="key">Admin key</label>
+        <input id="key" type="password" autocomplete="current-password" required autofocus />
+        <button class="hot">Open the panel</button>
+        <p id="wrong" role="alert"></p>
+      </form>
+    </main>
+    <div id="panel" hidden>
+      <nav aria-label="Pages">
+        <strong>FACTORY <b>LIFE</b></strong>
+        <a href="#overview">Overview</a>
+        <a href="#players">Players <i id="n-players"></i></a>
+        <a href="#feedback">Feedback <i id="n-feedback"></i></a>
+        <a href="#server">Server <i id="n-server"></i></a>
+        <span></span>
+        <small id="fresh"></small>
+        <button type="button" id="logout">Sign out</button>
+      </nav>
+      <main id="page" tabindex="-1"></main>
     </div>
-  </main>
-  <script src="/admin.js"></script>
+    <dialog id="sure" aria-labelledby="sure-title">
+      <form method="dialog">
+        <h2 id="sure-title"></h2>
+        <p id="sure-text"></p>
+        <menu>
+          <button value="no" autofocus>Cancel</button>
+          <button value="yes" class="bad" id="sure-yes"></button>
+        </menu>
+      </form>
+    </dialog>
+    <p id="say" role="status"></p>
+    <noscript><p>This page needs JavaScript.</p></noscript>
+  </body>
 </html>

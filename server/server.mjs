@@ -1,15 +1,15 @@
-// FACTORY LIFE: sign-ups, download links by mail, and feedback from the game. The files and the updates of the game stay on GitHub. Settings come from the environment, see README.md.
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+// FACTORY LIFE: sign-ups, download links by mail, the files of the game, feedback from the game, and the admin panel. Settings come from the environment, see README.md.
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
 import { connect } from './db.mjs';
+import { FILES, shelf } from './files.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
-/** The two files somebody can choose. */
-const FILES = ['FACTORY-LIFE-Setup.exe', 'FACTORY-LIFE-Portable.exe'];
 const PAY = ['yes', 'maybe', 'no'];
 const HOUR = 3600_000;
 const DAY = 24 * HOUR;
@@ -107,7 +107,8 @@ export async function start(env = process.env, mailer = null) {
   const SITE = env.SITE_URL.replace(/\/*$/, '/');
   const ADMIN = env.ADMIN_KEY;
   if (ADMIN.length < 24) throw new Error('ADMIN_KEY needs at least 24 characters');
-  const files = (
+  /** Where the newest version is published. Only this server looks there, players get their files from here. */
+  const source = (
     env.FILES_URL || 'https://github.com/vaivikop/factory-life-releases/releases/latest/download/'
   ).replace(/\/*$/, '/');
   const uses = Number(env.DOWNLOADS_PER_LINK) || 3;
@@ -116,6 +117,22 @@ export async function start(env = process.env, mailer = null) {
   const post = mailer ?? nodemailer.createTransport(smtp(env));
   const origin = new URL(SITE).origin;
   const db = await connect(env);
+  const files = await shelf(env.FILES_PATH || join(tmpdir(), 'factory-life-files'), source);
+  /** The mail account, as it was at the last mail. */
+  const mail = { ok: null, error: null, at: null };
+  const mailed = (e) => Object.assign(mail, { ok: !e, error: e ? e.message.split('\n')[0] : null, at: new Date() });
+  const started = new Date();
+
+  // a download can break off and go on: the address of the file works for some hours, and cannot be guessed
+  const seal = (s) =>
+    createHmac('sha256', hash(`files ${ADMIN}`))
+      .update(s)
+      .digest('base64url')
+      .slice(0, 32);
+  const same = (a, b) => timingSafeEqual(Buffer.from(hash(a)), Buffer.from(hash(b)));
+  /** Who has the admin panel open: a checksum of the cookie, and until when. */
+  const open = new Map();
+  const cookie = (req) => /(?:^|;\s*)admin=([\w-]{43})(?:;|$)/.exec(req.headers.cookie ?? '')?.[1] ?? '';
 
   // ponytail: counters in memory, one process. Behind several processes they belong into the database
   const seen = new Map();
@@ -139,7 +156,7 @@ export async function start(env = process.env, mailer = null) {
     'Referrer-Policy': 'no-referrer',
     'X-Frame-Options': 'DENY',
     'Content-Security-Policy':
-      "default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self' https:; base-uri 'none'; frame-ancestors 'none'",
+      "default-src 'none'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self' https:; base-uri 'none'; frame-ancestors 'none'",
     'Cache-Control': 'no-store',
   };
   const send = (res, code, type, body, more = {}) => {
@@ -241,6 +258,15 @@ export async function start(env = process.env, mailer = null) {
       new Date(now - DAY),
     );
     if (!p) return say(200, { ok: true });
+    try {
+      await letter(p, token);
+    } catch {
+      return say(502, { error: 'The mail could not be sent. Please try again in a few minutes' });
+    }
+    return say(200, { ok: true });
+  }
+  /** The mail with the personal link. */
+  async function letter(p, token) {
     const link = `${HOME}/d/${token}`;
     try {
       await post.sendMail({
@@ -250,11 +276,12 @@ export async function start(env = process.env, mailer = null) {
         text: `Hello ${p.name},\n\nhere is your personal download link:\n${link}\n\nIt works for ${uses} downloads and ${days} days. If you need a new one, enter your mail address on ${SITE} again.\n\nWindows shows a blue window the first time: choose "More info", then "Run anyway". The game finds new versions by itself.\n\nYou did not ask for this? Then somebody has mistyped their address. Open the link and choose "Delete my data".\n\nHave fun in your workshop!\nVaivik`,
         html: `<div style="font:16px/1.5 Segoe UI,Arial,sans-serif;color:#17191b;max-width:520px"><p>Hello ${html(p.name)},</p><p>here is your personal download link:</p><p><a href="${link}" style="display:inline-block;background:#f2b01e;color:#16110a;padding:14px 26px;font-weight:700;text-decoration:none">Download FACTORY LIFE</a></p><p>It works for ${uses} downloads and ${days} days. If you need a new one, enter your mail address on the <a href="${html(SITE)}">website</a> again.</p><p>Windows shows a blue window the first time: choose <b>More info</b>, then <b>Run anyway</b>. The game finds new versions by itself.</p><p style="color:#5b6469;font-size:14px">You did not ask for this? Then somebody has mistyped their address. Open the link and choose “Delete my data”.</p><p>Have fun in your workshop!<br>Vaivik</p></div>`,
       });
+      mailed();
     } catch (x) {
+      mailed(x);
       console.error('mail:', x.message);
-      return say(502, { error: 'The mail could not be sent. Please try again in a few minutes' });
+      throw x;
     }
-    return say(200, { ok: true });
   }
   /** The page behind a link. Opening it uses nothing up, because mail programs look at links by themselves. */
   async function door(req, res, token, act) {
@@ -266,7 +293,7 @@ export async function start(env = process.env, mailer = null) {
         res,
         200,
         'Your download',
-        `<h1>Hello ${html(l.name)}, the workshop is yours</h1>
+        `<h1>Hello ${html(l.name)}, the workshop is yours</h1>${files.state.version ? `<p>Version ${html(files.state.version)} for Windows 10 and 11</p>` : ''}
         <form method="post" action="/d/${token}/get"><button class="get" name="file" value="FACTORY-LIFE-Setup.exe"><b>Installer</b><span>Recommended. For you alone, no administrator password</span></button>
         <button name="file" value="FACTORY-LIFE-Portable.exe"><b>Portable</b><span>One file, nothing to install</span></button></form>
         <p>${l.uses} ${l.uses === 1 ? 'download' : 'downloads'} left, until ${l.expires.toUTCString().slice(0, 16)}.</p>
@@ -281,29 +308,108 @@ export async function start(env = process.env, mailer = null) {
     }
     const file = new URLSearchParams(await read(req)).get('file');
     if (act !== 'get' || !FILES.includes(file)) return json(res, 404, { error: 'There is no such file' });
-    if (!(await db.download(hash(token), l.player))) return gone(res);
-    return send(res, 303, 'text/plain', '', { Location: files + file });
+    if (!files.has(file)) {
+      void files.refresh();
+      return page(
+        res,
+        503,
+        'One moment',
+        '<h1>The newest version is on its way to this server</h1><p>Please try again in two minutes. Nothing has been used up.</p>',
+      );
+    }
+    if (!(await db.download(hash(token), l.player, file, files.state.version ?? ''))) return gone(res);
+    const until = Date.now() + 6 * HOUR;
+    return send(res, 303, 'text/plain', '', { Location: `/get/${until}-${seal(`${until} ${file}`)}/${file}` });
   }
   async function admin(req, res, path) {
     if (path === '/admin')
       return send(res, 200, 'text/html; charset=utf-8', readFileSync(join(HERE, 'public/admin.html')));
-    if (often(`admin ${who(req)}`, 200, HOUR)) return json(res, 429, { error: 'Too many attempts' });
-    const key = (req.headers.authorization ?? '').replace(/^Bearer /, '');
-    if (!timingSafeEqual(Buffer.from(hash(key)), Buffer.from(hash(ADMIN)))) {
-      return often(`key ${who(req)}`, 10, HOUR)
-        ? json(res, 429, { error: 'Too many attempts' })
+    if (often(`admin ${who(req)}`, 2000, HOUR)) return json(res, 429, { error: 'Too many attempts' });
+    // after ten wrong keys even the right one has to wait, otherwise one could go on guessing
+    const wrong = () => {
+      const l = seen.get(`key ${who(req)}`)?.filter((t) => t > Date.now() - HOUR) ?? [];
+      return l.length >= 10;
+    };
+    const refuse = () => {
+      often(`key ${who(req)}`, 10, HOUR);
+      return wrong()
+        ? json(res, 429, { error: 'Too many attempts. Try again in an hour' })
         : json(res, 401, { error: 'Wrong key' });
+    };
+    const mine = 'Path=/admin; HttpOnly; Secure; SameSite=Strict';
+    if (path === '/admin/login' && req.method === 'POST') {
+      if (wrong()) return refuse();
+      let b = null;
+      try {
+        b = JSON.parse(await read(req));
+      } catch {
+        // the same as a wrong key
+      }
+      if (typeof b?.key !== 'string' || !same(b.key, ADMIN)) return refuse();
+      const t = randomBytes(32).toString('base64url');
+      for (const [k, until] of open) if (until < Date.now()) open.delete(k);
+      open.set(hash(t), Date.now() + 12 * HOUR);
+      console.log('the admin panel was opened');
+      return json(res, 200, { ok: true }, { 'Set-Cookie': `admin=${t}; Max-Age=43200; ${mine}` });
+    }
+    const bearer = /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1];
+    const session = hash(cookie(req));
+    if (bearer !== undefined) {
+      if (wrong() || !same(bearer, ADMIN)) return refuse();
+    } else if (!((open.get(session) ?? 0) > Date.now())) return json(res, 401, { error: 'Please sign in' });
+    // another website can make a browser send something, but not with a head of its own
+    else if (req.method !== 'GET' && req.headers['x-admin'] !== '1') return json(res, 403, { error: 'Not like this' });
+
+    if (path === '/admin/logout' && req.method === 'POST') {
+      open.delete(session);
+      return json(res, 200, { ok: true }, { 'Set-Cookie': `admin=; Max-Age=0; ${mine}` });
+    }
+    if (path === '/admin/overview' && req.method === 'GET') {
+      return json(res, 200, {
+        now: new Date(),
+        started,
+        mail,
+        files: { ...files.state, busy: files.busy() },
+        rules: { uses, days },
+        ...(await db.overview(new Date(Date.now() - 30 * DAY))),
+      });
+    }
+    if (path === '/admin/files' && req.method === 'POST') {
+      void files.refresh();
+      return json(res, 202, { ok: true });
+    }
+    const again = /^\/admin\/players\/(\d+)\/link$/.exec(path);
+    if (again && req.method === 'POST') {
+      const token = randomBytes(24).toString('base64url');
+      const now = Date.now();
+      const p = await db.newLink(Number(again[1]), {
+        hash: hash(token),
+        uses,
+        created: new Date(now),
+        expires: new Date(now + days * DAY),
+      });
+      if (!p) return json(res, 404, { error: 'This player is not there any more' });
+      try {
+        await letter(p, token);
+      } catch {
+        return json(res, 502, { error: `The mail could not be sent: ${mail.error}` });
+      }
+      return json(res, 200, { ok: true });
     }
     if (path === '/admin/players' && req.method === 'GET') return json(res, 200, await db.players());
-    if (path === '/admin/players.csv' && req.method === 'GET') {
-      const l = await db.players();
-      const k = ['id', 'name', 'email', 'phone', 'pay', 'amount', 'currency', 'news', 'agreed', 'downloads', 'last'];
+    const table = /^\/admin\/(players|feedback)\.csv$/.exec(path)?.[1];
+    if (table && req.method === 'GET') {
+      const l = await db[table]();
+      const k = {
+        players: ['id', 'name', 'email', 'phone', 'pay', 'amount', 'currency', 'news', 'agreed', 'downloads', 'last'],
+        feedback: ['id', 'at', 'kind', 'rating', 'title', 'text', 'email', 'version', 'done'],
+      }[table];
       return send(
         res,
         200,
         'text/csv; charset=utf-8',
         `\ufeff${[k, ...l.map((p) => k.map((x) => p[x]))].map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`,
-        { 'Content-Disposition': 'attachment; filename="players.csv"' },
+        { 'Content-Disposition': `attachment; filename="${table}.csv"` },
       );
     }
     const one = /^\/admin\/players\/(\d+)$/.exec(path);
@@ -311,14 +417,34 @@ export async function start(env = process.env, mailer = null) {
     if (path === '/admin/feedback' && req.method === 'GET') return json(res, 200, await db.feedback());
     const word = /^\/admin\/feedback\/(\d+)$/.exec(path);
     if (word && req.method === 'DELETE') return json(res, 200, { deleted: await db.removeFeedback(Number(word[1])) });
+    const done = /^\/admin\/feedback\/(\d+)\/(done|open)$/.exec(path);
+    if (done && req.method === 'POST') {
+      return json(res, 200, { changed: await db.markFeedback(Number(done[1]), done[2] === 'done') });
+    }
     return json(res, 404, { error: 'There is nothing here' });
   }
 
-  const STATIC = { '/style.css': 'text/css; charset=utf-8', '/admin.js': 'text/javascript; charset=utf-8' };
+  const STATIC = {
+    '/style.css': 'text/css; charset=utf-8',
+    '/admin.css': 'text/css; charset=utf-8',
+    '/admin.js': 'text/javascript; charset=utf-8',
+    '/head.woff2': 'font/woff2',
+    '/text.woff2': 'font/woff2',
+    '/bold.woff2': 'font/woff2',
+  };
+  /** The file itself, after the page behind the link has said yes. */
+  async function give(req, res, until, sign, file) {
+    if (!same(sign, seal(`${until} ${file}`)) || Number(until) < Date.now() || !files.has(file)) return gone(res);
+    if (often(`file ${who(req)}`, 300, HOUR))
+      return json(res, 429, { error: 'Too many at once. Please try again later' });
+    await files.send(req, res, file, HEAD);
+  }
   const server = createServer(async (req, res) => {
     try {
       const path = new URL(req.url, 'http://x').pathname;
       const d = /^\/d\/([\w-]{32})(?:\/(get|forget))?$/.exec(path);
+      const g = /^\/get\/(\d{13})-([\w-]{32})\/([\w-]+\.exe)$/.exec(path);
+      if (g && (req.method === 'GET' || req.method === 'HEAD')) return await give(req, res, g[1], g[2], g[3]);
       if (path === '/api/join' && (req.method === 'POST' || req.method === 'OPTIONS')) return await join_(req, res);
       if (path === '/api/feedback' && req.method === 'POST') return await feedback(req, res);
       if (d) return await door(req, res, d[1], d[2]);
@@ -336,7 +462,7 @@ export async function start(env = process.env, mailer = null) {
       if (path === '/') return send(res, 302, 'text/plain', '', { Location: SITE });
       return json(res, 404, { error: 'There is nothing here' });
     } catch (e) {
-      if (e.code !== 413) console.error(req.method, req.url.replace(/\/d\/[\w-]+/, '/d/…'), e.message);
+      if (e.code !== 413) console.error(req.method, req.url.replace(/\/(d|get)\/[\w-]+/, '/$1/…'), e.message);
       if (!res.headersSent) json(res, e.code === 413 ? 413 : 500, { error: 'Something went wrong. Please try again' });
     }
   });
@@ -344,8 +470,13 @@ export async function start(env = process.env, mailer = null) {
     db.sweep(new Date(Date.now() - 30 * DAY)).catch((e) => console.error('sweep:', e.message));
   }, 6 * HOUR);
   broom.unref();
+  if (env.FILES_URL !== 'none')
+    void files.refresh().then(() => files.state.error && console.error('files:', files.state.error));
+  const news = setInterval(() => env.FILES_URL !== 'none' && void files.refresh(), 10 * 60_000);
+  news.unref();
   server.on('close', () => {
     clearInterval(broom);
+    clearInterval(news);
     void db.close();
   });
   server.headersTimeout = 10_000;
@@ -353,8 +484,14 @@ export async function start(env = process.env, mailer = null) {
   if (!mailer) {
     // to be read at the start, and not only when the first player waits for a mail
     post.verify().then(
-      () => console.log('mail account works'),
-      (x) => console.error('mail account does NOT work:', x.message.split('\n')[0]),
+      () => {
+        mailed();
+        console.log('mail account works');
+      },
+      (x) => {
+        mailed(x);
+        console.error('mail account does NOT work:', mail.error);
+      },
     );
   }
   return new Promise((done) => server.listen(Number(env.PORT ?? 8080), () => done(server)));

@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
 import { after, before, test } from 'node:test';
 import mysql from 'mysql2/promise';
+import { part, shelf } from './files.mjs';
 import { cell, clean, smtp, start } from './server.mjs';
 
 // Needs a MySQL to play with. Its tables are emptied: never point this at the real one
@@ -13,6 +20,27 @@ const DB = {
 };
 const KEY = 'k'.repeat(32);
 const mails = [];
+const SETUP = 'FACTORY-LIFE-Setup.exe';
+const PORTABLE = 'FACTORY-LIFE-Portable.exe';
+/** Stands for the place where a new version is published. */
+const release = {
+  version: '1.4.2',
+  [SETUP]: Buffer.alloc(300_000, 'setup'),
+  [PORTABLE]: Buffer.alloc(90_000, 'one'),
+  lie: false,
+};
+const sha = (b) => createHash('sha256').update(b).digest('hex');
+const asked = [];
+const origin = createServer((q, a) => {
+  const f = q.url.slice(1);
+  asked.push(f);
+  if (f === 'latest.yml') a.end(`version: ${release.version}\nfiles:\n`);
+  else if (f === 'SHA256SUMS.txt')
+    a.end([SETUP, PORTABLE].map((n) => `${release.lie ? '0'.repeat(64) : sha(release[n])}  ${n}\n`).join(''));
+  else if (release[f]) a.end(release[f]);
+  else a.writeHead(404).end();
+});
+let dir, from;
 let s, at;
 const body = {
   name: 'Asha  Patel',
@@ -36,6 +64,9 @@ const admin = (path, o = {}) => fetch(at + path, { ...o, headers: { Authorizatio
 
 before(async () => {
   assert.match(DB.DB_NAME, /test/, 'this is not a database for tests');
+  await new Promise((done) => origin.listen(0, '127.0.0.1', done));
+  from = `http://127.0.0.1:${origin.address().port}/`;
+  dir = await mkdtemp(join(tmpdir(), 'factory-life-test-'));
   s = await start(
     {
       PUBLIC_URL: 'https://api.test/',
@@ -44,10 +75,14 @@ before(async () => {
       ...DB,
       PORT: '0',
       DOWNLOADS_PER_LINK: '2',
+      FILES_URL: from,
+      FILES_PATH: join(dir, 'server'),
     },
     { sendMail: async (m) => void mails.push(m) },
   );
   at = `http://127.0.0.1:${s.address().port}`;
+  // the first time it has to fetch the game
+  for (let i = 0; i < 50 && !(await (await admin('/admin/overview')).json()).files.version; i++) await wait(50);
   const c = await mysql.createConnection({
     host: DB.DB_HOST,
     port: Number(DB.DB_PORT),
@@ -61,6 +96,8 @@ before(async () => {
 after(async () => {
   s.closeAllConnections();
   await new Promise((r) => s.close(r));
+  origin.close();
+  await rm(dir, { recursive: true });
 });
 
 test('checks what people type', () => {
@@ -109,10 +146,26 @@ test('a sign-up brings a mail, the link gives the file as often as promised, and
     });
   const f = await get();
   assert.equal(f.status, 303);
-  assert.equal(
-    f.headers.get('location'),
-    'https://github.com/vaivikop/factory-life-releases/releases/latest/download/FACTORY-LIFE-Setup.exe',
-  );
+  // the file comes from this server, and nothing leads to another one
+  const place = f.headers.get('location');
+  assert.match(place, /^\/get\/\d{13}-[\w-]{32}\/FACTORY-LIFE-Setup\.exe$/);
+  assert.doesNotMatch(mails[0].text + mails[0].html, /github\.com/);
+  const file = await fetch(at + place);
+  assert.equal(file.status, 200);
+  assert.equal(file.headers.get('content-disposition'), `attachment; filename="${SETUP}"`);
+  assert.equal(file.headers.get('content-length'), '300000');
+  assert.equal(sha(Buffer.from(await file.arrayBuffer())), sha(release[SETUP]));
+  // after a break the browser asks for the rest
+  const rest = await fetch(at + place, { headers: { Range: 'bytes=299000-', 'If-Range': file.headers.get('etag') } });
+  assert.equal(rest.status, 206);
+  assert.equal(rest.headers.get('content-range'), 'bytes 299000-299999/300000');
+  assert.deepEqual(Buffer.from(await rest.arrayBuffer()), release[SETUP].subarray(299_000));
+  assert.equal((await fetch(at + place, { headers: { Range: 'bytes=400000-' } })).status, 416);
+  // of a newer version the whole file is needed, not the end of it
+  assert.equal((await fetch(at + place, { headers: { Range: 'bytes=5-', 'If-Range': '"old"' } })).status, 200);
+  // the address belongs to this file, and cannot be made longer
+  assert.equal((await fetch(at + place.replace('Setup', 'Portable'))).status, 410);
+  assert.equal((await fetch(at + place.replace(/\/get\/\d/, '/get/9'))).status, 410);
   assert.equal((await get()).status, 303);
   assert.equal((await get()).status, 410);
   assert.equal((await fetch(`${at}/d/${'x'.repeat(32)}`)).status, 410);
@@ -226,4 +279,128 @@ test('too many sign-ups from one place are slowed down', async () => {
   let last;
   for (let i = 0; i < 31; i++) last = await post('/api/join', { ...body, email: `p${i}@x.yz` });
   assert.equal(last.status, 429);
+});
+
+test('the admin panel: one sign-in, a cookie that scripts and other websites cannot use, and all the data', async () => {
+  const login = (key) => post('/admin/login', { key });
+  assert.equal((await login('no')).status, 401);
+  assert.equal((await login(undefined)).status, 401);
+  const r = await login(KEY);
+  assert.equal(r.status, 200);
+  const set = r.headers.get('set-cookie');
+  for (const word of ['HttpOnly', 'Secure', 'SameSite=Strict', 'Path=/admin']) assert.ok(set.includes(word), word);
+  const Cookie = set.split(';')[0];
+  const go = (path, method = 'GET', more = { 'X-Admin': '1' }) =>
+    fetch(`${at}/admin/${path}`, { method, headers: { Cookie, ...more } });
+  assert.equal((await fetch(`${at}/admin/overview`)).status, 401);
+  assert.equal((await fetch(`${at}/admin/overview`, { headers: { Cookie: `admin=${'x'.repeat(43)}` } })).status, 401);
+
+  assert.equal((await post('/api/join', { ...body, email: 'panel@example.com', news: true })).status, 200);
+  await fetch(`${at}/d/${token()}/get`, {
+    method: 'POST',
+    redirect: 'manual',
+    body: new URLSearchParams({ file: PORTABLE }),
+  });
+  const o = await (await go('overview')).json();
+  assert.equal(o.files.version, '1.4.2');
+  assert.deepEqual([o.files.error, o.mail.ok], [null, true]);
+  assert.deepEqual([o.latest[0].name, o.latest[0].file, o.latest[0].version], ['Asha Patel', PORTABLE, '1.4.2']);
+  assert.ok(o.signups.length >= 1 && o.downloads.length >= 1 && o.links >= 1 && o.bytes > 0);
+
+  const p = (await (await go('players')).json()).find((q) => q.email === 'panel@example.com');
+  const n = mails.length;
+  assert.equal((await go(`players/${p.id}/link`, 'POST', {})).status, 403); // sent by another website
+  assert.equal((await go(`players/${p.id}/link`, 'POST')).status, 200);
+  assert.equal(mails.length, n + 1);
+  assert.equal(mails.at(-1).to.address, 'panel@example.com');
+  assert.equal((await fetch(`${at}/d/${token()}`)).status, 200);
+  assert.equal((await go('players/999999/link', 'POST')).status, 404);
+
+  await post('/api/feedback', { kind: 'idea', text: 'more, please', email: 'panel@example.com' });
+  const f = (await (await go('feedback')).json())[0];
+  assert.equal(f.done, 0);
+  assert.equal((await go(`feedback/${f.id}/done`, 'POST')).status, 200);
+  assert.equal((await (await go('feedback')).json())[0].done, 1);
+  assert.match(await (await go('feedback.csv')).text(), /idea,,,"more, please",panel@example\.com,,1/);
+
+  // whoever is deleted is gone everywhere
+  assert.equal((await go(`players/${p.id}`, 'DELETE')).status, 200);
+  const later = await (await go('overview')).json();
+  assert.ok(later.latest.every((d) => d.id !== p.id));
+  assert.ok((await (await go('feedback')).json()).every((q) => q.email !== 'panel@example.com'));
+
+  const page = await fetch(`${at}/admin`);
+  assert.match(page.headers.get('content-security-policy'), /default-src 'none'/);
+  assert.equal((await go('logout', 'POST')).status, 200);
+  assert.equal((await go('players')).status, 401);
+});
+test('a database from the version before keeps what it has, and without the files nobody loses a download', async () => {
+  const c = await mysql.createConnection({
+    host: DB.DB_HOST,
+    port: Number(DB.DB_PORT),
+    user: DB.DB_USER,
+    password: DB.DB_PASSWORD,
+    database: DB.DB_NAME,
+  });
+  await c.query('ALTER TABLE feedback DROP COLUMN done');
+  await c.query('DROP TABLE downloads');
+  await c.query("INSERT INTO feedback (kind, body, created_at) VALUES ('idea', 'from before', NOW())");
+  await c.end();
+  const empty = await start(
+    {
+      PUBLIC_URL: 'https://api.test',
+      SITE_URL: 'https://site.test',
+      ADMIN_KEY: KEY,
+      ...DB,
+      PORT: '0',
+      FILES_URL: `${from}none/`,
+      FILES_PATH: join(dir, 'empty'),
+    },
+    { sendMail: async () => {} },
+  );
+  assert.equal((await post('/api/join', { ...body, email: 'early@example.com' })).status, 200);
+  const url = `http://127.0.0.1:${empty.address().port}/d/${token()}`;
+  const r = await fetch(`${url}/get`, { method: 'POST', body: new URLSearchParams({ file: SETUP }) });
+  assert.equal(r.status, 503);
+  assert.match(await (await fetch(url)).text(), /2 downloads left/);
+  const old = (await (await admin('/admin/feedback')).json())[0];
+  assert.deepEqual([old.text, old.done], ['from before', 0]);
+  empty.closeAllConnections();
+  await new Promise((done) => empty.close(done));
+});
+test('takes over a new version, and never one that is broken', async () => {
+  const at2 = join(dir, 'shelf');
+  const a = await shelf(at2, from);
+  assert.equal(a.has(SETUP), false);
+  await a.refresh();
+  assert.deepEqual([a.state.version, a.state.error, a.has(SETUP), a.has(PORTABLE)], ['1.4.2', null, true, true]);
+  // nothing new: the files are not fetched again, also after a restart
+  asked.length = 0;
+  await a.refresh();
+  const b = await shelf(at2, from);
+  assert.equal(b.state.version, '1.4.2');
+  await b.refresh();
+  assert.ok(!asked.includes(SETUP));
+  // a file that does not fit its checksum stays outside, and the old one stays
+  release.version = '1.4.3';
+  release.lie = true;
+  await b.refresh();
+  assert.match(b.state.error, /checksum/);
+  assert.equal(b.state.version, '1.4.2');
+  assert.equal(b.state.files[SETUP].sha, sha(release[SETUP]));
+  assert.ok(!(await readdir(at2)).some((n) => n.endsWith('.part')));
+  release.lie = false;
+  release[SETUP] = Buffer.alloc(310_000, 'newer');
+  await b.refresh();
+  assert.deepEqual([b.state.version, b.state.error, b.state.files[SETUP].size], ['1.4.3', null, 310_000]);
+});
+test('understands which part of a file a browser wants', () => {
+  assert.equal(part(undefined, 100), null);
+  assert.equal(part('bytes=0-1,5-9', 100), null);
+  assert.equal(part('bytes=-', 100), null);
+  assert.deepEqual(part('bytes=10-', 100), [10, 99]);
+  assert.deepEqual(part('bytes=10-500', 100), [10, 99]);
+  assert.deepEqual(part('bytes=-10', 100), [90, 99]);
+  assert.equal(part('bytes=100-', 100), false);
+  assert.equal(part('bytes=9-3', 100), false);
 });

@@ -54,6 +54,8 @@ services:
       SMTP_FROM: ${SMTP_FROM:?set SMTP_FROM}
       DOWNLOADS_PER_LINK: ${DOWNLOADS_PER_LINK:-3}
       LINK_DAYS: ${LINK_DAYS:-7}
+    # the files of the game. The server fetches them by itself, so they need no backup
+    volumes: ['files:/files']
     # No "ports": only the tunnel reaches it, as http://factory-life-api:8080
     networks: [internal, tunnel]
     read_only: true
@@ -100,6 +102,10 @@ services:
     networks: [tunnel]
     security_opt: ['no-new-privileges:true']
     logging: *logging
+
+volumes:
+  files:
+    name: factory-life-files
 
 networks:
   # the database: no way in from outside, and no way out
