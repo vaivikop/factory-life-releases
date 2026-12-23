@@ -55,7 +55,7 @@ jobs:
           sleep 1; sh backup.sh
           [ "$(ls backups/*.zip | wc -l)" = 2 ]
           unzip -l "$(cat made)"
-          if unzip -l "$(cat made)" | grep -E '/(data|backups|node_modules)/'; then echo 'This must not work'; exit 1; fi
+          if unzip -Z1 "$(cat made)" | grep -E '/(data|backups|node_modules)/'; then echo 'This must not work'; exit 1; fi
       - name: Put the backup back in another folder
         run: |
           docker compose down
