@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FACTORY LIFE: download the factory game for Windows</title>
-<meta name="description" content="Take over a small workshop, make parts with your own hands, and build it up until robots do the work. Free for Windows 10 and 11.">
+<title>FACTORY LIFE: open beta of the factory game for Windows</title>
+<meta name="description" content="Take over a small workshop, make parts with your own hands, and build it up until robots do the work. Open beta, free for Windows 10 and 11.">
 <link rel="canonical" href="https://vaivikop.github.io/factory-life-releases/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="FACTORY LIFE">
-<meta property="og:description" content="Start small. Build your factory. Automate your empire. Free for Windows.">
+<meta property="og:description" content="Start small. Build your factory. Automate your empire. Open beta, free for Windows.">
 <meta property="og:image" content="https://vaivikop.github.io/factory-life-releases/img/share.jpg">
 <meta property="og:url" content="https://vaivikop.github.io/factory-life-releases/">
 <meta name="twitter:card" content="summary_large_image">
@@ -45,7 +45,7 @@ h1 span{display:block;color:var(--hot)}
 .get span{font-size:16px}
 .col .tag{margin-top:auto;font-weight:600;color:var(--text)}
 .small{font-size:16px;color:var(--soft)}
-.small a{color:var(--text)}
+.small a,.small b{color:var(--text)}
 section{padding-block:clamp(56px,9vw,104px)}
 h2{font-size:clamp(38px,5vw,60px);margin-bottom:22px}
 h3{font-size:30px;margin-bottom:8px}
@@ -53,6 +53,7 @@ h3{font-size:30px;margin-bottom:8px}
 .warn .in{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);align-items:start}
 .warn p{color:var(--soft)}
 .warn p+p{margin-top:14px}
+.warn p b{color:var(--text)}
 ol{margin:0;padding:0;list-style:none;counter-reset:n}
 ol li{counter-increment:n;display:grid;grid-template-columns:44px 1fr;gap:16px;padding-block:16px;border-top:1px solid var(--rule)}
 ol li:last-child{border-bottom:1px solid var(--rule)}
@@ -87,6 +88,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 26px}
   .warn .in,.facts .in,.row,.row:nth-child(even){grid-template-columns:1fr}
   .row:nth-child(even) img{order:0}
   h1{font-size:clamp(72px,23vw,112px)}
+  .get b{font-size:29px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -97,10 +99,11 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 26px}
     <h1>Factory <span>Life</span></h1>
     <p>Take over a small workshop. Cut, drill and pack with your own hands, get paid, and put the money back in until robots do the work.</p>
     <a class="get" data-get href="https://github.com/vaivikop/factory-life-releases/releases/latest/download/FACTORY-LIFE-Setup.exe">
-      <b>Download for Windows</b>
-      <span data-about>Free. Windows 10 and 11, 64 bit. 150 MB</span>
+      <b>Download the open beta</b>
+      <span data-about>Free. Windows 10 and 11, 64 bit. 150&nbsp;MB</span>
     </a>
-    <p class="small">Prefer not to install? <a href="https://github.com/vaivikop/factory-life-releases/releases/latest/download/FACTORY-LIFE-Portable.exe">Portable version</a>, one file.<br>
+    <p class="small"><b>Open to everybody:</b> no key, no registration. <a href="#beta">What beta means</a><br>
+      Prefer not to install? <a href="https://github.com/vaivikop/factory-life-releases/releases/latest/download/FACTORY-LIFE-Portable.exe">Portable version</a>, one file.<br>
       Windows shows a blue warning the first time. <a href="#warning">Why, and what to do</a></p>
     <p class="tag">Start small. Build your factory. Automate your empire.</p>
   </div>
@@ -114,6 +117,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 26px}
       <h2>Windows will stop you once</h2>
       <p>The game is new and made by one person. Windows shows “Windows protected your PC” for every program that few people have downloaded so far. It has not found anything bad in it.</p>
       <p>To be sure that you have the real file, compare its checksum with <a href="https://github.com/vaivikop/factory-life-releases/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>. In PowerShell, in the folder of the file: <code>Get-FileHash .\FACTORY-LIFE-Setup.exe</code></p>
+      <p><b>No “Run anyway”?</b> Then Smart App Control is switched on in your Windows 11. It blocks every unknown program without a paid signature, and the game cannot run there yet. Please leave your protection on, and <a href="https://github.com/vaivikop/factory-life-releases/issues/new?template=installation.yml">tell me</a>: how many people it stops decides how soon I solve it.</p>
       <p>If your virus scanner names a certain threat, do not start the file, and please <a href="https://github.com/vaivikop/factory-life-releases/issues">tell me</a>.</p>
     </div>
     <ol>
@@ -145,6 +149,21 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 26px}
   </div>
 </section>
 
+<section class="warn" id="beta">
+  <div class="in">
+    <div>
+      <h2>This is the open beta</h2>
+      <p>You can play from the first order to the automatic factory. But few people have done it so far. You will find faults, and prices and pay will still change. Your saved games are meant to go on in later versions.</p>
+      <p>I make this game alone, and what you write decides what I do next. Criticism helps as much as praise.</p>
+    </div>
+    <ol>
+      <li><div><b>Does it start?</b> Windows 10 and AMD graphics are not tested yet. <a href="https://github.com/vaivikop/factory-life-releases/issues/new?template=installation.yml">Tell me if it does not</a></div></li>
+      <li><div><b>Where did you get stuck or bored?</b> After how many minutes? <a href="https://github.com/vaivikop/factory-life-releases/issues/new?template=gameplay_feedback.yml">Write a review</a></div></li>
+      <li><div><b>What went wrong?</b> <a href="https://github.com/vaivikop/factory-life-releases/issues/new?template=bug_report.yml">Report a bug</a></div></li>
+    </ol>
+  </div>
+</section>
+
 <section class="facts">
   <div class="in">
     <div>
@@ -164,8 +183,8 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 26px}
       <details><summary>Does it cost anything?</summary><p>No. No account, no advertising, nothing to buy in the game.</p></details>
       <details><summary>Do I need the internet?</summary><p>Only for the download. The game asks GitHub at the start whether there is a new version, and you can switch that off.</p></details>
       <details><summary>How do I get updates?</summary><p>From version 1.2 on, the main menu says when there is a new one, and one click installs it. From 1.1, download it here once more: it installs over the old one, and your saved games stay.</p></details>
-      <details><summary>Can I play with friends?</summary><p>Not yet. It is planned.</p></details>
-      <details><summary>Something is wrong, or missing</summary><p>In the game: Community and support. Or write an <a href="https://github.com/vaivikop/factory-life-releases/issues/new/choose">issue</a>, or a mail to <a href="mailto:shahvaivik@gmail.com">shahvaivik@gmail.com</a>.</p></details>
+      <details><summary>Can I play with friends?</summary><p>Not yet. It is an idea for later.</p></details>
+      <details><summary>Something is wrong, or missing</summary><p>In the game: Community and support, also without an account at GitHub. Or write an <a href="https://github.com/vaivikop/factory-life-releases/issues/new/choose">issue</a>, or a mail to <a href="mailto:shahvaivik@gmail.com">shahvaivik@gmail.com</a>.</p></details>
     </div>
   </div>
 </section>
@@ -173,7 +192,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 26px}
 <div class="end">
   <div class="in">
     <h2>The workshop is yours</h2>
-    <a class="get" href="https://github.com/vaivikop/factory-life-releases/releases/latest/download/FACTORY-LIFE-Setup.exe"><b>Download for Windows</b></a>
+    <a class="get" href="https://github.com/vaivikop/factory-life-releases/releases/latest/download/FACTORY-LIFE-Setup.exe"><b>Download the open beta</b></a>
   </div>
 </div>
 </main>
@@ -182,6 +201,8 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 26px}
   <div class="in">
     <span>Made by Vaivik Shah</span>
     <a href="https://github.com/vaivikop/factory-life-releases/releases">All versions</a>
+    <a href="https://github.com/vaivikop/factory-life-releases/blob/main/ROADMAP.md">Roadmap</a>
+    <a href="https://github.com/vaivikop/factory-life-releases/blob/main/KNOWN_ISSUES.md">Known issues</a>
     <a href="https://github.com/vaivikop/factory-life-releases/blob/main/GETTING_STARTED.md">Getting started</a>
     <a href="https://github.com/vaivikop/factory-life-releases/discussions">Discussions</a>
     <a href="https://github.com/vaivikop/factory-life-releases/blob/main/PRIVACY.md">Privacy</a>
@@ -196,7 +217,7 @@ fetch('https://api.github.com/repos/vaivikop/factory-life-releases/releases/late
     const f = r?.assets?.find((a) => a.name === 'FACTORY-LIFE-Setup.exe');
     if (!f || !/^v[\w.-]{1,20}$/.test(r.tag_name)) return;
     document.querySelector('[data-about]').textContent =
-      `Version ${r.tag_name.slice(1)}, free. Windows 10 and 11, 64 bit. ${Math.round(f.size / 1e6)} MB`;
+      `Version ${r.tag_name.slice(1)}, free. Windows 10 and 11, 64 bit. ${Math.round(f.size / 1e6)}\u00a0MB`;
   })
   .catch(() => {});
 </script>
