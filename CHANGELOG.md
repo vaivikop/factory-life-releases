@@ -1,5 +1,13 @@
 # What has changed
 
+## 1.4.2 (2026-12-23), open beta
+
+- F opens a packed carton again. Take the parts out, load them straight into a machine, or tape it shut
+- Finished parts can go into a machine once more, for example plates into the press
+- New cartons with flaps that open and close, paper inside, tape and labels. One hand lays the parts in, the other one holds the carton
+- Everybody who calls has a name, a face and a voice, talks sentence by sentence, and says something to your answer
+- Call people yourself: Alt takes out the mobile, or use the telephone on the desk. Ask for work, cheaper material, a mechanic or a helper
+
 ## 1.4.1 (2026-12-23), open beta
 
 - A telephone on the desk of the office and a mobile in the hand. Both ring until somebody answers

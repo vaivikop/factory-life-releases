@@ -10,14 +10,15 @@ Every key can be changed under Settings, Controls. Keys are taken by their place
 | Space | Jump |
 | C | Crouch |
 | E | Use, pick up, put down. Sit down on a chair |
-| F | Take one more box along, up to three. Sit down on a stool |
+| F | Take one more box along, up to three. Open a packed carton, or tape it shut. Sit down on a stool |
 | Left click | Place a box, throw loose things |
 | Right click | Let go |
 | R | Turn a box or a machine |
 | B | Plan the hall: move machines, lay conveyors |
 | X | Sell or cancel while planning |
-| Tab or Alt | Somebody calls: answer, then go to the next choice. A click says it. Alt also calls back |
-| 1, 2 | Say the first or second answer at once |
+| Tab or Alt | Somebody calls: answer, then go to the next choice. A click says it, or lets them come to the point. Alt also calls back |
+| Alt | Nobody calls: take out the mobile and call somebody. Tab goes through the names, a click calls, Alt puts it away |
+| 1, 2, ... | Say that answer, or call that person, at once |
 | V | See yourself from outside |
 | Tab | FACTORY OS on the tablet, from level 8 on |
 | N | Put a lesson aside |
