@@ -3,10 +3,11 @@
 The small server behind [the website](https://vaivikop.github.io/factory-life-releases/) and the game. It
 
 - stores sign-ups and sends each of them a personal download link by mail,
+- gives out the game itself behind these links,
 - takes reviews, bug reports and ideas that players send from inside the game,
-- shows both lists to whoever has the admin key.
+- shows everything in an [admin panel](#admin-panel) that opens with your key only.
 
-The files of the game and all updates stay on GitHub.
+A new version is published on GitHub as before, because the game updates itself from there. The server looks for it every ten minutes, fetches it, compares its checksum, and gives it out from then on. Nothing has to be copied by hand.
 
 - [How it fits together](#how-it-fits-together)
 - [Before you start](#before-you-start)
@@ -15,6 +16,7 @@ The files of the game and all updates stay on GitHub.
 - [Deploy with Docker Compose](#deploy-with-docker-compose)
 - [Connect Cloudflare](#connect-cloudflare)
 - [Check it](#check-it)
+- [Admin panel](#admin-panel)
 - [Everyday work](#everyday-work)
 - [Backups](#backups)
 - [Security](#security)
@@ -38,12 +40,12 @@ flowchart LR
   A -->|SMTP| M[Mail server]
 ```
 
-| Container             | Image                                                      | What it does                                                 | Folder on the server |
-| --------------------- | ---------------------------------------------------------- | ------------------------------------------------------------ | -------------------- |
-| `factory-life-api`    | `factory-life-api`, built from [Dockerfile](Dockerfile)    | The API and the admin page, on port 8080 inside its networks | none                 |
-| `factory-life-mysql`  | `mysql:8.4`                                                | The database                                                 | `DATA_PATH/mysql`    |
-| `factory-life-backup` | `factory-life-backup`, built from [Dockerfile](Dockerfile) | One backup every night                                       | `BACKUP_PATH`        |
-| `cloudflared-vaivik`  | `cloudflare/cloudflared`                                   | The tunnel, the only way in                                  | none                 |
+| Container | Image | What it does | Folder on the server |
+|---|---|---|---|
+| `factory-life-api` | `factory-life-api`, built from [Dockerfile](Dockerfile) | The API, the game files and the admin panel, on port 8080 inside its networks | volume `factory-life-files`, about 300 MB. It fills itself and needs no backup |
+| `factory-life-mysql` | `mysql:8.4` | The database | `DATA_PATH/mysql` |
+| `factory-life-backup` | `factory-life-backup`, built from [Dockerfile](Dockerfile) | One backup every night | `BACKUP_PATH` |
+| `cloudflared-vaivik` | `cloudflare/cloudflared` | The tunnel, the only way in | none |
 
 No container opens a port on the server.
 
@@ -73,29 +75,29 @@ The folders are `/opt/factory-life-releases/server/data` and `/opt/factory-life-
 
 All of them are environment variables. [.env.example](.env.example) has them ready to copy.
 
-| Variable              | Needed          | Default          | Meaning                                                                                                                    |
-| --------------------- | --------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `PUBLIC_URL`          | yes             |                  | Address of this server from outside, with https. The links in the mails begin with it                                      |
-| `ADMIN_KEY`           | yes             |                  | Opens the lists at `/admin`. At least 24 characters: `openssl rand -hex 24`                                                |
-| `MYSQL_PASSWORD`      | yes             |                  | Password of the API for its database: `openssl rand -hex 24`                                                               |
-| `MYSQL_ROOT_PASSWORD` | yes             |                  | Password of the administrator of MySQL, another one                                                                        |
-| `MYSQL_DATABASE`      |                 | `factory_life`   | Name of the database                                                                                                       |
-| `MYSQL_USER`          |                 | `factory_life`   | Name of the API in MySQL                                                                                                   |
-| `SMTP_HOST`           |                 | `smtp.gmail.com` | Mail server                                                                                                                |
-| `SMTP_PORT`           |                 | `465`            | `465` with `SMTP_SECURE=true`, `587` with `SMTP_SECURE=false`                                                              |
-| `SMTP_SECURE`         |                 | `true`           | `true`: encrypted from the start. `false`: the connection must switch to encryption (STARTTLS) before the password is sent |
-| `SMTP_USER`           | yes             |                  | User name, with Gmail the whole address                                                                                    |
-| `SMTP_PASSWORD`       | yes             |                  | With Gmail the app password                                                                                                |
-| `SMTP_FROM`           | yes             |                  | Address that the mails come from, with Gmail the same as `SMTP_USER`                                                       |
-| `TUNNEL_TOKEN`        | with the tunnel |                  | Token of the Cloudflare tunnel                                                                                             |
-| `COMPOSE_PROFILES`    |                 |                  | `tunnel` starts `cloudflared-vaivik` in this stack. Leave it empty if you run that container yourself                      |
-| `DATA_PATH`           |                 | `./data`         | Folder for the database. **In Portainer always a full path**                                                               |
-| `BACKUP_PATH`         |                 | `./backups`      | Folder for the backups. **In Portainer always a full path**                                                                |
-| `BUILD_CONTEXT`       | web editor only | `.`              | Where the images are built from, see [Deploy with Portainer](#deploy-with-portainer)                                       |
-| `BACKUP_TIME`         |                 | `21:30`          | When the backup is made, in UTC. 21:30 is three at night in India                                                          |
-| `SITE_URL`            |                 | the website      | The only website that may send sign-ups                                                                                    |
-| `DOWNLOADS_PER_LINK`  |                 | `3`              | How often a link works                                                                                                     |
-| `LINK_DAYS`           |                 | `7`              | How long a link works                                                                                                      |
+| Variable | Needed | Default | Meaning |
+|---|---|---|---|
+| `PUBLIC_URL` | yes | | Address of this server from outside, with https. The links in the mails begin with it |
+| `ADMIN_KEY` | yes | | Opens the admin panel at `/admin`. At least 24 characters: `openssl rand -hex 24` |
+| `MYSQL_PASSWORD` | yes | | Password of the API for its database: `openssl rand -hex 24` |
+| `MYSQL_ROOT_PASSWORD` | yes | | Password of the administrator of MySQL, another one |
+| `MYSQL_DATABASE` | | `factory_life` | Name of the database |
+| `MYSQL_USER` | | `factory_life` | Name of the API in MySQL |
+| `SMTP_HOST` | | `smtp.gmail.com` | Mail server |
+| `SMTP_PORT` | | `465` | `465` with `SMTP_SECURE=true`, `587` with `SMTP_SECURE=false` |
+| `SMTP_SECURE` | | `true` | `true`: encrypted from the start. `false`: the connection must switch to encryption (STARTTLS) before the password is sent |
+| `SMTP_USER` | yes | | User name, with Gmail the whole address |
+| `SMTP_PASSWORD` | yes | | With Gmail the app password |
+| `SMTP_FROM` | yes | | Address that the mails come from, with Gmail the same as `SMTP_USER` |
+| `TUNNEL_TOKEN` | with the tunnel | | Token of the Cloudflare tunnel |
+| `COMPOSE_PROFILES` | | | `tunnel` starts `cloudflared-vaivik` in this stack. Leave it empty if you run that container yourself |
+| `DATA_PATH` | | `./data` | Folder for the database. **In Portainer always a full path** |
+| `BACKUP_PATH` | | `./backups` | Folder for the backups. **In Portainer always a full path** |
+| `BUILD_CONTEXT` | web editor only | `.` | Where the images are built from, see [Deploy with Portainer](#deploy-with-portainer) |
+| `BACKUP_TIME` | | `21:30` | When the backup is made, in UTC. 21:30 is three at night in India |
+| `SITE_URL` | | the website | The only website that may send sign-ups |
+| `DOWNLOADS_PER_LINK` | | `3` | How often a link works |
+| `LINK_DAYS` | | `7` | How long a link works |
 
 `MYSQL_*` count when the database is created for the first time. [Changing them later](#change-a-password) takes one more step.
 
@@ -104,16 +106,16 @@ All of them are environment variables. [.env.example](.env.example) has them rea
 1. **Stacks, Add stack.** Name: `factory-life`
 2. Build method: **Repository**
 
-   | Field                | Value                                               |
-   | -------------------- | --------------------------------------------------- |
-   | Repository URL       | `https://github.com/vaivikop/factory-life-releases` |
-   | Repository reference | `refs/heads/main`                                   |
-   | Compose path         | `server/compose.yaml`                               |
+   | Field | Value |
+   |---|---|
+   | Repository URL | `https://github.com/vaivikop/factory-life-releases` |
+   | Repository reference | `refs/heads/main` |
+   | Compose path | `server/compose.yaml` |
 
 3. **Environment variables, Advanced mode:** paste the content of [.env.example](.env.example) and fill in the empty ones, without quotation marks. `DATA_PATH` and `BACKUP_PATH` have to be full paths, for example `/opt/factory-life-releases/server/data`. Portainer keeps its own copy of the repository, and a relative path would point into that
 4. **Deploy the stack.** The first time takes two or three minutes: the images are built, and MySQL creates its files
 
-**With the web editor instead of the repository:** choose _Web editor_, paste [compose.yaml](compose.yaml), and add one more variable, so that Portainer knows where to build from:
+**With the web editor instead of the repository:** choose *Web editor*, paste [compose.yaml](compose.yaml), and add one more variable, so that Portainer knows where to build from:
 
 ```
 BUILD_CONTEXT=https://github.com/vaivikop/factory-life-releases.git#main:server
@@ -121,7 +123,7 @@ BUILD_CONTEXT=https://github.com/vaivikop/factory-life-releases.git#main:server
 
 To update, paste the new file and choose **Update the stack**.
 
-**Update:** open the stack, **Pull and redeploy**. The data stays.
+**Update:** open the stack, **Pull and redeploy**. The data stays, and new tables and columns are added by themselves.
 
 **Coming from the version with SQLite?** Remove the old stack first, because the containers have other names now. `cloudflared-vaivik` may stay if you have started it yourself.
 
@@ -140,33 +142,52 @@ sudo docker compose up -d --build --wait
 
 At your tunnel, under **Public hostnames**:
 
-| Field        | Value                                      |
-| ------------ | ------------------------------------------ |
-| Hostname     | the address in `PUBLIC_URL`, without https |
-| Service type | `HTTP`                                     |
-| Service URL  | `factory-life-api:8080`                    |
+| Field | Value |
+|---|---|
+| Hostname | the address in `PUBLIC_URL`, without https |
+| Service type | `HTTP` |
+| Service URL | `factory-life-api:8080` |
 
 Do not put Cloudflare Access or a bot challenge in front of `/api/` and `/health`. The website and the game could not answer it.
 
 ## Check it
 
-| Look at                        | It should say                                             |
-| ------------------------------ | --------------------------------------------------------- |
-| `docker ps`                    | `factory-life-api` and `factory-life-mysql` are `healthy` |
-| `docker logs factory-life-api` | `mail account works` and `listening on port 8080`         |
-| `https://your-address/health`  | `{"ok":true}`. It asks the database as well               |
-| `https://your-address/admin`   | The lists, after you have entered `ADMIN_KEY`             |
+| Look at | It should say |
+|---|---|
+| `docker ps` | `factory-life-api` and `factory-life-mysql` are `healthy` |
+| `docker logs factory-life-api` | `mail account works` and `listening on port 8080`, and no line that begins with `files:` |
+| `https://your-address/health` | `{"ok":true}`. It asks the database as well |
+| `https://your-address/admin`, page **Server** | Only green points, and the version of the game that players get. The first time it takes a minute or two until the game has been fetched |
 
 The website asks `/health` by itself, and shows its form as soon as the answer is right.
 
+## Admin panel
+
+`https://your-address/admin`, with `ADMIN_KEY`.
+
+| Page | What is there |
+|---|---|
+| Overview | Players, downloads, who would pay and how much, the rating, sign-ups and downloads of the last 30 days, and what happened last |
+| Players | Everybody who has signed up. Search, filter, sort, send a new link, delete, save for Excel, copy the addresses of those who want news |
+| Feedback | Reviews, bugs and ideas from the game. Answer by mail, tick off, delete, save for Excel |
+| Server | Database, mail account, game files, and since when it runs |
+
+It keeps itself up to date every minute.
+
+**Who can open it:** only somebody with `ADMIN_KEY`. After signing in, a cookie that scripts and other websites cannot use keeps the panel open for twelve hours, or until **Sign out**. After ten wrong keys in an hour from one address, even the right one has to wait. The panel never stores the key in the browser.
+
+**A second lock, if you like:** Cloudflare can ask for a code by mail before the page even opens. Zero Trust, Access, Applications, **Add**, self-hosted, your address with the path `admin`, and a policy *Allow* with your own mail address. Only for the path `admin`, never for the whole address: the website and the game could not answer it.
+
 ## Everyday work
 
-| Task                      | How                                                                                                      |
-| ------------------------- | -------------------------------------------------------------------------------------------------------- |
-| See sign-ups and feedback | `https://your-address/admin`. The button above the table saves it for Excel                              |
-| Delete somebody           | The button at the end of the line. People can also do it themselves with the link in their mail          |
-| Read the log              | `docker logs --tail 100 factory-life-api`                                                                |
-| Open the database         | `docker exec -it factory-life-mysql sh -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"'` |
+| Task | How |
+|---|---|
+| See sign-ups and feedback | In the [admin panel](#admin-panel) |
+| Somebody has not got the mail | **Players**, **Send link** |
+| Delete somebody | **Players**, **Delete**. People can also do it themselves with the link in their mail |
+| Publish a new version of the game | Nothing to do here: the server finds it within ten minutes. Faster with the button on the page **Server** |
+| Read the log | `docker logs --tail 100 factory-life-api` |
+| Open the database | `docker exec -it factory-life-mysql sh -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"'` |
 
 ### Change a password
 
@@ -216,43 +237,53 @@ On a new server: deploy as above, then the same command.
 
 What is stored about people:
 
-|          |                                                                                                                                                         |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sign-up  | Name, mail address, phone number if given, answers, when they agreed, number of downloads                                                               |
+| | |
+|---|---|
+| Sign-up | Name, mail address, phone number if given, answers, when they agreed, number of downloads |
 | Feedback | The text, which the player has seen before sending it, the version of the game, technical details if switched on, a mail address if they want an answer |
-| Links    | Only a checksum of the link, so that nobody can use it who reads the database                                                                           |
-| Never    | Internet addresses                                                                                                                                      |
+| Links | Only a checksum of the link, so that nobody can use it who reads the database |
+| Downloads | Which file, which version, and when |
+| Never | Internet addresses |
 
-**What it cannot do:** the files of the game are public on GitHub, because the updater needs them there. Whoever finds the release page can download without signing up.
+**What it cannot do:** the mails lead to this server only. But the game updates itself from its public release page, so whoever finds that page can download without signing up.
 
 ## API
 
-| Request                                                       | Answer                                                                                                                                                                            |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /health`                                                 | `200 {"ok":true}`, or `503` when the database does not answer                                                                                                                     |
-| `POST /api/join`                                              | Sign-up from the website: `name`, `email`, `phone`, `pay` (`yes`, `maybe`, `no`), `amount`, `currency` (`INR`, `USD`), `agree`, `news`. `422` says what is wrong with which field |
-| `POST /api/feedback`                                          | From the game: `kind` (`review`, `bug`, `idea`), `text`, `title`, `rating` (1 to 5), `email`, `version`                                                                           |
-| `GET /d/<link>`                                               | Page behind a download link, with `POST /d/<link>/get` and `POST /d/<link>/forget`                                                                                                |
-| `GET /admin`                                                  | Page for the lists                                                                                                                                                                |
-| `GET /admin/players`, `/admin/players.csv`, `/admin/feedback` | The lists. They need `Authorization: Bearer <ADMIN_KEY>`                                                                                                                          |
-| `DELETE /admin/players/<id>`, `/admin/feedback/<id>`          | Deletes one entry, with the same key                                                                                                                                              |
+| Request | Answer |
+|---|---|
+| `GET /health` | `200 {"ok":true}`, or `503` when the database does not answer |
+| `POST /api/join` | Sign-up from the website: `name`, `email`, `phone`, `pay` (`yes`, `maybe`, `no`), `amount`, `currency` (`INR`, `USD`), `agree`, `news`. `422` says what is wrong with which field |
+| `POST /api/feedback` | From the game: `kind` (`review`, `bug`, `idea`), `text`, `title`, `rating` (1 to 5), `email`, `version` |
+| `GET /d/<link>` | Page behind a download link, with `POST /d/<link>/get` and `POST /d/<link>/forget` |
+| `GET /get/<seal>/<file>` | The file itself. The address comes from the page above, works for six hours, and an interrupted download goes on where it was |
+| `GET /admin` | The admin panel |
+| `POST /admin/login`, `/admin/logout` | Signing in with `{"key": "..."}`, for the panel |
+| `GET /admin/overview` | Numbers of the last 30 days, and the state of the server |
+| `POST /admin/players/<id>/link` | Sends a new link |
+| `POST /admin/feedback/<id>/done`, `/open` | Ticks a message off, or opens it again |
+| `POST /admin/files` | Looks for a new version now |
+| `GET /admin/players`, `/admin/feedback`, both also with `.csv` | The lists |
+| `DELETE /admin/players/<id>`, `/admin/feedback/<id>` | Deletes one entry |
+
+Everything below `/admin/` needs the cookie of the panel, or `Authorization: Bearer <ADMIN_KEY>` for your own scripts.
 
 ## When something is wrong
 
 Start with `docker ps -a` and `docker logs --tail 50 factory-life-api`.
 
-| What you see                                                                  | Why, and what helps                                                                                                                                                 |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Portainer: `set MYSQL_PASSWORD` or a similar word                             | That variable is empty. Fill it in and deploy again                                                                                                                 |
-| `network cloudflared-vaivik-net declared as external, but could not be found` | `docker network create cloudflared-vaivik-net`                                                                                                                      |
-| `The container name "/cloudflared-vaivik" is already in use`                  | You run the tunnel yourself. Leave `COMPOSE_PROFILES` empty, or remove your container: `docker rm -f cloudflared-vaivik`                                            |
-| Cloudflare shows error 502                                                    | The API is not running, or the service at the tunnel is not `factory-life-api:8080`                                                                                 |
-| Cloudflare shows error 1033                                                   | The tunnel is not running. `docker logs cloudflared-vaivik`                                                                                                         |
-| `MySQL at factory-life-mysql: ER_ACCESS_DENIED_ERROR`                         | `MYSQL_PASSWORD` is not the one from the first start. [Change it](#change-a-password), or, only if nothing is stored yet, delete `DATA_PATH/mysql` and deploy again |
-| `factory-life-mysql` never becomes healthy                                    | `docker logs factory-life-mysql`. Most often the disk is full, or `DATA_PATH/mysql` holds files of something else                                                   |
-| `mail account does NOT work: Invalid login`                                   | With Gmail it has to be an app password, and `SMTP_USER` the whole address                                                                                          |
-| `mail account does NOT work: ... timeout`                                     | Many hosting companies block port 465 or 587. Ask them, or use another `SMTP_PORT`                                                                                  |
-| `/health` works, but the website shows no form                                | `SITE_URL` is wrong, or a bot protection of Cloudflare stands in front                                                                                              |
+| What you see | Why, and what helps |
+|---|---|
+| Portainer: `set MYSQL_PASSWORD` or a similar word | That variable is empty. Fill it in and deploy again |
+| `network cloudflared-vaivik-net declared as external, but could not be found` | `docker network create cloudflared-vaivik-net` |
+| `The container name "/cloudflared-vaivik" is already in use` | You run the tunnel yourself. Leave `COMPOSE_PROFILES` empty, or remove your container: `docker rm -f cloudflared-vaivik` |
+| Cloudflare shows error 502 | The API is not running, or the service at the tunnel is not `factory-life-api:8080` |
+| Cloudflare shows error 1033 | The tunnel is not running. `docker logs cloudflared-vaivik` |
+| `MySQL at factory-life-mysql: ER_ACCESS_DENIED_ERROR` | `MYSQL_PASSWORD` is not the one from the first start. [Change it](#change-a-password), or, only if nothing is stored yet, delete `DATA_PATH/mysql` and deploy again |
+| `factory-life-mysql` never becomes healthy | `docker logs factory-life-mysql`. Most often the disk is full, or `DATA_PATH/mysql` holds files of something else |
+| `mail account does NOT work: Invalid login` | With Gmail it has to be an app password, and `SMTP_USER` the whole address |
+| `mail account does NOT work: ... timeout` | Many hosting companies block port 465 or 587. Ask them, or use another `SMTP_PORT` |
+| `files: ...` in the log, or a red point at **Game files** | The server cannot reach github.com, or the disk is full. Players are asked to try again, and lose no download. It tries again every ten minutes |
+| `/health` works, but the website shows no form | `SITE_URL` is wrong, or a bot protection of Cloudflare stands in front |
 
 ## Development
 
@@ -263,12 +294,13 @@ npm ci
 npm test
 ```
 
-| File                         |                                                |
-| ---------------------------- | ---------------------------------------------- |
-| `server.mjs`                 | Everything about requests and mails            |
-| `db.mjs`                     | Everything about the database, with its tables |
-| `public/`                    | The admin page                                 |
-| `Dockerfile`, `compose.yaml` | Both images, and the stack                     |
-| `data/`, `backups/`          | Empty here, filled on the server               |
+| File | |
+|---|---|
+| `server.mjs` | Everything about requests and mails |
+| `db.mjs` | Everything about the database, with its tables |
+| `files.mjs` | Fetches the game, checks it, and gives it out |
+| `public/` | The admin panel, and the style of the pages behind the links |
+| `Dockerfile`, `compose.yaml` | Both images, and the stack |
+| `data/`, `backups/` | Empty here, filled on the server |
 
 On GitHub every change runs through [the tests](../.github/workflows/server.yml) with a real MySQL, starts the whole stack, restores a backup, and deploys it with a real Portainer.
