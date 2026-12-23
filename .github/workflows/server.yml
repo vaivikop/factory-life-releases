@@ -17,6 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
+      - name: setup.sh stops while something in .env is missing
+        run: |
+          cp .env.example .env
+          if echo n | sh setup.sh > out; then echo 'This must not work'; exit 1; fi
+          cat out; grep -q TUNNEL_TOKEN out; [ -z "$(docker ps -q --filter name=factory-life-api)" ]
+          rm .env
       - name: setup.sh beside a tunnel that runs already
         run: |
           docker network create cloudflared-vaivik-net

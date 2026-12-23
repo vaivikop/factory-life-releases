@@ -83,6 +83,12 @@ LINK_DAYS=7
 END
 fi
 
+if grep -v '^#' .env | grep -q CHANGE_ME; then
+  say 'These values in .env are still missing:'
+  grep -v '^#' .env | grep CHANGE_ME | sed 's/=.*//; s/^/  /'
+  exit 1
+fi
+
 # the files in the data folder belong to you, and never to root
 as=1000:1000
 data=$(value DATA_PATH)

@@ -43,7 +43,7 @@ docker network create cloudflared-vaivik-net
 docker compose up -d --build
 ```
 
-Fill in `.env` before the last line, and set `RUN_AS` to your user, so that the server may write into `data`.
+Replace every `CHANGE_ME` in `.env` before the last line, and set `RUN_AS` to your user, so that the server may write into `data`.
 
 ## Data and backups
 
