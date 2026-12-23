@@ -91,6 +91,7 @@ All of them are environment variables. [.env.example](.env.example) has them rea
 | `COMPOSE_PROFILES` | | | `tunnel` starts `cloudflared-vaivik` in this stack. Leave it empty if you run that container yourself |
 | `DATA_PATH` | | `./data` | Folder for the database. **In Portainer always a full path** |
 | `BACKUP_PATH` | | `./backups` | Folder for the backups. **In Portainer always a full path** |
+| `BUILD_CONTEXT` | web editor only | `.` | Where the images are built from, see [Deploy with Portainer](#deploy-with-portainer) |
 | `BACKUP_TIME` | | `21:30` | When the backup is made, in UTC. 21:30 is three at night in India |
 | `SITE_URL` | | the website | The only website that may send sign-ups |
 | `DOWNLOADS_PER_LINK` | | `3` | How often a link works |
@@ -109,10 +110,16 @@ All of them are environment variables. [.env.example](.env.example) has them rea
    | Repository reference | `refs/heads/main` |
    | Compose path | `server/compose.yaml` |
 
-3. **Environment variables, Advanced mode:** paste the content of [.env.example](.env.example) and fill in the empty ones. `DATA_PATH` and `BACKUP_PATH` have to be full paths, for example `/opt/factory-life-releases/server/data`. Portainer keeps its own copy of the repository, and a relative path would point into that
+3. **Environment variables, Advanced mode:** paste the content of [.env.example](.env.example) and fill in the empty ones, without quotation marks. `DATA_PATH` and `BACKUP_PATH` have to be full paths, for example `/opt/factory-life-releases/server/data`. Portainer keeps its own copy of the repository, and a relative path would point into that
 4. **Deploy the stack.** The first time takes two or three minutes: the images are built, and MySQL creates its files
 
-The build method *Web editor* does not work here, because it only knows the compose file and not the Dockerfile beside it.
+**With the web editor instead of the repository:** choose *Web editor*, paste [compose.yaml](compose.yaml), and add one more variable, so that Portainer knows where to build from:
+
+```
+BUILD_CONTEXT=https://github.com/vaivikop/factory-life-releases.git#main:server
+```
+
+To update, paste the new file and choose **Update the stack**.
 
 **Update:** open the stack, **Pull and redeploy**. The data stays.
 
@@ -182,7 +189,7 @@ backup-factory-life-<unix time>.zip
 ```
 
 - **One right now:** `docker exec factory-life-backup backup`
-- **They are not deleted by themselves.** One is a few hundred kilobytes. Copy them to another computer now and then: a backup on the same disk does not survive the disk
+- **They are not deleted by themselves.** An empty one is 32 KB. Copy them to another computer now and then: a backup on the same disk does not survive the disk
 - **The settings are not in it,** because they are secret. Keep a copy of them in a password manager
 
 ### Put a backup back

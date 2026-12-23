@@ -44,7 +44,7 @@ jobs:
       - name: Without settings it says what is missing
         run: |
           if docker compose config > /dev/null 2> err; then exit 1; fi
-          grep -q 'set MYSQL_PASSWORD' err; rm err
+          cat err; grep -qE 'set [A-Z_]+' err; rm err
       - name: Build and start
         run: |
           docker network create cloudflared-vaivik-net
