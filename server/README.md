@@ -231,6 +231,7 @@ On a new server: deploy as above, then the same command.
 - **Few rights.** The API runs as an ordinary user on a read-only file system, without Linux capabilities. It uses a MySQL account that knows this one database
 - **The lists need the key.** Ten wrong tries in an hour from one address, and it has to wait
 - **Passwords** are never written into a log, an image or a backup. Whoever may use Docker or Portainer on the server can read them, so keep that to people you trust
+- **Always encrypted.** Whoever comes with `http://` is sent to `https://` before anything is read, and browsers remember that for a year
 - **Mails** only leave over an encrypted connection
 - **Against machines:** a hidden field, 30 sign-ups an hour from one address, 4 links a day for one mail address
 - **Never put `.env`, `data` or `backups` on GitHub.** `.gitignore` keeps them out

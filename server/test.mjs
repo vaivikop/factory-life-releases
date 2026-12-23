@@ -216,10 +216,7 @@ test('takes what players write in the game, keeps the lines, and shows it only w
   assert.equal((await post('/api/feedback', { kind: 'idea', text: ' ' })).status, 422);
   assert.equal((await post('/api/feedback', { kind: 'idea', text: 'more', email: 'no' })).status, 422);
   assert.equal((await post('/api/feedback', null)).status, 400);
-  assert.equal(
-    (await post('/api/feedback', { kind: 'bug', text: 'y'.repeat(300_000) }).catch(() => ({ status: 413 }))).status,
-    413,
-  );
+  assert.equal((await post('/api/feedback', { kind: 'bug', text: 'y'.repeat(300_000) })).status, 413);
   assert.equal((await fetch(`${at}/admin/feedback`)).status, 401);
   const l = await (await admin('/admin/feedback')).json();
   assert.equal(l.length, 2);
@@ -389,6 +386,30 @@ test('takes over a new version, and never one that is broken', async () => {
   release[SETUP] = Buffer.alloc(310_000, 'newer');
   await b.refresh();
   assert.deepEqual([b.state.version, b.state.error, b.state.files[SETUP].size], ['1.4.3', null, 310_000]);
+});
+test('without encryption nobody gets further than to the address with https', async () => {
+  const cloud = await start(
+    {
+      PUBLIC_URL: 'https://api.test',
+      SITE_URL: 'https://site.test',
+      ADMIN_KEY: KEY,
+      ...DB,
+      PORT: '0',
+      TRUST_PROXY: 'cloudflare',
+      FILES_URL: from,
+      FILES_PATH: join(dir, 'server'),
+    },
+    { sendMail: async () => {} },
+  );
+  const url = `http://127.0.0.1:${cloud.address().port}/admin`;
+  const go = (proto) => fetch(url, { redirect: 'manual', headers: { 'X-Forwarded-Proto': proto } });
+  const r = await go('http');
+  assert.deepEqual([r.status, r.headers.get('location')], [308, 'https://api.test/admin']);
+  const ok = await go('https');
+  assert.equal(ok.status, 200);
+  assert.match(ok.headers.get('strict-transport-security'), /max-age=\d{8}/);
+  cloud.closeAllConnections();
+  await new Promise((done) => cloud.close(done));
 });
 test('understands which part of a file a browser wants', () => {
   assert.equal(part(undefined, 100), null);

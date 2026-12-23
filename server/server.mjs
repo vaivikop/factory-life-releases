@@ -158,6 +158,7 @@ export async function start(env = process.env, mailer = null) {
     'Content-Security-Policy':
       "default-src 'none'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self' https:; base-uri 'none'; frame-ancestors 'none'",
     'Cache-Control': 'no-store',
+    ...(HOME.startsWith('https:') ? { 'Strict-Transport-Security': 'max-age=31536000' } : {}),
   };
   const send = (res, code, type, body, more = {}) => {
     res.writeHead(code, { ...HEAD, 'Content-Type': type, ...more });
@@ -184,8 +185,9 @@ export async function start(env = process.env, mailer = null) {
       let n = 0;
       req.on('data', (c) => {
         if ((n += c.length) > most) {
+          // the rest is read and thrown away, so that the answer still gets through
+          l.length = 0;
           fail(Object.assign(new Error('too large'), { code: 413 }));
-          req.destroy();
         } else l.push(c);
       });
       req.on('end', () => done(Buffer.concat(l).toString('utf8')));
@@ -442,6 +444,10 @@ export async function start(env = process.env, mailer = null) {
   const server = createServer(async (req, res) => {
     try {
       const path = new URL(req.url, 'http://x').pathname;
+      // Cloudflare says how the visitor has come. Without encryption nobody may send a key or a name
+      if (env.TRUST_PROXY === 'cloudflare' && req.headers['x-forwarded-proto'] === 'http') {
+        return send(res, 308, 'text/plain', '', { Location: `${HOME}${path}` });
+      }
       const d = /^\/d\/([\w-]{32})(?:\/(get|forget))?$/.exec(path);
       const g = /^\/get\/(\d{13})-([\w-]{32})\/([\w-]+\.exe)$/.exec(path);
       if (g && (req.method === 'GET' || req.method === 'HEAD')) return await give(req, res, g[1], g[2], g[3]);
@@ -463,7 +469,9 @@ export async function start(env = process.env, mailer = null) {
       return json(res, 404, { error: 'There is nothing here' });
     } catch (e) {
       if (e.code !== 413) console.error(req.method, req.url.replace(/\/(d|get)\/[\w-]+/, '/$1/…'), e.message);
-      if (!res.headersSent) json(res, e.code === 413 ? 413 : 500, { error: 'Something went wrong. Please try again' });
+      if (res.headersSent) return;
+      if (e.code === 413) json(res, 413, { error: 'That is too large' }, { Connection: 'close' });
+      else json(res, 500, { error: 'Something went wrong. Please try again' });
     }
   });
   const broom = setInterval(() => {
