@@ -11,6 +11,9 @@ ask() {
 # every sign as %xx, so that no password can break the address of the mail server
 code() { printf '%s' "$1" | od -An -v -tx1 | tr -d ' \n' | sed 's/../%&/g'; }
 
+# is a port of this server taken? Without ss nobody knows, and the answer is no
+taken() { command -v ss > /dev/null 2>&1 && ss -ltnH | awk '{print $4}' | grep -q ":$1\$"; }
+
 command -v docker > /dev/null 2>&1 || { say 'Docker is missing: https://docs.docker.com/engine/install/'; exit 1; }
 docker compose version > /dev/null 2>&1 || { say 'Docker is there, but too old: "docker compose" is missing'; exit 1; }
 
@@ -36,7 +39,12 @@ if [ "$new" = y ]; then
   say ''
   port=$(ask 'Outside port of the container' 45080)
   say ''
-  own=$(ask 'Does something on this server already do https (nginx, Caddy, Cloudflare)? y or n' n)
+  guess=n
+  if taken 443 || taken 80; then
+    say 'The port 80 or 443 is taken, so something on this server already does https.'
+    guess=y
+  fi
+  own=$(ask 'Does something on this server already do https (nginx, Caddy, Cloudflare)? y or n' $guess)
   proxy=1
   if [ "$own" = y ]; then
     [ "$(ask 'Is it Cloudflare? y or n' n)" = y ] && proxy=cloudflare

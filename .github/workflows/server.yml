@@ -19,6 +19,7 @@ jobs:
         with: { persist-credentials: false }
       - name: setup.sh
         run: |
+          ss -ltnH | awk '{print $4}'
           printf '%s\n' https://api.example.com/ owner@example.com 172.17.0.1:1025 'a b@c:d/é' 45080 y n | sh setup.sh | tee out
           grep -q 'mail account works' out
           grep -q 'proxy_pass http://127.0.0.1:45080' out
@@ -50,6 +51,8 @@ jobs:
           grep -q '"downloads":1' list
       - name: https by itself
         run: |
+          sudo ss -ltnp | grep -E ':(80|443) ' || true
+          sudo fuser -k 80/tcp 443/tcp || true
           sed -i 's/^DOMAIN=.*/DOMAIN=localhost/; s/^COMPOSE_PROFILES=.*/COMPOSE_PROFILES=https/' .env
           docker compose up -d
           for i in $(seq 20); do curl -skf https://localhost/health && break; sleep 1; done
