@@ -2,15 +2,6 @@
 const form = document.getElementById('join');
 const answer = document.getElementById('answer');
 const button = form.querySelector('button');
-// While the server is not there, the page offers the download itself. `scripts/site-live.mjs` takes that way out for good
-const either = document.querySelectorAll('[data-when]');
-if (either.length)
-  fetch(`${new URL(form.action).origin}/health`, { cache: 'no-store', signal: AbortSignal.timeout(8000) })
-    .then((r) => r.json())
-    .then((v) => {
-      if (v.ok === true) for (const e of either) e.hidden = e.dataset.when !== 'open';
-    })
-    .catch(() => {});
 const wrong = (l = {}) => {
   for (const k of ['name', 'email', 'phone', 'pay', 'amount', 'agree']) {
     document.getElementById(`${k}-no`).textContent = l[k] ?? '';

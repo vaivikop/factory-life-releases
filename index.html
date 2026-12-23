@@ -276,41 +276,17 @@
               The game is free while it is a beta. When it is finished it will cost something, and you help to decide
               how much.
             </p>
-            <ol data-when="closed">
-              <li>Download the installer and open it.</li>
-              <li>Windows warns you: choose “More info”, then “Run anyway”.</li>
-              <li>Play. The game finds new versions by itself.</li>
-            </ol>
-            <ol data-when="open" hidden>
+            <ol>
               <li>Fill in the form. It takes a minute.</li>
               <li>You get a mail with your personal link.</li>
               <li>Download and play. The game finds new versions by itself.</li>
             </ol>
-            <p class="soft" data-when="open" hidden>
+            <p class="soft">
               Your answers are stored on our server and are not passed on. You can delete everything yourself with the
               link in the mail. <a href="privacy.html">What we store and why</a>
             </p>
           </div>
-          <!-- Until the form has an address -->
-          <div class="direct" data-when="closed">
-            <a
-              class="get"
-              href="https://github.com/vaivikop/factory-life-releases/releases/latest/download/FACTORY-LIFE-Setup.exe"
-              ><b>Download</b><span>Installer, 150 MB. No administrator password, no account</span></a
-            >
-            <a
-              class="get other"
-              href="https://github.com/vaivikop/factory-life-releases/releases/latest/download/FACTORY-LIFE-Portable.exe"
-              ><b>Portable</b><span>One file, 140 MB, nothing to install</span></a
-            >
-            <p>
-              What would be a fair price for the finished game?
-              <a href="mailto:shahvaivik@gmail.com?subject=FACTORY%20LIFE%3A%20a%20fair%20price">Write to me</a>. One
-              number is enough.
-            </p>
-          </div>
-          <!-- The page asks this server whether it is there. If it answers, the form takes the place of the download, see main.js -->
-          <form id="join" data-when="open" hidden action="https://api-factorylife.vaivik.in/api/join" method="post">
+          <form id="join" action="https://api-factorylife.vaivik.in/api/join" method="post">
             <p>
               <label for="name">Your name</label>
               <input
@@ -436,7 +412,7 @@
             <summary>Can I play with friends?</summary>
             <p>No. The game is made for one person.</p>
           </details>
-          <details data-when="open" hidden>
+          <details>
             <summary>My link does not work any more</summary>
             <p>
               A link works for three downloads and seven days. Enter the same mail address again, and you get a new one.
