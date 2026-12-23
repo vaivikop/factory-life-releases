@@ -168,7 +168,14 @@ td button {
   margin: 8px 0 12px;
 }
 #feedback article > button {
-  margin-left: 14px;
+  display: inline-block;
+  width: auto;
+  margin: 0 0 0 18px;
+  padding: 6px 12px;
+  font-size: 15px;
+}
+#feedback article > pre + button {
+  margin-left: 0;
 }
 [aria-pressed='true'] {
   outline: 2px solid #f2b01e;
