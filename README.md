@@ -30,7 +30,7 @@ The files are not signed yet, so Windows shows a blue window the first time: [wh
 |---|---|
 | ![Drilling by hand](images/hands.jpg) | ![Bending brackets at the hydraulic press](images/press.jpg) |
 | ![Your own van on the road](images/van.jpg) | ![The hardware store across the road](images/store.jpg) |
-| ![The factory outlet with customers](images/outlet.jpg) | ![The telephone rings](images/pc-phone.jpg) |
+| ![The factory outlet with customers](images/outlet.jpg) | ![Somebody calls: the mobile and the answers](images/telephone.jpg) |
 | ![An automatic line with a robot](images/pc-line.jpg) | ![Conveyors that split and join](images/pc-belts.jpg) |
 | ![The office](images/pc-office.jpg) | ![Placing a machine](images/pc-place.jpg) |
 
@@ -43,7 +43,7 @@ All of them are unretouched, from the game at the High level. The larger factori
 - **Your own van,** a hardware store with cart and till, a factory outlet, a market stall and a website
 - **21 products,** from steel plates to water pumps made of parts of parts
 - **34 kinds of equipment,** placed where you want in a hall that grows
-- **The telephone rings:** bargains, helpers, customers in trouble. You decide
+- **The telephone rings,** in the office and in your pocket: bargains, helpers, customers in trouble. You decide
 - **Orders with character:** rush, bulk with an advance, mixed, supply agreements. Customers rate every delivery and remember you
 - **Shifts** with three goals and an account at the end
 - **Automation:** feeders, conveyors that split and join, robot arms, transport robots, and your own rules

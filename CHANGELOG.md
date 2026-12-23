@@ -1,5 +1,11 @@
 # What has changed
 
+## 1.4.1 (2026-12-23), open beta
+
+- A telephone on the desk of the office and a mobile in the hand. Both ring until somebody answers
+- Tab or Alt answers a call and goes from one choice to the next. A missed call can be called back
+- "Send" in Community and support brings reviews, bug reports and ideas straight to the server of the game
+
 ## 1.4.0 (2026-12-23), open beta
 
 Contains 1.3, which was never published on its own.

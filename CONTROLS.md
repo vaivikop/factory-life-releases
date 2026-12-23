@@ -16,7 +16,8 @@ Every key can be changed under Settings, Controls. Keys are taken by their place
 | R | Turn a box or a machine |
 | B | Plan the hall: move machines, lay conveyors |
 | X | Sell or cancel while planning |
-| 1, 2 | Answer the telephone |
+| Tab or Alt | Somebody calls: answer, then go to the next choice. A click says it. Alt also calls back |
+| 1, 2 | Say the first or second answer at once |
 | V | See yourself from outside |
 | Tab | FACTORY OS on the tablet, from level 8 on |
 | N | Put a lesson aside |
