@@ -23,14 +23,15 @@ const text = (v, max) =>
         .slice(0, max + 1)
     : '';
 
+const MAIL = /^(?=.{5,120}$)[^\s@<>",;:\\]+@[^\s@<>",;:\\]+\.[a-z\u00a1-\uffff-]{2,}$/i;
+
 /** Checks what somebody has typed. Returns the clean entry, or what is wrong with which field. */
 export function clean(b) {
   const wrong = {};
   const name = text(b.name, 60);
   if (name.length < 2 || name.length > 60) wrong.name = 'Please write your name, 2 to 60 letters';
   const email = text(b.email, 120).toLowerCase();
-  if (email.length > 120 || !/^[^\s@<>",;:\\]+@[^\s@<>",;:\\]+\.[a-z\u00a1-\uffff-]{2,}$/i.test(email))
-    wrong.email = 'This does not look like a mail address';
+  if (!MAIL.test(email)) wrong.email = 'This does not look like a mail address';
   const phone = text(b.phone, 24).replace(/[\s().-]/g, '');
   if (phone && !/^\+?\d{7,15}$/.test(phone)) wrong.phone = 'Only digits, with + and the country code in front';
   const pay = PAY.includes(b.pay) ? b.pay : '';
@@ -51,6 +52,31 @@ export function clean(b) {
     news: on(b.news) ? 1 : 0,
   };
   return Object.keys(wrong).length ? { wrong } : { entry };
+}
+const KINDS = ['review', 'bug', 'idea'];
+/** The same for what the game sends from "Community and support". The text keeps its lines. */
+export function heard(b) {
+  const long = (v, max) =>
+    typeof v === 'string'
+      ? v
+          .replace(/\r\n?/g, '\n')
+          .replace(/(?!\n)\p{Cc}/gu, ' ')
+          .trim()
+          .slice(0, max)
+      : '';
+  const mail = text(b.email, 120).toLowerCase();
+  const rating = Number(b.rating);
+  const entry = {
+    kind: KINDS.includes(b.kind) ? b.kind : '',
+    title: text(b.title, 160).slice(0, 160),
+    text: long(b.text, 40_000),
+    rating: Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : null,
+    email: mail,
+    version: text(b.version, 60).slice(0, 60),
+  };
+  if (!entry.kind || entry.text.length < 3) return { wrong: { text: 'There is nothing in it' } };
+  if (mail && !MAIL.test(mail)) return { wrong: { email: 'This does not look like a mail address' } };
+  return { entry };
 }
 /** A cell of the table. Leading signs would be read as a formula by Excel. */
 export const cell = (v) => {
@@ -82,7 +108,8 @@ export function start(env = process.env, mailer = null) {
   db.exec(`PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;
     CREATE TABLE IF NOT EXISTS players (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, phone TEXT NOT NULL, pay TEXT NOT NULL,
       amount INTEGER, currency TEXT NOT NULL, news INTEGER NOT NULL, agreed TEXT NOT NULL, downloads INTEGER NOT NULL DEFAULT 0, last TEXT);
-    CREATE TABLE IF NOT EXISTS links (hash TEXT PRIMARY KEY, player INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE, until INTEGER NOT NULL, left INTEGER NOT NULL, made INTEGER NOT NULL);`);
+    CREATE TABLE IF NOT EXISTS links (hash TEXT PRIMARY KEY, player INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE, until INTEGER NOT NULL, left INTEGER NOT NULL, made INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY, at TEXT NOT NULL, kind TEXT NOT NULL, rating INTEGER, title TEXT NOT NULL, text TEXT NOT NULL, email TEXT NOT NULL, version TEXT NOT NULL);`);
   const q = {
     find: db.prepare('SELECT * FROM players WHERE email = ?'),
     add: db.prepare(
@@ -96,6 +123,13 @@ export function start(env = process.env, mailer = null) {
     use: db.prepare('UPDATE links SET left = left - 1 WHERE hash = ? AND left > 0'),
     count: db.prepare('UPDATE players SET downloads = downloads + 1, last = ? WHERE id = ?'),
     forget: db.prepare('DELETE FROM players WHERE id = ?'),
+    mailOf: db.prepare('SELECT email FROM players WHERE id = ?'),
+    say: db.prepare(
+      'INSERT INTO feedback (at, kind, rating, title, text, email, version) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    ),
+    said: db.prepare('SELECT * FROM feedback ORDER BY id DESC'),
+    unsay: db.prepare('DELETE FROM feedback WHERE id = ?'),
+    unsayAll: db.prepare("DELETE FROM feedback WHERE email = ? AND email <> ''"),
     all: db.prepare('SELECT * FROM players ORDER BY id DESC'),
     old: db.prepare('DELETE FROM links WHERE until < ?'),
   };
@@ -144,12 +178,12 @@ export function start(env = process.env, mailer = null) {
       'This link is used up',
       `<h1>This link is used up</h1><p>A link works for ${uses} downloads and ${days} days. Enter your mail address on the website again, and a new one is on its way.</p><p><a class="get" href="${html(SITE)}#play">Get a new link</a></p>`,
     );
-  const read = (req) =>
+  const read = (req, most = 8192) =>
     new Promise((done, fail) => {
       const l = [];
       let n = 0;
       req.on('data', (c) => {
-        if ((n += c.length) > 8192) {
+        if ((n += c.length) > most) {
           fail(Object.assign(new Error('too large'), { code: 413 }));
           req.destroy();
         } else l.push(c);
@@ -158,7 +192,30 @@ export function start(env = process.env, mailer = null) {
       req.on('error', fail);
     });
 
+  /** Everything about one player: the entry, the links, and what they have written with this mail address. */
+  const forget = (id) => {
+    q.unsayAll.run(q.mailOf.get(id)?.email ?? '');
+    return Number(q.forget.run(id).changes);
+  };
+
   // ---------------------------------------------------------------- what can be asked for
+  /** Reviews, bugs and ideas from inside the game. It has no browser and no form, so there is nothing to allow for other websites. */
+  async function feedback(req, res) {
+    if (often(`say ${who(req)}`, 20, HOUR))
+      return json(res, 429, { error: 'Too many at once. Please try again later' });
+    let b;
+    try {
+      b = JSON.parse(await read(req, 200_000));
+    } catch (e) {
+      if (e.code === 413) throw e;
+      return json(res, 400, { error: 'That could not be read' });
+    }
+    if (typeof b !== 'object' || b === null) return json(res, 400, { error: 'That could not be read' });
+    const { entry: e, wrong } = heard(b);
+    if (wrong) return json(res, 422, { wrong });
+    q.say.run(new Date().toISOString(), e.kind, e.rating, e.title, e.text, e.email, e.version);
+    return json(res, 200, { ok: true });
+  }
   async function join_(req, res) {
     const cors = { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' };
     if (req.method === 'OPTIONS') {
@@ -240,7 +297,7 @@ export function start(env = process.env, mailer = null) {
     }
     if (req.method !== 'POST') return json(res, 405, { error: 'Not like this' });
     if (act === 'forget') {
-      q.forget.run(l.player);
+      forget(l.player);
       return page(res, 200, 'Deleted', '<h1>Everything about you is deleted</h1><p>Have fun with the game.</p>');
     }
     const file = new URLSearchParams(await read(req)).get('file');
@@ -272,8 +329,11 @@ export function start(env = process.env, mailer = null) {
       );
     }
     const one = /^\/admin\/players\/(\d+)$/.exec(path);
-    if (one && req.method === 'DELETE')
-      return json(res, 200, { deleted: Number(q.forget.run(Number(one[1])).changes) });
+    if (one && req.method === 'DELETE') return json(res, 200, { deleted: forget(Number(one[1])) });
+    if (path === '/admin/feedback' && req.method === 'GET') return json(res, 200, q.said.all());
+    const word = /^\/admin\/feedback\/(\d+)$/.exec(path);
+    if (word && req.method === 'DELETE')
+      return json(res, 200, { deleted: Number(q.unsay.run(Number(word[1])).changes) });
     return json(res, 404, { error: 'There is nothing here' });
   }
 
@@ -283,11 +343,13 @@ export function start(env = process.env, mailer = null) {
       const path = new URL(req.url, 'http://x').pathname;
       const d = /^\/d\/([\w-]{32})(?:\/(get|forget))?$/.exec(path);
       if (path === '/api/join' && (req.method === 'POST' || req.method === 'OPTIONS')) return await join_(req, res);
+      if (path === '/api/feedback' && req.method === 'POST') return await feedback(req, res);
       if (d) return await door(req, res, d[1], d[2]);
       if (path === '/admin' || path.startsWith('/admin/')) return admin(req, res, path);
       if (Object.hasOwn(STATIC, path))
         return send(res, 200, STATIC[path], readFileSync(join(HERE, 'public', path.slice(1))));
-      if (path === '/health') return json(res, 200, { ok: true });
+      // the website asks here whether the form can be shown
+      if (path === '/health') return json(res, 200, { ok: true }, { 'Access-Control-Allow-Origin': '*' });
       if (path === '/') return send(res, 302, 'text/plain', '', { Location: SITE });
       return json(res, 404, { error: 'There is nothing here' });
     } catch (e) {

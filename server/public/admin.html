@@ -20,6 +20,12 @@
     </form>
     <p id="note" role="status"></p>
     <div id="all" hidden>
+      <p class="row" id="tabs">
+        <button id="see-players" type="button" aria-pressed="true">Players</button>
+        <button id="see-feedback" type="button" aria-pressed="false">Feedback</button>
+      </p>
+      <div id="feedback" hidden></div>
+      <div id="players">
       <div class="tiles" id="tiles"></div>
       <p><button id="csv" type="button">Download all as a table (CSV, opens in Excel)</button></p>
       <div class="scroll">
@@ -29,6 +35,7 @@
           </thead>
           <tbody id="rows"></tbody>
         </table>
+      </div>
       </div>
     </div>
   </main>

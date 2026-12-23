@@ -47,6 +47,7 @@ jobs:
           curl -sf -H 'Origin: https://vaivikop.github.io' -H 'Cf-Connecting-Ip: 203.0.113.7' -H 'Content-Type: application/json' -d '{"name":"Test Player","email":"test@example.com","pay":"yes","amount":399,"agree":true}' "$AT/api/join" -D head
           grep -qi 'access-control-allow-origin: https://vaivikop.github.io' head
           curl -sf http://127.0.0.1:8025/view/latest.txt > mail
+          curl -sf -H 'Content-Type: application/json' -d '{"kind":"review","rating":5,"text":"Good press","version":"1.4.1"}' "$AT/api/feedback" | grep -q '"ok":true'
           LINK=$(grep -oE '/d/[A-Za-z0-9_-]{32}' mail | head -1)
           curl -sf "$AT$LINK" | grep -q 'the workshop is yours'
           TO=$(curl -s -o /dev/null -w '%{redirect_url}' -d file=FACTORY-LIFE-Setup.exe "$AT$LINK/get")
@@ -73,6 +74,7 @@ jobs:
           KEY=$(sed -n 's/^ADMIN_KEY=//p' .env)
           docker exec cloudflared-vaivik wget -qO- --header "Authorization: Bearer $KEY" http://factory-life-api:8080/admin/players | tee list
           grep -q '"downloads":1' list
+          docker exec cloudflared-vaivik wget -qO- --header "Authorization: Bearer $KEY" http://factory-life-api:8080/admin/feedback | grep -q 'Good press'
           if docker exec cloudflared-vaivik wget -qO- http://factory-life-api:8080/admin/players; then echo 'This must not work'; exit 1; fi
       - name: The tunnel from this folder gets the token
         run: |

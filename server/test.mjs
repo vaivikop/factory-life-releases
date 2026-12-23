@@ -135,6 +135,46 @@ test('the list opens only with the key, and people can delete themselves', async
   assert.deepEqual(await (await admin('/admin/players')).json(), []);
   assert.equal((await fetch(`${at}/d/${t}`)).status, 410);
 });
+test('takes what players write in the game, keeps the lines, and shows it only with the key', async () => {
+  const f = {
+    kind: 'review',
+    rating: 5,
+    title: ' Great ',
+    text: 'Good:\r\npress\u0007',
+    version: '1.4.1, Windows',
+    email: 'ravi@example.com',
+  };
+  assert.equal((await post('/api/feedback', f)).status, 200);
+  assert.equal((await post('/api/feedback', { kind: 'bug', text: 'x'.repeat(60_000), rating: 9 })).status, 200);
+  assert.equal((await post('/api/feedback', { kind: 'spam', text: 'hello' })).status, 422);
+  assert.equal((await post('/api/feedback', { kind: 'idea', text: ' ' })).status, 422);
+  assert.equal((await post('/api/feedback', { kind: 'idea', text: 'more', email: 'no' })).status, 422);
+  assert.equal((await post('/api/feedback', null)).status, 400);
+  assert.equal(
+    (await post('/api/feedback', { kind: 'bug', text: 'y'.repeat(300_000) }).catch(() => ({ status: 413 }))).status,
+    413,
+  );
+  assert.equal((await fetch(`${at}/admin/feedback`)).status, 401);
+  const l = await (await admin('/admin/feedback')).json();
+  assert.equal(l.length, 2);
+  assert.deepEqual([l[0].text.length, l[0].rating, l[0].email], [40_000, null, '']);
+  assert.deepEqual([l[1].title, l[1].text, l[1].rating], ['Great', 'Good:\npress', 5]);
+  assert.equal((await admin(`/admin/feedback/${l[0].id}`, { method: 'DELETE' })).status, 200);
+  assert.equal((await (await admin('/admin/feedback')).json()).length, 1);
+});
+test("whoever deletes themselves takes their messages along, and nobody else's", async () => {
+  await post('/api/feedback', { kind: 'idea', text: 'without a name' });
+  await post('/api/join', { ...body, email: 'ravi@example.com' });
+  assert.equal((await fetch(`${at}/d/${token()}/forget`, { method: 'POST' })).status, 200);
+  assert.deepEqual(
+    (await (await admin('/admin/feedback')).json()).map((f) => f.text),
+    ['without a name'],
+  );
+});
+test('the website may ask whether the server is there', async () => {
+  const r = await fetch(`${at}/health`);
+  assert.equal(r.headers.get('access-control-allow-origin'), '*');
+});
 test('too many sign-ups from one place are slowed down', async () => {
   let last;
   for (let i = 0; i < 31; i++) last = await post('/api/join', { ...body, email: `p${i}@x.yz` });

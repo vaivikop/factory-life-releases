@@ -154,3 +154,22 @@ td button {
 [hidden] {
   display: none !important;
 }
+
+/* what players have written */
+#feedback article {
+  border-top: 1px solid #2a3238;
+  padding: 18px 0;
+  max-width: 80ch;
+}
+#feedback pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  margin: 8px 0 12px;
+}
+#feedback article > button {
+  margin-left: 14px;
+}
+[aria-pressed='true'] {
+  outline: 2px solid #f2b01e;
+}

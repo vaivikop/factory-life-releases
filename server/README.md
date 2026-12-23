@@ -1,6 +1,6 @@
 # The server behind the sign-up form
 
-People enter their name and mail address on the [website](https://vaivikop.github.io/factory-life-releases/). This small program stores that, sends each of them a personal download link by mail, and shows the list to whoever has the key. The game files and all updates stay on GitHub.
+People enter their name and mail address on the [website](https://vaivikop.github.io/factory-life-releases/). This small program stores that, and sends each of them a personal download link by mail. It also takes the reviews, bug reports and ideas that players send from inside the game. Whoever has the key sees both lists. The game files and all updates stay on GitHub.
 
 ## You need
 
@@ -90,6 +90,7 @@ sh setup.sh
 | | |
 |---|---|
 | Stored | Name, mail, phone if given, answers, when they agreed, number of downloads |
+| From the game | What the player has written and seen before sending, the version, technical details if switched on, a mail address if they want an answer |
 | Never stored | Internet addresses, passwords, the links themselves (only their checksum) |
 | A link | 3 downloads, 7 days. Opening it uses nothing up. The same mail address gets a new one, at most 4 a day |
 | Deleting | Everybody can do it with the link in their mail. In the list there is a button for it |
