@@ -2,9 +2,9 @@
 
 **Does it cost anything?** No.
 
-**Do I need the internet or an account?** No. The game never connects to anything. Only links in Community and support open your browser or mail program, when you click them.
+**Do I need the internet or an account?** No. At the start it asks GitHub whether there is a new version, and you can switch that off. Everything else works without. Links in Community and support open your browser or mail program, when you click them.
 
-**Can I play with friends?** Not yet. It is planned for version 1.2.
+**Can I play with friends?** Not yet. It is planned for version 1.3.
 
 **Which languages?** English. Amounts are shown in rupees or dollars.
 

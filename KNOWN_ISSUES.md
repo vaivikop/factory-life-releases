@@ -1,6 +1,6 @@
 # Known issues
 
-**Version 1.1.0-rc.1**
+**Version 1.2.0**
 
 | What | What helps |
 |---|---|

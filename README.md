@@ -6,22 +6,24 @@
 
 ## Download
 
-**[Newest version](https://github.com/vaivikop/factory-life-releases/releases/latest)**, for Windows 10 and 11, 64 bit
+### [Download FACTORY LIFE for Windows](https://vaivikop.github.io/factory-life-releases/)
 
-| File | For whom |
+Free, for Windows 10 and 11, 64 bit. Or directly:
+
+| | For whom |
 |---|---|
-| `FACTORY-LIFE-Setup-…-win-x64.exe` | Most players. Installs for you alone, without administrator rights |
-| `FACTORY-LIFE-Portable-…-win-x64.exe` | Runs without installing. Takes a few seconds longer to start |
+| **[FACTORY-LIFE-Setup.exe](https://github.com/vaivikop/factory-life-releases/releases/latest/download/FACTORY-LIFE-Setup.exe)** | Most players. Installs for you alone, without administrator rights |
+| [FACTORY-LIFE-Portable.exe](https://github.com/vaivikop/factory-life-releases/releases/latest/download/FACTORY-LIFE-Portable.exe) | One file, nothing to install. Takes a few seconds longer to start |
 
-This is a **release candidate**: it is tested a lot, but few people have played it. It is not signed yet, so Windows shows a blue window when you start it for the first time. [What that means and how to check the file](GETTING_STARTED.md#windows-warns-me).
+These links always lead to the newest version. The game says in its main menu when there is a new one, and updates itself with one click.
 
-Nothing else is needed: no account, no launcher, no internet.
+The files are not signed yet, so Windows shows a blue window the first time: [why, and how to check the file](GETTING_STARTED.md#windows-warns-me). Nothing else is needed: no account, no launcher, no internet.
 
 ## Pictures from the game
 
 | | |
 |---|---|
-| ![Drilling by hand](images/pc-hands.jpg) | ![Finding faulty parts](images/pc-inspect.jpg) |
+| ![Drilling by hand](images/pc-hands.jpg) | ![The telephone rings](images/pc-phone.jpg) |
 | ![An automatic line with a robot](images/pc-line.jpg) | ![Conveyors that split and join](images/pc-belts.jpg) |
 | ![The office](images/pc-office.jpg) | ![Placing a machine](images/pc-place.jpg) |
 
@@ -32,7 +34,9 @@ All of them are unretouched, from the Windows version at the High level. The lar
 - **Work with your hands.** Cut, drill, press, turn, mill, weld, coat, mould and assemble, each in its own way. Careless work ruins the part, and you can see it
 - **18 products,** from steel plates to water pumps made of parts of parts
 - **34 kinds of equipment,** placed where you want in a hall that grows
-- **Orders with character:** rush, strict quality, in parts, series, or work only. Customers rate every delivery
+- **The telephone rings:** bargains, helpers, customers in trouble. You decide
+- **Orders with character:** rush, bulk with an advance, mixed, supply agreements. Customers rate every delivery and remember you
+- **Shifts** with three goals and an account at the end
 - **Automation:** feeders, conveyors that split and join, robot arms, transport robots, and your own rules
 - **Employees** who carry, operate, pack and repair, for wages
 - **An office computer** with 15 programs, and an engineering studio that simulates your own hall

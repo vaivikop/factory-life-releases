@@ -2,11 +2,11 @@
 
 ## Install
 
-1. Download `FACTORY-LIFE-Setup-…-win-x64.exe` from the [newest release](https://github.com/vaivikop/factory-life-releases/releases/latest) and open it.
+1. Download `FACTORY-LIFE-Setup.exe` from the [download page](https://vaivikop.github.io/factory-life-releases/) and open it.
 2. Choose a folder, or keep the one it suggests. No administrator password is needed.
 3. Start FACTORY LIFE from the Start menu.
 
-Or take `FACTORY-LIFE-Portable-…-win-x64.exe`: put it anywhere and open it. It unpacks itself at every start, which takes a few seconds. Both versions keep saved games in the same folder, `%APPDATA%\FACTORY LIFE\saves`.
+Or take `FACTORY-LIFE-Portable.exe`: put it anywhere and open it. It unpacks itself at every start, which takes a few seconds. Both versions keep saved games in the same folder, `%APPDATA%\FACTORY LIFE\saves`.
 
 The first start takes several seconds longer, because the graphics driver prepares the game. You can use the menu meanwhile.
 
@@ -16,7 +16,7 @@ Windows shows **"Windows protected your PC"** for every program that has no paid
 
 1. Open PowerShell in the folder with the file and type
    ```powershell
-   Get-FileHash .\FACTORY-LIFE-Setup-1.1.0-rc.1-win-x64.exe -Algorithm SHA256
+   Get-FileHash .\FACTORY-LIFE-Setup.exe -Algorithm SHA256
    ```
 2. Compare the result with `SHA256SUMS.txt` in the release. Every letter has to be the same.
 3. If it is, choose **More info** and **Run anyway**. If it is not, delete the file and download it again.
@@ -32,7 +32,7 @@ The guide at the top left always says what comes next, and an arrow shows where.
 3. **Open the shutter.** A van brings steel strips and cartons to the yellow zone.
 4. **Cut.** Carry the bin to the saw, put it on the blue tray, switch the power on, step up and press E. Push the bar to the stop, pull the blade down.
 5. **Drill, then inspect.** Throw out parts with a crack, rust or a dent. What you overlook, the customer sends back, and that costs money and stars.
-6. **Pack** two cartons, carry them to the goods-out zone, confirm at the post.
+6. **Pack** a carton, carry it to the goods-out zone, confirm at the post.
 7. The van comes, and you are paid.
 
 Then: research Pressing, buy the hydraulic press, and choose its place in the hall.

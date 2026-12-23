@@ -16,6 +16,7 @@ Every key can be changed under Settings, Controls. Keys are taken by their place
 | R | Turn a box or a machine |
 | B | Plan the hall: move machines, lay conveyors |
 | X | Sell or cancel while planning |
+| 1, 2 | Answer the telephone |
 | V | See yourself from outside |
 | N | Put a lesson aside |
 | H | Hide the display |

@@ -1,6 +1,12 @@
 # Privacy
 
-**FACTORY LIFE sends nothing by itself.** It has no account, no advertising, no statistics and no tracking. It does not look for updates in the background, and it works without the internet. The Windows program refuses every request to the network.
+**FACTORY LIFE sends nothing about you or your game.** It has no account, no advertising, no statistics and no tracking, and it works without the internet.
+
+## New versions
+
+When the Windows program starts, it asks GitHub once whether there is a newer version. Like with every visit to a web page, GitHub sees your internet address then, and the [privacy statement of GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. I do not get to see who asked. Nothing is downloaded before you choose **Update now**.
+
+You can switch that off: Settings, General, **Look for a new version at the start**. Then the program does not use the network at all. The game itself never does: every request of its page is refused.
 
 ## What is stored on your computer
 
@@ -29,4 +35,4 @@ Reviews, bug reports and ideas are voluntary, and the game shows you the whole t
 
 Vaivik Shah, shahvaivik@gmail.com
 
-Last changed: 2026-12-22
+Last changed: 2026-12-23
