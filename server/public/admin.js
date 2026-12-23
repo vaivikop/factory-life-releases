@@ -58,7 +58,14 @@ async function words() {
   $('see-feedback').textContent = `Feedback (${l.length})`;
   const mean = stars.length ? (stars.reduce((a, f) => a + f.rating, 0) / stars.length).toFixed(1) : null;
   $('feedback').replaceChildren(
-    make('p', !l.length ? 'Nobody has written yet.' : mean ? `${mean} of 5 stars, from ${stars.length} ${stars.length === 1 ? 'review' : 'reviews'}` : ''),
+    make(
+      'p',
+      !l.length
+        ? 'Nobody has written yet.'
+        : mean
+          ? `${mean} of 5 stars, from ${stars.length} ${stars.length === 1 ? 'review' : 'reviews'}`
+          : '',
+    ),
     ...l.map((f) => {
       const a = make('article');
       const about = [NAMES[f.kind], f.rating && '★'.repeat(f.rating), f.version, f.at.slice(0, 16).replace('T', ' ')];

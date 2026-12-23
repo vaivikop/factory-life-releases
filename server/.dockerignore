@@ -1,5 +1,7 @@
-*
-!package.json
-!package-lock.json
-!server.mjs
-!public
+node_modules
+data
+backups
+.env
+.env.*
+!.env.example
+.git*

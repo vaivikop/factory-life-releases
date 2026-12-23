@@ -1,11 +1,11 @@
-// FACTORY LIFE: sign-ups and download links by mail. The files and the updates of the game stay on GitHub. One process, one database file. Settings come from the environment, see .env.example.
+// FACTORY LIFE: sign-ups, download links by mail, and feedback from the game. The files and the updates of the game stay on GitHub. Settings come from the environment, see README.md.
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
+import { connect } from './db.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 /** The two files somebody can choose. */
@@ -80,59 +80,42 @@ export function heard(b) {
 }
 /** A cell of the table. Leading signs would be read as a formula by Excel. */
 export const cell = (v) => {
-  const s = v === null || v === undefined ? '' : String(v);
+  const s = v === null || v === undefined ? '' : v instanceof Date ? v.toISOString() : String(v);
   const safe = typeof v === 'string' && /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
   return /[",\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 };
 
-export function start(env = process.env, mailer = null) {
-  const need = (k) => {
-    if (!env[k]) throw new Error(`${k} is missing. See .env.example`);
-    return env[k];
-  };
-  const HOME = need('PUBLIC_URL').replace(/\/+$/, '');
-  const SITE = need('SITE_URL').replace(/\/*$/, '/');
-  const ADMIN = need('ADMIN_KEY');
+const APP = ['PUBLIC_URL', 'SITE_URL', 'ADMIN_KEY', 'DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'];
+const SMTP = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_FROM'];
+/** SMTP_SECURE=true speaks TLS from the first byte (port 465). Otherwise the connection has to change to TLS before the password is sent (port 587). "none" is for a mail server on a test machine only. */
+export const smtp = (env) => ({
+  host: env.SMTP_HOST,
+  port: Number(env.SMTP_PORT),
+  secure: env.SMTP_SECURE === 'true',
+  requireTLS: env.SMTP_SECURE !== 'none',
+  // Google shows its app passwords in four groups, and the spaces do not belong to them
+  auth: {
+    user: env.SMTP_USER,
+    pass: env.SMTP_HOST === 'smtp.gmail.com' ? env.SMTP_PASSWORD.replace(/\s/g, '') : env.SMTP_PASSWORD,
+  },
+});
+
+export async function start(env = process.env, mailer = null) {
+  const missing = [...APP, ...(mailer ? [] : SMTP)].filter((k) => !env[k]?.trim());
+  if (missing.length) throw new Error(`These settings are missing: ${missing.join(', ')}`);
+  const HOME = env.PUBLIC_URL.replace(/\/+$/, '');
+  const SITE = env.SITE_URL.replace(/\/*$/, '/');
+  const ADMIN = env.ADMIN_KEY;
   if (ADMIN.length < 24) throw new Error('ADMIN_KEY needs at least 24 characters');
   const files = (
     env.FILES_URL || 'https://github.com/vaivikop/factory-life-releases/releases/latest/download/'
   ).replace(/\/*$/, '/');
   const uses = Number(env.DOWNLOADS_PER_LINK) || 3;
   const days = Number(env.LINK_DAYS) || 7;
-  const from = need('MAIL_FROM');
-  const post = mailer ?? nodemailer.createTransport(need('SMTP_URL'));
+  const from = { name: 'FACTORY LIFE', address: env.SMTP_FROM ?? 'test@localhost' };
+  const post = mailer ?? nodemailer.createTransport(smtp(env));
   const origin = new URL(SITE).origin;
-  const data = env.DATA_DIR || join(HERE, 'data');
-  mkdirSync(data, { recursive: true });
-  const db = new DatabaseSync(join(data, 'players.db'));
-  db.exec(`PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;
-    CREATE TABLE IF NOT EXISTS players (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, phone TEXT NOT NULL, pay TEXT NOT NULL,
-      amount INTEGER, currency TEXT NOT NULL, news INTEGER NOT NULL, agreed TEXT NOT NULL, downloads INTEGER NOT NULL DEFAULT 0, last TEXT);
-    CREATE TABLE IF NOT EXISTS links (hash TEXT PRIMARY KEY, player INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE, until INTEGER NOT NULL, left INTEGER NOT NULL, made INTEGER NOT NULL);
-    CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY, at TEXT NOT NULL, kind TEXT NOT NULL, rating INTEGER, title TEXT NOT NULL, text TEXT NOT NULL, email TEXT NOT NULL, version TEXT NOT NULL);`);
-  const q = {
-    find: db.prepare('SELECT * FROM players WHERE email = ?'),
-    add: db.prepare(
-      'INSERT INTO players (name, email, phone, pay, amount, currency, news, agreed) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-    ),
-    link: db.prepare('INSERT INTO links VALUES (?, ?, ?, ?, ?)'),
-    sent: db.prepare('SELECT count(*) AS n FROM links WHERE player = ? AND made > ?'),
-    open: db.prepare(
-      'SELECT l.*, p.name FROM links l JOIN players p ON p.id = l.player WHERE l.hash = ? AND l.until > ? AND l.left > 0',
-    ),
-    use: db.prepare('UPDATE links SET left = left - 1 WHERE hash = ? AND left > 0'),
-    count: db.prepare('UPDATE players SET downloads = downloads + 1, last = ? WHERE id = ?'),
-    forget: db.prepare('DELETE FROM players WHERE id = ?'),
-    mailOf: db.prepare('SELECT email FROM players WHERE id = ?'),
-    say: db.prepare(
-      'INSERT INTO feedback (at, kind, rating, title, text, email, version) VALUES (?, ?, ?, ?, ?, ?, ?)',
-    ),
-    said: db.prepare('SELECT * FROM feedback ORDER BY id DESC'),
-    unsay: db.prepare('DELETE FROM feedback WHERE id = ?'),
-    unsayAll: db.prepare("DELETE FROM feedback WHERE email = ? AND email <> ''"),
-    all: db.prepare('SELECT * FROM players ORDER BY id DESC'),
-    old: db.prepare('DELETE FROM links WHERE until < ?'),
-  };
+  const db = await connect(env);
 
   // ponytail: counters in memory, one process. Behind several processes they belong into the database
   const seen = new Map();
@@ -192,12 +175,6 @@ export function start(env = process.env, mailer = null) {
       req.on('error', fail);
     });
 
-  /** Everything about one player: the entry, the links, and what they have written with this mail address. */
-  const forget = (id) => {
-    q.unsayAll.run(q.mailOf.get(id)?.email ?? '');
-    return Number(q.forget.run(id).changes);
-  };
-
   // ---------------------------------------------------------------- what can be asked for
   /** Reviews, bugs and ideas from inside the game. It has no browser and no form, so there is nothing to allow for other websites. */
   async function feedback(req, res) {
@@ -213,7 +190,7 @@ export function start(env = process.env, mailer = null) {
     if (typeof b !== 'object' || b === null) return json(res, 400, { error: 'That could not be read' });
     const { entry: e, wrong } = heard(b);
     if (wrong) return json(res, 422, { wrong });
-    q.say.run(new Date().toISOString(), e.kind, e.rating, e.title, e.text, e.email, e.version);
+    await db.addFeedback(e);
     return json(res, 200, { ok: true });
   }
   async function join_(req, res) {
@@ -255,13 +232,15 @@ export function start(env = process.env, mailer = null) {
     const { entry: e, wrong } = clean(b);
     if (wrong) return say(422, { wrong });
     // whoever is already there keeps their entry, and gets a new link. Nobody learns whether an address is known
-    if (!q.find.get(e.email))
-      q.add.run(e.name, e.email, e.phone, e.pay, e.amount, e.currency, e.news, new Date().toISOString());
-    const p = q.find.get(e.email);
     const now = Date.now();
-    if (q.sent.get(p.id, now - DAY).n >= 4) return say(200, { ok: true });
     const token = randomBytes(24).toString('base64url');
-    q.link.run(hash(token), p.id, now + days * DAY, uses, now);
+    const p = await db.signUp(
+      e,
+      { hash: hash(token), uses, created: new Date(now), expires: new Date(now + days * DAY) },
+      4,
+      new Date(now - DAY),
+    );
+    if (!p) return say(200, { ok: true });
     const link = `${HOME}/d/${token}`;
     try {
       await post.sendMail({
@@ -280,7 +259,7 @@ export function start(env = process.env, mailer = null) {
   /** The page behind a link. Opening it uses nothing up, because mail programs look at links by themselves. */
   async function door(req, res, token, act) {
     if (often(`door ${who(req)}`, 60, HOUR)) return page(res, 429, 'One moment', '<h1>Please try again later</h1>');
-    const l = q.open.get(hash(token), Date.now());
+    const l = await db.link(hash(token));
     if (!l) return gone(res);
     if (req.method === 'GET' && !act) {
       return page(
@@ -290,23 +269,22 @@ export function start(env = process.env, mailer = null) {
         `<h1>Hello ${html(l.name)}, the workshop is yours</h1>
         <form method="post" action="/d/${token}/get"><button class="get" name="file" value="FACTORY-LIFE-Setup.exe"><b>Installer</b><span>Recommended. For you alone, no administrator password</span></button>
         <button name="file" value="FACTORY-LIFE-Portable.exe"><b>Portable</b><span>One file, nothing to install</span></button></form>
-        <p>${l.left} ${l.left === 1 ? 'download' : 'downloads'} left, until ${new Date(l.until).toUTCString().slice(0, 16)}.</p>
+        <p>${l.uses} ${l.uses === 1 ? 'download' : 'downloads'} left, until ${l.expires.toUTCString().slice(0, 16)}.</p>
         <h2>Windows shows a blue window</h2><p>That is normal for a new game. Choose <b>More info</b>, then <b>Run anyway</b>. If there is no “Run anyway”, Smart App Control is switched on. Please leave it on and tell me.</p>
         <details><summary>Delete my data</summary><p>Your name, your address, your number and your answers are removed at once. The game keeps working.</p><form method="post" action="/d/${token}/forget"><button>Delete everything about me</button></form></details>`,
       );
     }
     if (req.method !== 'POST') return json(res, 405, { error: 'Not like this' });
     if (act === 'forget') {
-      forget(l.player);
+      await db.forget(l.player);
       return page(res, 200, 'Deleted', '<h1>Everything about you is deleted</h1><p>Have fun with the game.</p>');
     }
     const file = new URLSearchParams(await read(req)).get('file');
     if (act !== 'get' || !FILES.includes(file)) return json(res, 404, { error: 'There is no such file' });
-    if (!q.use.run(hash(token)).changes) return gone(res);
-    q.count.run(new Date().toISOString(), l.player);
+    if (!(await db.download(hash(token), l.player))) return gone(res);
     return send(res, 303, 'text/plain', '', { Location: files + file });
   }
-  function admin(req, res, path) {
+  async function admin(req, res, path) {
     if (path === '/admin')
       return send(res, 200, 'text/html; charset=utf-8', readFileSync(join(HERE, 'public/admin.html')));
     if (often(`admin ${who(req)}`, 200, HOUR)) return json(res, 429, { error: 'Too many attempts' });
@@ -316,9 +294,9 @@ export function start(env = process.env, mailer = null) {
         ? json(res, 429, { error: 'Too many attempts' })
         : json(res, 401, { error: 'Wrong key' });
     }
-    if (path === '/admin/players' && req.method === 'GET') return json(res, 200, q.all.all());
+    if (path === '/admin/players' && req.method === 'GET') return json(res, 200, await db.players());
     if (path === '/admin/players.csv' && req.method === 'GET') {
-      const l = q.all.all();
+      const l = await db.players();
       const k = ['id', 'name', 'email', 'phone', 'pay', 'amount', 'currency', 'news', 'agreed', 'downloads', 'last'];
       return send(
         res,
@@ -329,11 +307,10 @@ export function start(env = process.env, mailer = null) {
       );
     }
     const one = /^\/admin\/players\/(\d+)$/.exec(path);
-    if (one && req.method === 'DELETE') return json(res, 200, { deleted: forget(Number(one[1])) });
-    if (path === '/admin/feedback' && req.method === 'GET') return json(res, 200, q.said.all());
+    if (one && req.method === 'DELETE') return json(res, 200, { deleted: await db.forget(Number(one[1])) });
+    if (path === '/admin/feedback' && req.method === 'GET') return json(res, 200, await db.feedback());
     const word = /^\/admin\/feedback\/(\d+)$/.exec(path);
-    if (word && req.method === 'DELETE')
-      return json(res, 200, { deleted: Number(q.unsay.run(Number(word[1])).changes) });
+    if (word && req.method === 'DELETE') return json(res, 200, { deleted: await db.removeFeedback(Number(word[1])) });
     return json(res, 404, { error: 'There is nothing here' });
   }
 
@@ -345,11 +322,17 @@ export function start(env = process.env, mailer = null) {
       if (path === '/api/join' && (req.method === 'POST' || req.method === 'OPTIONS')) return await join_(req, res);
       if (path === '/api/feedback' && req.method === 'POST') return await feedback(req, res);
       if (d) return await door(req, res, d[1], d[2]);
-      if (path === '/admin' || path.startsWith('/admin/')) return admin(req, res, path);
+      if (path === '/admin' || path.startsWith('/admin/')) return await admin(req, res, path);
       if (Object.hasOwn(STATIC, path))
         return send(res, 200, STATIC[path], readFileSync(join(HERE, 'public', path.slice(1))));
-      // the website asks here whether the form can be shown
-      if (path === '/health') return json(res, 200, { ok: true }, { 'Access-Control-Allow-Origin': '*' });
+      // the website asks here whether the form can be shown: only if an entry could be stored as well
+      if (path === '/health') {
+        const ok = await db.alive().then(
+          () => true,
+          () => false,
+        );
+        return json(res, ok ? 200 : 503, { ok }, { 'Access-Control-Allow-Origin': '*' });
+      }
       if (path === '/') return send(res, 302, 'text/plain', '', { Location: SITE });
       return json(res, 404, { error: 'There is nothing here' });
     } catch (e) {
@@ -357,11 +340,13 @@ export function start(env = process.env, mailer = null) {
       if (!res.headersSent) json(res, e.code === 413 ? 413 : 500, { error: 'Something went wrong. Please try again' });
     }
   });
-  const broom = setInterval(() => q.old.run(Date.now() - 30 * DAY), 6 * HOUR);
+  const broom = setInterval(() => {
+    db.sweep(new Date(Date.now() - 30 * DAY)).catch((e) => console.error('sweep:', e.message));
+  }, 6 * HOUR);
   broom.unref();
   server.on('close', () => {
     clearInterval(broom);
-    db.close();
+    void db.close();
   });
   server.headersTimeout = 10_000;
   server.requestTimeout = 30_000;
@@ -375,7 +360,10 @@ export function start(env = process.env, mailer = null) {
   return new Promise((done) => server.listen(Number(env.PORT ?? 8080), () => done(server)));
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const s = await start();
+  const s = await start().catch((e) => {
+    console.error(e.message);
+    process.exit(1);
+  });
   console.log(`listening on port ${s.address().port}`);
   for (const k of ['SIGTERM', 'SIGINT']) process.on(k, () => s.close(() => process.exit(0)));
 }

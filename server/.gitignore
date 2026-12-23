@@ -1,7 +1,7 @@
 node_modules
-data
-backups
-*.zip
 .env
 .env.*
 !.env.example
+data/*
+backups/*
+!.gitkeep

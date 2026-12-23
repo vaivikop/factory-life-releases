@@ -1,89 +1,167 @@
-# The sign-up server as its owner starts it: a tunnel container that runs already, setup.sh, a mail and the link in it, a restart, a backup and putting it back
+# The server: its tests with a real MySQL, the stack with Docker Compose, and the same stack deployed by a real Portainer
 name: Server
 on:
   push: { paths: ['server/**', '.github/workflows/server.yml'] }
   workflow_dispatch:
 permissions: { contents: read }
+defaults: { run: { shell: 'bash -eo pipefail {0}' } }
 jobs:
-  container:
+  tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 6
     services:
+      mysql:
+        image: mysql:8.4
+        env:
+          {
+            MYSQL_DATABASE: factory_life_test,
+            MYSQL_USER: factory_life,
+            MYSQL_PASSWORD: test,
+            MYSQL_ROOT_PASSWORD: test,
+          }
+        ports: ['3306:3306']
+        options: --health-cmd "mysqladmin ping --host=127.0.0.1 --silent" --health-interval 3s --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - working-directory: server
+        run: npm ci && npm test && npm audit --omit=dev
+
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services: &mail
       mail:
         image: axllent/mailpit:latest
         env: { MP_SMTP_AUTH_ACCEPT_ANY: 1, MP_SMTP_AUTH_ALLOW_INSECURE: 1 }
         ports: ['1025:1025', '8025:8025']
-    defaults: { run: { working-directory: server, shell: 'bash -eo pipefail {0}' } }
+    defaults: { run: { working-directory: server } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - name: setup.sh stops while something in .env is missing
+      - name: Without settings it says what is missing
         run: |
-          cp .env.example .env
-          if echo n | sh setup.sh > out; then echo 'This must not work'; exit 1; fi
-          cat out; grep -q TUNNEL_TOKEN out; [ -z "$(docker ps -q --filter name=factory-life-api)" ]
-          rm .env
-      - name: setup.sh beside a tunnel that runs already
+          if docker compose config > /dev/null 2> err; then exit 1; fi
+          grep -q 'set MYSQL_PASSWORD' err; rm err
+      - name: Build and start
         run: |
           docker network create cloudflared-vaivik-net
-          docker run -d --name cloudflared-vaivik --network cloudflared-vaivik-net --restart unless-stopped alpine sleep 900
-          printf '%s\n' https://api.example.com/ owner@example.com 172.17.0.1:1025 'a b@c:d/é$x' '' | sh setup.sh | tee out
-          grep -q 'mail account works' out
-          grep -q 'stays as it is' out
-          [ "$(stat -c %a .env)" = 600 ]
-      - name: No open port, only the network of the tunnel, no root, and the data in a folder
+          docker run -d --name cloudflared-vaivik --network cloudflared-vaivik-net alpine sleep 1800
+          fill() { sed -i "s|^$1=.*|$1=$2|" .env; }
+          cp .env.example .env
+          fill ADMIN_KEY "$(openssl rand -hex 24)"; fill MYSQL_PASSWORD 'p@ss w0rd#1'; fill MYSQL_ROOT_PASSWORD "$(openssl rand -hex 24)"
+          fill SMTP_HOST 172.17.0.1; fill SMTP_PORT 1025; fill SMTP_SECURE none; fill SMTP_USER owner@example.com; fill SMTP_PASSWORD 'mail secret'; fill SMTP_FROM owner@example.com
+          fill COMPOSE_PROFILES ''; fill DATA_PATH "$PWD/data"; fill BACKUP_PATH "$PWD/backups"
+          docker compose up -d --build --wait --wait-timeout 240
+          docker compose ps --format 'table {{.Name}}\t{{.Image}}\t{{.Status}}'
+          docker logs factory-life-api 2>&1 | tee log
+          grep -q 'mail account works' log
+          sudo ls data/mysql/factory_life
+      - name: Nobody from outside gets in
         run: |
-          [ -z "$(docker port factory-life-api)" ]
-          [ "$(docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' factory-life-api)" = 'cloudflared-vaivik-net ' ]
+          for c in factory-life-api factory-life-mysql factory-life-backup; do
+            [ -z "$(docker inspect -f '{{range $p, $b := .HostConfig.PortBindings}}{{$p}}{{end}}' $c)" ]
+          done
           docker exec cloudflared-vaivik wget -qO- http://factory-life-api:8080/health | grep -q '"ok":true'
-          if docker run --rm alpine wget -T 3 -qO- http://factory-life-api:8080/health; then echo 'This must not work'; exit 1; fi
-          [ "$(docker compose exec -T api id -u)" = "$(id -u)" ]
-          if docker compose exec -T api touch /app/x; then echo 'This must not work'; exit 1; fi
-          ls -l data; [ -r data/players.db ]
-      - name: Sign up, read the mail, open the link, download
+          # the tunnel does not even find the database, and the database does not reach the internet
+          if docker exec cloudflared-vaivik nc -z -w 3 factory-life-mysql 3306; then exit 1; fi
+          if docker exec cloudflared-vaivik nc -z -w 3 "$(docker inspect -f '{{(index .NetworkSettings.Networks "factory-life-internal").IPAddress}}' factory-life-mysql)" 3306; then exit 1; fi
+          [ "$(docker network inspect -f '{{.Internal}}' factory-life-internal)" = true ]
+          [ "$(docker exec factory-life-api id -un)" = node ]
+          if docker exec factory-life-api touch /app/x; then exit 1; fi
+          if docker logs factory-life-api 2>&1 | grep -E 'p@ss|mail secret'; then exit 1; fi
+      - name: Sign up, read the mail, open the link, download, write a review
         run: |
           AT=http://$(docker inspect -f '{{(index .NetworkSettings.Networks "cloudflared-vaivik-net").IPAddress}}' factory-life-api):8080
-          echo "AT=$AT" >> "$GITHUB_ENV"
-          curl -sf -H 'Origin: https://vaivikop.github.io' -H 'Cf-Connecting-Ip: 203.0.113.7' -H 'Content-Type: application/json' -d '{"name":"Test Player","email":"test@example.com","pay":"yes","amount":399,"agree":true}' "$AT/api/join" -D head
+          curl -sf -H 'Origin: https://vaivikop.github.io' -H 'Cf-Connecting-Ip: 203.0.113.7' -H 'Content-Type: application/json' -d '{"name":"Zoë O'"'"'Brien","email":"test@example.com","pay":"yes","amount":399,"agree":true}' "$AT/api/join" -D head
           grep -qi 'access-control-allow-origin: https://vaivikop.github.io' head
           curl -sf http://127.0.0.1:8025/view/latest.txt > mail
-          curl -sf -H 'Content-Type: application/json' -d '{"kind":"review","rating":5,"text":"Good press","version":"1.4.1"}' "$AT/api/feedback" | grep -q '"ok":true'
           LINK=$(grep -oE '/d/[A-Za-z0-9_-]{32}' mail | head -1)
           curl -sf "$AT$LINK" | grep -q 'the workshop is yours'
           TO=$(curl -s -o /dev/null -w '%{redirect_url}' -d file=FACTORY-LIFE-Setup.exe "$AT$LINK/get")
           echo "$TO"; curl -sfIL -o /dev/null "$TO"
-      - name: backup.sh while it runs, and while it is stopped
+          curl -sf -H 'Content-Type: application/json' -d '{"kind":"review","rating":5,"text":"Good press","version":"1.4.1"}' "$AT/api/feedback" | grep -q '"ok":true'
+          [ "$(curl -s -o /dev/null -w '%{http_code}' "$AT/admin/players")" = 401 ]
+          cat > list <<'SH'
+          AT=http://$(docker inspect -f '{{(index .NetworkSettings.Networks "cloudflared-vaivik-net").IPAddress}}' factory-life-api):8080
+          curl -sf -H "Authorization: Bearer $(sed -n 's/^ADMIN_KEY=//p' .env)" "$AT/admin/$1"
+          SH
+          bash list players | tee /dev/stderr | grep -q '"downloads":1'
+          bash list feedback | grep -q 'Good press'
+      - name: A backup
         run: |
-          rm -f out head mail
-          sh backup.sh | tee made
-          ls backups | grep -E '^backup-factory-life-[0-9]{10}\.zip$'
-          [ "$(stat -c %a backups/*.zip)" = 600 ]
-          docker compose stop api
-          sleep 1; sh backup.sh
-          [ "$(ls backups/*.zip | wc -l)" = 2 ]
-          unzip -l "$(cat made)"
-          if unzip -Z1 "$(cat made)" | grep -E '/(data|backups|node_modules)/'; then echo 'This must not work'; exit 1; fi
-      - name: Put the backup back in another folder
+          docker exec factory-life-backup backup
+          ls -l backups; F=$(ls backups/*.zip)
+          echo "$F" | grep -E '^backups/backup-factory-life-[0-9]{10}\.zip$'
+          [ "$(stat -c '%a %u' "$F")" = "600 $(stat -c %u backups)" ]
+          unzip -Z1 "$F"
+          unzip -Z1 "$F" | grep -q '/database/factory_life.sql'; unzip -Z1 "$F" | grep -q '/code/server.mjs'
+          if unzip -Z1 "$F" | grep -E '/\.env$|node_modules|/data/'; then exit 1; fi
+          if unzip -p "$F" | grep -aE 'p@ss|mail secret'; then exit 1; fi
+      - name: New containers keep everything
         run: |
           docker compose down
-          mkdir "$RUNNER_TEMP/new"; cd "$RUNNER_TEMP/new"
-          unzip -q "$GITHUB_WORKSPACE/server/$(cat "$GITHUB_WORKSPACE/server/made")"; cd backup-factory-life-*
-          python3 -c "import sqlite3; d = sqlite3.connect(':memory:'); d.executescript(open('database/players.sql').read()); print(d.execute('SELECT name, amount, downloads FROM players').fetchall()); assert d.execute('SELECT count(*) FROM players').fetchone()[0] == 1"
-          cd code; mkdir data; cp ../database/players.db data/
-          echo n | sh setup.sh
-          KEY=$(sed -n 's/^ADMIN_KEY=//p' .env)
-          docker exec cloudflared-vaivik wget -qO- --header "Authorization: Bearer $KEY" http://factory-life-api:8080/admin/players | tee list
-          grep -q '"downloads":1' list
-          docker exec cloudflared-vaivik wget -qO- --header "Authorization: Bearer $KEY" http://factory-life-api:8080/admin/feedback | grep -q 'Good press'
-          if docker exec cloudflared-vaivik wget -qO- http://factory-life-api:8080/admin/players; then echo 'This must not work'; exit 1; fi
-      - name: The tunnel from this folder gets the token
+          docker compose up -d --wait --wait-timeout 120
+          bash list players | grep -q '"downloads":1'
+      - name: Put the backup into an empty database
         run: |
-          docker compose down; docker rm -f cloudflared-vaivik factory-life-api 2> /dev/null || true
-          printf '%s\n' y api.example.com owner@example.com 172.17.0.1:1025 secret not-a-real-token players | sh setup.sh
-          sleep 3
-          docker logs cloudflared-vaivik 2>&1 | tee log
-          grep -qi 'token is not valid' log
-          if docker compose exec -T api env | grep TUNNEL_TOKEN; then echo 'This must not work'; exit 1; fi
-          docker volume ls | grep factory-life_players
+          docker compose down; sudo rm -rf data/mysql
+          docker compose up -d --wait --wait-timeout 240
+          [ "$(bash list players)" = '[]' ]
+          unzip -p backups/*.zip '*/database/factory_life.sql' | docker exec -i factory-life-mysql sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"'
+          bash list players | grep -q "Zoë O'Brien"
+          bash list feedback | grep -q 'Good press'
+      - name: The database goes away and comes back
+        run: |
+          IP=$(docker inspect -f '{{(index .NetworkSettings.Networks "cloudflared-vaivik-net").IPAddress}}' factory-life-api)
+          docker stop -t 20 factory-life-mysql > /dev/null
+          [ "$(curl -s -m 20 -o /dev/null -w '%{http_code}' http://$IP:8080/health)" = 503 ]
+          docker start factory-life-mysql > /dev/null
+          for i in $(seq 40); do [ "$(curl -s -m 20 -o /dev/null -w '%{http_code}' http://$IP:8080/health)" = 200 ] && break; sleep 1; done
+          bash list players | grep -q '"downloads":1'
       - if: failure()
-        run: docker compose logs --tail 60; docker ps -a
+        run: docker compose ps -a; docker compose logs --tail 40
+
+  portainer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services: *mail
+    env: { URL: 'http://127.0.0.1:9000/api' }
+    steps:
+      - name: Portainer, and folders that do not exist yet
+        run: |
+          docker network create cloudflared-vaivik-net
+          docker run -d --name portainer -p 9000:9000 -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer-ce:lts
+          for i in $(seq 60); do curl -sf "$URL/system/status" && break; sleep 1; done
+          PW=$(openssl rand -hex 16); echo "::add-mask::$PW"
+          curl -sf "$URL/users/admin/init" -d "{\"Username\":\"admin\",\"Password\":\"$PW\"}" > /dev/null
+          JWT=$(curl -sf "$URL/auth" -d "{\"Username\":\"admin\",\"Password\":\"$PW\"}" | jq -r .jwt); echo "::add-mask::$JWT"; echo "JWT=$JWT" >> "$GITHUB_ENV"
+          ID=$(curl -sf -H "Authorization: Bearer $JWT" "$URL/endpoints" -F Name=local -F EndpointCreationType=1 | jq -r .Id); echo "ID=$ID" >> "$GITHUB_ENV"
+          jq -n --arg k "$(openssl rand -hex 24)" --arg p "$(openssl rand -hex 24)" --arg r "$(openssl rand -hex 24)" '{PUBLIC_URL:"https://api.example.com",ADMIN_KEY:$k,MYSQL_PASSWORD:$p,MYSQL_ROOT_PASSWORD:$r,SMTP_HOST:"172.17.0.1",SMTP_PORT:"1025",SMTP_SECURE:"none",SMTP_USER:"owner@example.com",SMTP_PASSWORD:"mail secret",SMTP_FROM:"owner@example.com",COMPOSE_PROFILES:"tunnel",TUNNEL_TOKEN:"not-a-real-token",DATA_PATH:"/srv/factory-life/data",BACKUP_PATH:"/srv/factory-life/backups"} | to_entries | map({name:.key,value:.value})' > env.json
+      - name: Stack from the repository, settings in the web editor
+        run: |
+          jq -n --slurpfile e env.json --arg ref "$GITHUB_REF" --arg url "https://github.com/$GITHUB_REPOSITORY" '{Name:"factory-life",RepositoryURL:$url,RepositoryReferenceName:$ref,ComposeFile:"server/compose.yaml",Env:$e[0]}' > stack.json
+          curl -s -m 600 -w '\nhttp %{http_code}\n' -H "Authorization: Bearer $JWT" -H 'Content-Type: application/json' "$URL/stacks/create/standalone/repository?endpointId=$ID" -d @stack.json | tee answer | jq -c 'del(.Env)' 2> /dev/null || cat answer
+          tail -1 answer | grep -q 'http 200'
+          for i in $(seq 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' factory-life-api)" = healthy ] && break; sleep 2; done
+          docker ps -a --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
+          [ "$(docker inspect -f '{{.State.Health.Status}}' factory-life-api)" = healthy ]
+          docker run --rm --network cloudflared-vaivik-net alpine wget -qO- http://factory-life-api:8080/health | grep '"ok":true'
+          sudo ls /srv/factory-life/data/mysql/factory_life
+          docker exec factory-life-backup backup; sudo ls -l /srv/factory-life/backups
+      - name: The tunnel belongs to the stack and got its token
+        run: docker logs cloudflared-vaivik 2>&1 | grep -i 'token is not valid'
+      - name: Pull and redeploy keeps the data
+        run: |
+          IP=$(docker inspect -f '{{(index .NetworkSettings.Networks "cloudflared-vaivik-net").IPAddress}}' factory-life-api)
+          curl -sf -H 'Content-Type: application/json' -d '{"kind":"idea","text":"still here","version":"1"}' "http://$IP:8080/api/feedback"
+          STACK=$(curl -sf -H "Authorization: Bearer $JWT" "$URL/stacks" | jq -r '.[0].Id')
+          jq -n --slurpfile e env.json --arg ref "$GITHUB_REF" '{RepositoryReferenceName:$ref,Env:$e[0],PullImage:false,Prune:false}' > again.json
+          curl -s -m 600 -o answer -w 'http %{http_code}\n' -X PUT -H "Authorization: Bearer $JWT" -H 'Content-Type: application/json' "$URL/stacks/$STACK/git/redeploy?endpointId=$ID" -d @again.json | tee code; grep -q 'http 200' code || { head -c 600 answer; exit 1; }
+          for i in $(seq 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' factory-life-api)" = healthy ] && break; sleep 2; done
+          KEY=$(jq -r '.[] | select(.name == "ADMIN_KEY").value' env.json)
+          docker run --rm --network cloudflared-vaivik-net alpine wget -qO- --header "Authorization: Bearer $KEY" http://factory-life-api:8080/admin/feedback | grep 'still here'
+      - if: failure()
+        run: docker ps -a; for c in portainer factory-life-api factory-life-mysql factory-life-backup; do echo "== $c"; docker logs --tail 30 $c 2>&1 || true; done

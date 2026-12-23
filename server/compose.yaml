@@ -1,68 +1,111 @@
-# The server for the sign-ups, and the Cloudflare tunnel that leads to it. Easiest: sh setup.sh
-# By hand: docker network create cloudflared-vaivik-net, fill in .env, docker compose up -d --build
+# FACTORY LIFE server. All settings come from environment variables, see README.md
 name: factory-life
 
 services:
+  mysql:
+    image: mysql:8.4
+    container_name: factory-life-mysql
+    restart: unless-stopped
+    # small server, one database: no X protocol, no binary log, little memory
+    command: ['--mysqlx=0', '--disable-log-bin', '--performance-schema=0', '--innodb-buffer-pool-size=128M']
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-factory_life}
+      MYSQL_USER: ${MYSQL_USER:-factory_life}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD}
+    volumes:
+      - ${DATA_PATH:-./data}/mysql:/var/lib/mysql
+    networks: [internal]
+    healthcheck:
+      # over TCP: while MySQL creates its files it only listens on a socket, and is not ready yet
+      test: ['CMD', 'mysqladmin', 'ping', '--host=127.0.0.1', '--silent']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+    security_opt: ['no-new-privileges:true']
+    logging: &logging
+      options: { max-size: 10m, max-file: '3' }
+
   api:
-    build: .
-    image: factory-life-api
+    build: { context: ., target: api }
+    image: factory-life-api:latest
     container_name: factory-life-api
     restart: unless-stopped
-    user: ${RUN_AS:-1000:1000}
-    # No "ports": nothing on this server or in the internet reaches it, except the tunnel in the same network.
-    # In Cloudflare the service of the public hostname is http://factory-life-api:8080
-    networks: [tunnel]
+    init: true
+    depends_on:
+      mysql: { condition: service_healthy }
     environment:
       PORT: 8080
-      DATA_DIR: /data
       TRUST_PROXY: cloudflare
-      PUBLIC_URL: ${PUBLIC_URL:?is missing in .env}
-      SITE_URL: ${SITE_URL:?is missing in .env}
-      ADMIN_KEY: ${ADMIN_KEY:?is missing in .env}
-      SMTP_URL: ${SMTP_URL:?is missing in .env}
-      MAIL_FROM: ${MAIL_FROM:?is missing in .env}
+      PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL}
+      SITE_URL: ${SITE_URL:-https://vaivikop.github.io/factory-life-releases/}
+      ADMIN_KEY: ${ADMIN_KEY:?set ADMIN_KEY}
+      DB_HOST: factory-life-mysql
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE:-factory_life}
+      DB_USER: ${MYSQL_USER:-factory_life}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD}
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
+      SMTP_USER: ${SMTP_USER:?set SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?set SMTP_PASSWORD}
+      SMTP_FROM: ${SMTP_FROM:?set SMTP_FROM}
       DOWNLOADS_PER_LINK: ${DOWNLOADS_PER_LINK:-3}
       LINK_DAYS: ${LINK_DAYS:-7}
-      FILES_URL: ${FILES_URL:-}
-    volumes:
-      # A path is a folder that you can look into, a plain name like "players" is a volume that Docker keeps
-      - ${DATA_PATH:-./data}:/data
-    healthcheck:
-      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/health']
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
-    # It needs no rights and writes nowhere except into its data
+    # No "ports": only the tunnel reaches it, as http://factory-life-api:8080
+    networks: [internal, tunnel]
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']
-    logging:
-      options: { max-size: 5m, max-file: '3' }
+    logging: *logging
 
-  # The same as: docker run -d --name cloudflared-vaivik --network cloudflared-vaivik-net --restart unless-stopped
-  #   cloudflare/cloudflared:latest tunnel --no-autoupdate run --token ...
-  # If that container runs already, leave COMPOSE_PROFILES in .env empty, and only the server above is started.
+  backup:
+    build: { context: ., target: backup }
+    image: factory-life-backup:latest
+    container_name: factory-life-backup
+    restart: unless-stopped
+    init: true
+    depends_on:
+      mysql: { condition: service_healthy }
+    environment:
+      DB_HOST: factory-life-mysql
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE:-factory_life}
+      DB_USER: ${MYSQL_USER:-factory_life}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD}
+      BACKUP_TIME: ${BACKUP_TIME:-21:30}
+    volumes:
+      - ${BACKUP_PATH:-./backups}:/backups
+    networks: [internal]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    # to write into the folder of the host, whoever owns it
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    security_opt: ['no-new-privileges:true']
+    logging: *logging
+
   cloudflared:
     image: cloudflare/cloudflared:latest
     container_name: cloudflared-vaivik
     profiles: [tunnel]
     restart: unless-stopped
-    networks: [tunnel]
     depends_on: [api]
     command: tunnel --no-autoupdate run
     environment:
-      # read by cloudflared itself, so that the token is not in the list of processes
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
-    logging:
-      options: { max-size: 5m, max-file: '3' }
+    networks: [tunnel]
+    security_opt: ['no-new-privileges:true']
+    logging: *logging
 
 networks:
+  # the database: no way in from outside, and no way out
+  internal:
+    name: factory-life-internal
+    internal: true
   tunnel:
     name: cloudflared-vaivik-net
     external: true
-
-volumes:
-  # only used with DATA_PATH=players
-  players:
