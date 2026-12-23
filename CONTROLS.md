@@ -18,10 +18,23 @@ Every key can be changed under Settings, Controls. Keys are taken by their place
 | X | Sell or cancel while planning |
 | 1, 2 | Answer the telephone |
 | V | See yourself from outside |
+| Tab | FACTORY OS on the tablet, from level 8 on |
 | N | Put a lesson aside |
 | H | Hide the display |
 | Esc | Pause. Closes the office computer |
 | F11 or Alt+Enter | Window or full screen |
+
+## In the van
+
+| Key | What it does |
+|---|---|
+| E | Get in at a door of the cab, get out when it stands |
+| W S | Drive, backwards |
+| A D | Steer |
+| Space | Brake |
+| V | From inside or from behind |
+| Left click | Horn |
+| E, held at the back doors | Load or unload everything at once |
 
 ## At a machine
 

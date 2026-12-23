@@ -2,7 +2,7 @@
 
 ## Install
 
-1. Download `FACTORY-LIFE-Setup.exe` from the [download page](https://vaivikop.github.io/factory-life-releases/) and open it.
+1. Download `FACTORY-LIFE-Setup.exe` on the [website](https://vaivikop.github.io/factory-life-releases/#play) and open it.
 2. Choose a folder, or keep the one it suggests. No administrator password is needed.
 3. Start FACTORY LIFE from the Start menu.
 

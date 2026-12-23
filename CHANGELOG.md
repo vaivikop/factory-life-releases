@@ -1,5 +1,25 @@
 # What has changed
 
+## 1.4.0 (2026-12-23), open beta
+
+Contains 1.3, which was never published on its own.
+
+- 30 levels open everything step by step: programs, machines, research, suppliers, parts of the hall
+- A calm office computer: it only shows what you have
+- Six projects for the town, from a market hall to a wind park
+- A van of your own, a hardware store across the road, a cart and a till
+- A factory outlet and a market stall with customers who walk in, and your own website
+- Shelf sets, lamps and grills for private customers
+- Bargaining, prices that move, loans, five ways to begin, three difficulties
+- Clouds, rain and puddles, work clothes in your colour, gifts to the town
+- A hydraulic press that really bends the metal, with a gauge that shows the degrees
+- One panel for all work by hand: what the mouse does, what comes out, and when to let go
+- Dents, cracks, rust and torn edges lie on the metal of every part
+- People of the town who walk, shop, sit and talk
+- A window at the start says when there is a new version
+- 0.7 GB less memory. Quitting works in every way that was tested
+- Saved games of 1.1 and 1.2 go on. From level 5 on deliveries cost money
+
 ## 1.2.0 (2026-12-23), open beta
 
 - The second order is a choice, and one of the offers is a new product

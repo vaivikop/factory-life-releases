@@ -6,7 +6,7 @@
 
 ## Open beta
 
-**The game is open for everybody.** Free, no key, no registration, no account: download it, play, and say what you think. It can be played from the first order to the automatic factory. Beta means that few people have played it so far, that you will find faults, and that prices and pay will still change. Your saved games are meant to go on in later versions.
+**The game is open for everybody** and free during the beta. Get it on the website, play, and say what you think. The game needs no account. It can be played from the first order to the automatic factory. Beta means that few people have played it so far, that you will find faults, and that prices and pay will still change. Your saved games are meant to go on in later versions.
 
 **What helps most:**
 
@@ -16,16 +16,11 @@
 
 ## Download
 
-### [Download the open beta for Windows](https://vaivikop.github.io/factory-life-releases/)
+### [Get the game on the website](https://vaivikop.github.io/factory-life-releases/#play)
 
-Free, for Windows 10 and 11, 64 bit. Or directly:
+Free during the beta, for Windows 10 and 11, 64 bit.
 
-| | For whom |
-|---|---|
-| **[FACTORY-LIFE-Setup.exe](https://github.com/vaivikop/factory-life-releases/releases/latest/download/FACTORY-LIFE-Setup.exe)** | Most players. Installs for you alone, without administrator rights |
-| [FACTORY-LIFE-Portable.exe](https://github.com/vaivikop/factory-life-releases/releases/latest/download/FACTORY-LIFE-Portable.exe) | One file, nothing to install. Takes a few seconds longer to start |
-
-These links always lead to the newest version. The game says in its main menu when there is a new one, and updates itself with one click.
+The files under *Releases* are there for the updates inside the game. The main menu says when there is a new version, and one click installs it.
 
 The files are not signed yet, so Windows shows a blue window the first time: [why, and how to check the file](GETTING_STARTED.md#windows-warns-me). **If Smart App Control is switched on in Windows 11, it blocks the game completely:** [what that means](TROUBLESHOOTING.md#smart-app-control-blocks-the-game). Nothing else is needed: no account, no launcher, no internet.
 
@@ -33,24 +28,28 @@ The files are not signed yet, so Windows shows a blue window the first time: [wh
 
 | | |
 |---|---|
-| ![Drilling by hand](images/pc-hands.jpg) | ![The telephone rings](images/pc-phone.jpg) |
+| ![Drilling by hand](images/hands.jpg) | ![Bending brackets at the hydraulic press](images/press.jpg) |
+| ![Your own van on the road](images/van.jpg) | ![The hardware store across the road](images/store.jpg) |
+| ![The factory outlet with customers](images/outlet.jpg) | ![The telephone rings](images/pc-phone.jpg) |
 | ![An automatic line with a robot](images/pc-line.jpg) | ![Conveyors that split and join](images/pc-belts.jpg) |
 | ![The office](images/pc-office.jpg) | ![Placing a machine](images/pc-place.jpg) |
 
-All of them are unretouched, from the Windows version at the High level. The larger factories come from the sandbox.
+All of them are unretouched, from the game at the High level. The larger factories come from the sandbox.
 
 ## What is in it
 
 - **Work with your hands.** Cut, drill, press, turn, mill, weld, coat, mould and assemble, each in its own way. Careless work ruins the part, and you can see it
-- **18 products,** from steel plates to water pumps made of parts of parts
+- **30 levels** that open everything step by step
+- **Your own van,** a hardware store with cart and till, a factory outlet, a market stall and a website
+- **21 products,** from steel plates to water pumps made of parts of parts
 - **34 kinds of equipment,** placed where you want in a hall that grows
 - **The telephone rings:** bargains, helpers, customers in trouble. You decide
 - **Orders with character:** rush, bulk with an advance, mixed, supply agreements. Customers rate every delivery and remember you
 - **Shifts** with three goals and an account at the end
 - **Automation:** feeders, conveyors that split and join, robot arms, transport robots, and your own rules
 - **Employees** who carry, operate, pack and repair, for wages
-- **An office computer** with 15 programs, and an engineering studio that simulates your own hall
-- **Career, sandbox and challenges,** 26 research projects, a guide that explains everything new
+- **An office computer** with up to 19 programs, and an engineering studio that simulates your own hall
+- **Career, sandbox and challenges,** 27 research projects, a guide that explains everything new
 
 It is a **single-player** game. Playing together is an [idea for later](ROADMAP.md), not built.
 

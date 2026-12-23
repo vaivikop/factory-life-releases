@@ -2,6 +2,10 @@
 
 **FACTORY LIFE sends nothing about you or your game.** It has no account, no advertising, no statistics and no tracking, and it works without the internet.
 
+## When you get the game
+
+The website may ask for your name, your mail address and what the finished game may cost, before it sends you a link. [What is stored there, and how to delete it](https://vaivikop.github.io/factory-life-releases/privacy.html). The game does not know about that, and never sends anything there.
+
 ## New versions
 
 When the Windows program starts, it asks GitHub once whether there is a newer version. Like with every visit to a web page, GitHub sees your internet address then, and the [privacy statement of GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. I do not get to see who asked. Nothing is downloaded before you choose **Update now**.
