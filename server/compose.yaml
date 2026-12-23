@@ -1,29 +1,39 @@
-# Easiest: sh setup.sh. By hand: fill in .env, then docker compose up -d --build
+# The server for the sign-ups, and the Cloudflare tunnel that leads to it. Easiest: sh setup.sh
+# By hand: docker network create cloudflared-vaivik-net, fill in .env, docker compose up -d --build
 name: factory-life
 
 services:
   api:
     build: .
     image: factory-life-api
+    container_name: factory-life-api
     restart: unless-stopped
-    env_file: .env
+    user: ${RUN_AS:-1000:1000}
+    # No "ports": nothing on this server or in the internet reaches it, except the tunnel in the same network.
+    # In Cloudflare the service of the public hostname is http://factory-life-api:8080
+    networks: [tunnel]
     environment:
-      # inside the container these two are always the same, whatever .env says
       PORT: 8080
       DATA_DIR: /data
-    ports:
-      # The outside port is the first number. 127.0.0.1 means that only this server itself reaches it, and
-      # whatever does https in front of it. BIND=0.0.0.0 in .env opens it to everybody, without encryption.
-      - '${BIND:-127.0.0.1}:${HOST_PORT:-45080}:8080'
+      TRUST_PROXY: cloudflare
+      PUBLIC_URL: ${PUBLIC_URL:?is missing in .env}
+      SITE_URL: ${SITE_URL:?is missing in .env}
+      ADMIN_KEY: ${ADMIN_KEY:?is missing in .env}
+      SMTP_URL: ${SMTP_URL:?is missing in .env}
+      MAIL_FROM: ${MAIL_FROM:?is missing in .env}
+      DOWNLOADS_PER_LINK: ${DOWNLOADS_PER_LINK:-3}
+      LINK_DAYS: ${LINK_DAYS:-7}
+      FILES_URL: ${FILES_URL:-}
     volumes:
-      - players:/data
+      # A path is a folder that you can look into, a plain name like "players" is a volume that Docker keeps
+      - ${DATA_PATH:-./data}:/data
     healthcheck:
       test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/health']
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 10s
-    # It needs no rights and writes nowhere except into its volume
+    # It needs no rights and writes nowhere except into its data
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
@@ -31,19 +41,28 @@ services:
     logging:
       options: { max-size: 5m, max-file: '3' }
 
-  # https with a certificate of its own, for a server where nothing does that yet. COMPOSE_PROFILES=https in .env
-  # switches it on. It needs the ports 80 and 443, and DOMAIN has to point to this server.
-  https:
-    image: caddy:2-alpine
-    profiles: [https]
+  # The same as: docker run -d --name cloudflared-vaivik --network cloudflared-vaivik-net --restart unless-stopped
+  #   cloudflare/cloudflared:latest tunnel --no-autoupdate run --token ...
+  # If that container runs already, leave COMPOSE_PROFILES in .env empty, and only the server above is started.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared-vaivik
+    profiles: [tunnel]
     restart: unless-stopped
+    networks: [tunnel]
     depends_on: [api]
-    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to api:8080
-    ports: ['80:80', '443:443']
-    volumes:
-      - certificates:/data
+    command: tunnel --no-autoupdate run
+    environment:
+      # read by cloudflared itself, so that the token is not in the list of processes
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    logging:
+      options: { max-size: 5m, max-file: '3' }
+
+networks:
+  tunnel:
+    name: cloudflared-vaivik-net
+    external: true
 
 volumes:
-  # The list of players. "docker compose down" keeps it, "docker compose down -v" deletes it
+  # only used with DATA_PATH=players
   players:
-  certificates:

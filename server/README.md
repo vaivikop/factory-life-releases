@@ -5,8 +5,10 @@ People enter their name and mail address on the [website](https://vaivikop.githu
 ## You need
 
 - A Linux server with [Docker](https://docs.docker.com/engine/install/). The smallest one is enough
-- An address that points to it, for example `api.yourdomain.com` (an A record with the address of the server)
+- A domain at Cloudflare and a tunnel: Zero Trust, Networks, Tunnels, Create a tunnel, Cloudflared. Copy its **token**
 - A mail account for sending, and its password. With Gmail: switch on two-step verification, then make an [app password](https://myaccount.google.com/apppasswords). **Take an account that is only for this,** because the password opens the whole mailbox
+
+No port has to be open, and no certificate is needed: the server is only reachable through the tunnel.
 
 ## Start it
 
@@ -16,29 +18,72 @@ cd factory-life-releases/server
 sh setup.sh
 ```
 
-The script asks for the address, the mail account and the port, starts everything, and says whether the mail account works. The container listens on port **45080** of the server.
+The script asks for the address, the mail account, the token and the folder for the data. It writes all of it into `.env`, starts two containers in the network `cloudflared-vaivik-net`, and says whether the mail account works.
 
-It also asks whether something on the server already does https:
+| Container | What it does |
+|---|---|
+| `factory-life-api` | The server. It has no open port |
+| `cloudflared-vaivik` | The tunnel. If you have started it yourself with `docker run`, the script sees that and leaves it alone |
 
-- **No:** it starts [Caddy](https://caddyserver.com) next to it, which gets a certificate by itself. The ports 80 and 443 have to be open
-- **Yes** (nginx, Caddy, Cloudflare Tunnel, Coolify and so on): it prints the lines that you need. If your proxy runs in a container of its own, it cannot reach `127.0.0.1`: set `BIND=172.17.0.1` in `.env` and send it to `172.17.0.1:45080`
+**In Cloudflare,** at your tunnel, add a public hostname:
 
-Then open `https://your-address/health` in a browser. It says `{"ok":true}`. **Send that address to Vaivik.** The website shows the form as soon as it knows the address.
+| | |
+|---|---|
+| Hostname | `api.yourdomain.com` |
+| Service | `HTTP` and `factory-life-api:8080` |
 
-Without the script: copy `.env.example` to `.env`, fill it in, then `docker compose up -d --build`.
+Then open `https://api.yourdomain.com/health` in a browser. It says `{"ok":true}`. **Send that address to Vaivik.** The website shows the form as soon as it knows the address.
+
+Without the script:
+
+```
+cp .env.example .env
+mkdir data
+docker network create cloudflared-vaivik-net
+docker compose up -d --build
+```
+
+Fill in `.env` before the last line, and set `RUN_AS` to your user, so that the server may write into `data`.
+
+## Data and backups
+
+The database is one file, `data/players.db`. Another place: `DATA_PATH` in `.env`. With `DATA_PATH=players` Docker keeps it in a volume of its own instead.
+
+```
+sh backup.sh
+```
+
+makes `backups/backup-factory-life-<unix time>.zip`, also while the server runs:
+
+| In the file | |
+|---|---|
+| `database/players.sql` | The database as text |
+| `database/players.db` | The database for putting it back, checked |
+| `code/` | This folder with `.env` and all settings |
+
+Every night at three, with `crontab -e`: `0 3 * * * cd /path/to/server && sh backup.sh`. Old backups are not deleted. Copy them to another computer now and then.
+
+To put one back, on this or on a new server:
+
+```
+unzip backup-factory-life-1234567890.zip
+cd backup-factory-life-1234567890/code
+mkdir data && cp ../database/players.db data/
+sh setup.sh
+```
+
+`.env` and the backups contain passwords and the data of people. Never put them on GitHub, and do not send them around.
 
 ## Later
 
 | | |
 |---|---|
-| The list of players | `https://your-address/admin`, with the key from the script. Also as a table for Excel |
+| The list of players | `https://api.yourdomain.com/admin`, with the key from the script. Also as a table for Excel |
 | New version of this program | `git pull && docker compose up -d --build` |
 | Something is wrong | `docker compose logs --tail 50` |
-| Another port | `HOST_PORT` in `.env`, then `docker compose up -d` |
-| Backup | `docker compose stop && docker compose cp api:/data ./backup && docker compose start` |
-| **Never** | `docker compose down -v`. The `-v` deletes the list |
-
-`.env` and the backup contain passwords and the data of people. Never put them on GitHub, and do not send them around.
+| Error 502 at Cloudflare | The service is not `factory-life-api:8080`, or the tunnel is in another network |
+| The form does not send, but `/health` works | Bot protection or Access of Cloudflare stands in front of `/api/join`. Make an exception for it |
+| Something in `.env` has changed | `docker compose up -d` |
 
 ## How it treats data
 

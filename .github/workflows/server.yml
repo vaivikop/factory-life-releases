@@ -1,4 +1,4 @@
-# The sign-up server as the owner starts it: setup.sh, a real container, a mail, the link in it, a restart, and https
+# The sign-up server as its owner starts it: a tunnel container that runs already, setup.sh, a mail and the link in it, a restart, a backup and putting it back
 name: Server
 on:
   push: { paths: ['server/**', '.github/workflows/server.yml'] }
@@ -17,45 +17,65 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - name: setup.sh
+      - name: setup.sh beside a tunnel that runs already
         run: |
-          ss -ltnH | awk '{print $4}'
-          printf '%s\n' https://api.example.com/ owner@example.com 172.17.0.1:1025 'a b@c:d/é' 45080 y n | sh setup.sh | tee out
+          docker network create cloudflared-vaivik-net
+          docker run -d --name cloudflared-vaivik --network cloudflared-vaivik-net --restart unless-stopped alpine sleep 900
+          printf '%s\n' https://api.example.com/ owner@example.com 172.17.0.1:1025 'a b@c:d/é$x' '' | sh setup.sh | tee out
           grep -q 'mail account works' out
-          grep -q 'proxy_pass http://127.0.0.1:45080' out
+          grep -q 'stays as it is' out
           [ "$(stat -c %a .env)" = 600 ]
-      - name: Only this server reaches the port, and nobody is root
+      - name: No open port, only the network of the tunnel, no root, and the data in a folder
         run: |
-          ss -ltnH | grep ':45080' | tee ports
-          grep -q '127.0.0.1:45080' ports && ! grep -qE '(0\.0\.0\.0|\*|\[::\]):45080' ports
-          [ "$(docker compose exec -T api id -un)" = node ]
-          ! docker compose exec -T api touch /app/x
+          [ -z "$(docker port factory-life-api)" ]
+          [ "$(docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' factory-life-api)" = 'cloudflared-vaivik-net ' ]
+          docker exec cloudflared-vaivik wget -qO- http://factory-life-api:8080/health | grep -q '"ok":true'
+          if docker run --rm alpine wget -T 3 -qO- http://factory-life-api:8080/health; then echo 'This must not work'; exit 1; fi
+          [ "$(docker compose exec -T api id -u)" = "$(id -u)" ]
+          if docker compose exec -T api touch /app/x; then echo 'This must not work'; exit 1; fi
+          ls -l data; [ -r data/players.db ]
       - name: Sign up, read the mail, open the link, download
         run: |
-          S='Origin: https://vaivikop.github.io'
-          curl -sf -H "$S" -H 'Content-Type: application/json' -d '{"name":"Test Player","email":"test@example.com","pay":"yes","amount":399,"agree":true}' http://127.0.0.1:45080/api/join -D head
+          AT=http://$(docker inspect -f '{{(index .NetworkSettings.Networks "cloudflared-vaivik-net").IPAddress}}' factory-life-api):8080
+          echo "AT=$AT" >> "$GITHUB_ENV"
+          curl -sf -H 'Origin: https://vaivikop.github.io' -H 'Cf-Connecting-Ip: 203.0.113.7' -H 'Content-Type: application/json' -d '{"name":"Test Player","email":"test@example.com","pay":"yes","amount":399,"agree":true}' "$AT/api/join" -D head
           grep -qi 'access-control-allow-origin: https://vaivikop.github.io' head
           curl -sf http://127.0.0.1:8025/view/latest.txt > mail
           LINK=$(grep -oE '/d/[A-Za-z0-9_-]{32}' mail | head -1)
-          curl -sf "http://127.0.0.1:45080$LINK" | grep -q 'the workshop is yours'
-          TO=$(curl -s -o /dev/null -w '%{redirect_url}' -d file=FACTORY-LIFE-Setup.exe "http://127.0.0.1:45080$LINK/get")
+          curl -sf "$AT$LINK" | grep -q 'the workshop is yours'
+          TO=$(curl -s -o /dev/null -w '%{redirect_url}' -d file=FACTORY-LIFE-Setup.exe "$AT$LINK/get")
           echo "$TO"; curl -sfIL -o /dev/null "$TO"
-      - name: The list survives a new container
+      - name: backup.sh while it runs, and while it is stopped
+        run: |
+          rm -f out head mail
+          sh backup.sh | tee made
+          ls backups | grep -E '^backup-factory-life-[0-9]{10}\.zip$'
+          [ "$(stat -c %a backups/*.zip)" = 600 ]
+          docker compose stop api
+          sleep 1; sh backup.sh
+          [ "$(ls backups/*.zip | wc -l)" = 2 ]
+          unzip -l "$(cat made)"
+          if unzip -l "$(cat made)" | grep -E '/(data|backups|node_modules)/'; then echo 'This must not work'; exit 1; fi
+      - name: Put the backup back in another folder
         run: |
           docker compose down
-          docker compose up -d --build
+          mkdir "$RUNNER_TEMP/new"; cd "$RUNNER_TEMP/new"
+          unzip -q "$GITHUB_WORKSPACE/server/$(cat "$GITHUB_WORKSPACE/server/made")"; cd backup-factory-life-*
+          python3 -c "import sqlite3; d = sqlite3.connect(':memory:'); d.executescript(open('database/players.sql').read()); print(d.execute('SELECT name, amount, downloads FROM players').fetchall()); assert d.execute('SELECT count(*) FROM players').fetchone()[0] == 1"
+          cd code; mkdir data; cp ../database/players.db data/
+          echo n | sh setup.sh
           KEY=$(sed -n 's/^ADMIN_KEY=//p' .env)
-          for i in $(seq 20); do curl -sf http://127.0.0.1:45080/health && break; sleep 1; done
-          [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:45080/admin/players)" = 401 ]
-          curl -sf -H "Authorization: Bearer $KEY" http://127.0.0.1:45080/admin/players | tee list
+          docker exec cloudflared-vaivik wget -qO- --header "Authorization: Bearer $KEY" http://factory-life-api:8080/admin/players | tee list
           grep -q '"downloads":1' list
-      - name: https by itself
+          if docker exec cloudflared-vaivik wget -qO- http://factory-life-api:8080/admin/players; then echo 'This must not work'; exit 1; fi
+      - name: The tunnel from this folder gets the token
         run: |
-          sudo ss -ltnp | grep -E ':(80|443) ' || true
-          sudo fuser -k 80/tcp 443/tcp || true
-          sed -i 's/^DOMAIN=.*/DOMAIN=localhost/; s/^COMPOSE_PROFILES=.*/COMPOSE_PROFILES=https/' .env
-          docker compose up -d
-          for i in $(seq 20); do curl -skf https://localhost/health && break; sleep 1; done
-          curl -skf https://localhost/health | grep -q '"ok":true'
+          docker compose down; docker rm -f cloudflared-vaivik factory-life-api 2> /dev/null || true
+          printf '%s\n' y api.example.com owner@example.com 172.17.0.1:1025 secret not-a-real-token players | sh setup.sh
+          sleep 3
+          docker logs cloudflared-vaivik 2>&1 | tee log
+          grep -qi 'token is not valid' log
+          if docker compose exec -T api env | grep TUNNEL_TOKEN; then echo 'This must not work'; exit 1; fi
+          docker volume ls | grep factory-life_players
       - if: failure()
-        run: docker compose logs --tail 60
+        run: docker compose logs --tail 60; docker ps -a

@@ -1,8 +1,5 @@
-node_modules
-data
-.env
-.env.example
-compose.yaml
-README.md
-setup.sh
-test.mjs
+*
+!package.json
+!package-lock.json
+!server.mjs
+!public
