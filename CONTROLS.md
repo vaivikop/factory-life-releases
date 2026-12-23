@@ -9,8 +9,8 @@ Every key can be changed under Settings, Controls. Keys are taken by their place
 | Shift | Run |
 | Space | Jump |
 | C | Crouch |
-| E | Use, pick up, put down. Sit down on a chair |
-| F | Take one more box along, up to three. Open a packed carton, or tape it shut. Sit down on a stool |
+| E | Use, pick up, put down. Sit down on a chair. Look into an open carton. At the open delivery van: take a box out, or put a carton in. Talk to the driver |
+| F | Take one more box along, up to three. Open a packed carton, or pick an open one up. Sit down on a stool |
 | Left click | Place a box, throw loose things |
 | Right click | Let go |
 | R | Turn a box or a machine |

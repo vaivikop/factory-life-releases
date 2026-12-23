@@ -1,5 +1,18 @@
 # What has changed
 
+## 1.4.3 (2026-12-23), open beta
+
+- The delivery van has a driver who gets out, opens the doors, carries everything into the yellow zone, takes empty bins back, and pushes crates to their place
+- Two stops: at goods-in to unload, at goods-out to load. What you ship while the van is there goes along
+- Take boxes out of the van yourself, or put your cartons in
+- Some days the driver does not feel like it. Talk about it: something extra, a coffee, do it yourself for money, or insist
+- Walter and Marek tell their stories, a new part at each visit
+- Look into an open carton: take parts out or put them in one by one, find faulty ones and throw them out, fill it up, tape it shut
+- An update now shows what is new before you install it, and says that it is working while the game is closed
+- "What is new" in the main menu lists all versions
+- Fixed: the van waited for people who only stood beside its way
+- Fixed: two people at the inspection bench could mix up different parts
+
 ## 1.4.2 (2026-12-23), open beta
 
 - F opens a packed carton again. Take the parts out, load them straight into a machine, or tape it shut
