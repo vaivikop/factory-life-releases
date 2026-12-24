@@ -255,7 +255,7 @@ export const stats = ({ run, together }) => ({
          FROM sessions WHERE last_at > ?`,
         [since],
       ),
-      run('SELECT minutes FROM sessions WHERE last_at > ? ORDER BY last_at DESC LIMIT 5000', [since]),
+      run('SELECT minutes FROM sessions WHERE last_at > ? AND minutes > 0 ORDER BY last_at DESC LIMIT 5000', [since]),
       run(
         `SELECT l.level, COUNT(*) AS n, AVG(l.minutes) AS minutes FROM levels l JOIN installs i ON i.id = l.install_id
          WHERE i.last_at > ? GROUP BY l.level ORDER BY l.level`,

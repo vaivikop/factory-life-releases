@@ -16,7 +16,7 @@ function el(tag, props = {}, ...kids) {
 }
 
 let data = null;
-const view = { sort: 'agreed', up: false, who: 'all', find: '', kind: 'open', search: '' };
+const view = { sort: 'agreed', up: false, who: 'all', find: '', kind: 'open', search: '', days: 30 };
 
 // ---------------------------------------------------------------- talking to the server
 async function ask(path, method = 'GET') {
@@ -64,12 +64,18 @@ function door() {
   $('key').focus();
 }
 async function load() {
-  const [o, players, feedback] = await Promise.all([ask('overview'), ask('players'), ask('feedback')]);
-  data = { ...o, players, feedback };
+  const [o, players, feedback, stats] = await Promise.all([
+    ask('overview'),
+    ask('players'),
+    ask('feedback'),
+    ask(`stats?days=${view.days}`),
+  ]);
+  data = { ...o, players, feedback, stats };
   $('door').hidden = true;
   $('panel').hidden = false;
   $('n-players').textContent = players.length || '';
   $('n-feedback').textContent = feedback.filter((f) => !f.done).length || '';
+  $('n-game').textContent = stats.playing.n ? `${stats.playing.n} now` : '';
   const ill = troubles().length;
   $('n-server').textContent = ill ? '!' : '';
   $('n-server').title = ill ? 'Something needs you' : '';
@@ -105,29 +111,52 @@ const share = (n, all) => (all ? `${Math.round((n / all) * 100)} %` : '0 %');
 const money = (p) =>
   p.amount === null ? '' : `${p.currency === 'USD' ? '$' : '₹'}${p.amount.toLocaleString('en-IN')}`;
 const PAY = { yes: 'Yes', maybe: 'Maybe', no: 'No' };
-const KIND = { review: 'Review', bug: 'Bug', idea: 'Idea' };
+const KIND = { review: 'Review', bug: 'Bug', idea: 'Idea', survey: 'Opinion' };
+const TICKS = {
+  making: 'Making parts by hand',
+  van: 'Driving the van',
+  business: 'Orders and money',
+  friends: 'Playing with friends',
+  building: 'Planning the hall',
+  automation: 'Belts and robots',
+  story: 'People and stories',
+  looks: 'Graphics',
+  sound: 'Sound and voices',
+  speed: 'Speed of the game',
+  start: 'Learning how it works',
+  controls: 'Controls',
+  bugs: 'Bugs',
+  more: 'More things to do',
+};
+const count = (n, one, many = `${one}s`) => `${n.toLocaleString('en-IN')} ${n === 1 ? one : many}`;
+const span = (m) => (m < 90 ? `${Math.round(m)} min` : `${(m / 60).toFixed(m < 600 ? 1 : 0)} h`);
 const stars = (n) =>
   el('span', { class: 'stars', role: 'img', 'aria-label': `${n} of 5 stars` }, '★'.repeat(n) + '☆'.repeat(5 - n));
 
 // ---------------------------------------------------------------- charts
-/** Something for each of the last thirty days, as columns. The pointer or the arrow keys show the numbers. */
-function days(title, list, color) {
-  const today = new Date();
-  const l = Array.from({ length: 30 }, (_, i) => ({
-    day: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29 + i),
-    n: 0,
-  }));
-  for (const at of list) {
-    const d = new Date(at);
-    const i = 29 - Math.round((l[29].day - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
-    if (l[i]) l[i].n++;
+const DAY = 86_400_000;
+const noon = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+/** Something for each of the last days, as columns, or for each week when there are many. `list` holds moments, or days with a number. The pointer or the arrow keys show the numbers. */
+function days(title, list, color, over = 30, mean = false) {
+  const week = over > 31 ? 7 : 1;
+  const many = Math.ceil(over / week);
+  const last = noon(new Date());
+  const l = Array.from({ length: many }, (_, i) => ({ day: new Date(+last - ((many - i) * week - 1) * DAY), n: 0 }));
+  for (const x of list) {
+    const d = x.day ? new Date(`${x.day}T12:00`) : noon(new Date(x));
+    const i = many - 1 - Math.floor(Math.max(0, Math.round((last - d) / DAY)) / week);
+    if (l[i]) l[i].n += x.day ? x.n : 1;
   }
-  const all = l.reduce((a, d) => a + d.n, 0);
+  if (mean && week > 1) for (const d of l) d.n = Math.round((d.n / week) * 10) / 10;
+  const sum = l.reduce((a, d) => a + d.n, 0);
+  const all = mean ? `${(sum / many).toFixed(1)} a day` : `${sum} in ${over} days`;
   const most = Math.max(4, ...l.map((d) => d.n));
   const [w, high] = [600, 120];
   const top = l.findIndex((d) => d.n && d.n === Math.max(...l.map((q) => q.n)));
-  const step = w / 30;
-  const note = el('output', {}, `${all} in 30 days`);
+  const step = w / many;
+  const gap = Math.min(4, step / 4);
+  const name = (d) => `${week > 1 ? 'Week from ' : ''}${short.format(d.day)}`;
+  const note = el('output', {}, all);
   const bars = l.map((d, i) => {
     const tall = (d.n / most) * (high - 22);
     return el(
@@ -137,7 +166,7 @@ function days(title, list, color) {
       d.n
         ? el('path', {
             class: color,
-            d: `M${i * step + 2} ${high}v${-(tall - 3)}q0-3 3-3h${step - 10}q3 0 3 3v${tall - 3}z`,
+            d: `M${i * step + gap / 2} ${high}v${-Math.max(0, tall - 3)}q0-3 3-3h${step - gap - 6}q3 0 3 3v${Math.max(0, tall - 3)}z`,
           })
         : null,
       i === top ? el('text', { x: (i + 0.5) * step, y: high - tall - 6, 'text-anchor': 'middle' }, String(d.n)) : null,
@@ -148,7 +177,7 @@ function days(title, list, color) {
     bars[on]?.classList.remove('on');
     on = i;
     bars[on]?.classList.add('on');
-    note.textContent = l[i] ? `${short.format(l[i].day)}: ${l[i].n}` : `${all} in 30 days`;
+    note.textContent = l[i] ? `${name(l[i])}: ${l[i].n}` : all;
   };
   const chart = el(
     'svg',
@@ -156,10 +185,10 @@ function days(title, list, color) {
       viewBox: `0 0 ${w} ${high + 26}`,
       role: 'img',
       tabindex: 0,
-      'aria-label': `${title}, ${all} in the last 30 days. Arrow keys go through the days`,
+      'aria-label': `${title}, ${all}. Arrow keys go through the ${week > 1 ? 'weeks' : 'days'}`,
       onpointermove: (e) => {
         const r = chart.getBoundingClientRect();
-        show(Math.min(29, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * 30))));
+        show(Math.min(many - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * many))));
       },
       onpointerleave: () => show(-1),
       onblur: () => show(-1),
@@ -167,7 +196,7 @@ function days(title, list, color) {
         const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
         if (!by) return;
         e.preventDefault();
-        show(Math.min(29, Math.max(0, (on < 0 ? 29 : on) + by)));
+        show(Math.min(many - 1, Math.max(0, (on < 0 ? many - 1 : on) + by)));
       },
     },
     el('line', { x1: 0, x2: w, y1: high, y2: high, class: 'base' }),
@@ -187,7 +216,7 @@ function days(title, list, color) {
       el(
         'table',
         {},
-        el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Day'), el('th', { scope: 'col' }, title))),
+        el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, week > 1 ? 'Week from' : 'Day'), el('th', { scope: 'col' }, title))),
         el(
           'tbody',
           {},
@@ -198,15 +227,16 @@ function days(title, list, color) {
   );
 }
 /** Lines with a name, a bar and a number. */
-function lines(title, l, note) {
+function lines(title, l, note = '', wide = false) {
   const most = Math.max(1, ...l.map(([, n]) => n));
   return el(
     'section',
     { class: 'chart' },
     el('header', {}, el('h2', {}, title), el('output', {}, note)),
+    l.length ? null : el('p', {}, 'Nothing yet'),
     el(
       'dl',
-      { class: 'lines' },
+      { class: `lines${wide ? ' wide' : ''}${l.some(([, , text]) => text?.length > 9) ? ' said' : ''}` },
       l.map(([k, n, text]) => {
         const bar = el('span', { class: 'bar' });
         bar.style.width = `${(n / most) * 100}%`;
@@ -220,6 +250,39 @@ function lines(title, l, note) {
     ),
   );
 }
+
+/** A table in a frame that scrolls sideways when it has to. */
+const sheet = (title, note, heads, rows) =>
+  el(
+    'section',
+    { class: 'chart' },
+    el('header', {}, el('h2', {}, title), el('output', {}, note)),
+    rows.length
+      ? el(
+          'div',
+          { class: 'scroll', tabindex: 0, role: 'region', 'aria-label': title },
+          el(
+            'table',
+            { class: 'sheet' },
+            el('thead', {}, el('tr', {}, heads.map((h) => el('th', { scope: 'col' }, h)))),
+            el(
+              'tbody',
+              {},
+              rows.map(([first, ...r]) =>
+                el('tr', {}, el('th', { scope: 'row' }, first), r.map((c) => el('td', {}, c instanceof Node ? c : String(c)))),
+              ),
+            ),
+          ),
+        )
+      : el('p', {}, 'Nothing yet'),
+  );
+/** Big numbers in a row: name, number, a few words. */
+const figures = (l) =>
+  el(
+    'dl',
+    { class: 'figures' },
+    l.map(([k, v, more]) => el('div', {}, el('dt', {}, k), el('dd', {}, el('strong', {}, v), el('small', {}, more)))),
+  );
 
 // ---------------------------------------------------------------- the pages
 function overview() {
@@ -247,10 +310,8 @@ function overview() {
   return [
     el('h1', {}, 'Overview'),
     troubles().map((t) => el('p', { class: 'trouble' }, t, ' ', el('a', { href: '#server' }, 'Look'))),
-    el(
-      'dl',
-      { class: 'figures' },
-      [
+    figures([
+      ...(data.stats.all.n ? [['Playing now', String(data.stats.playing.n), `${count(data.stats.play.players, 'player')} in ${data.stats.days} days`]] : []),
         ['Players', String(l.length), 'have signed up'],
         ['Downloaded', String(got), `${share(got, l.length)} of them`],
         ['Would pay', share(of('yes'), l.length), `and ${share(of('maybe'), l.length)} maybe`],
@@ -264,8 +325,7 @@ function overview() {
           mean ?? '–',
           rated.length ? `from ${rated.length} ${rated.length === 1 ? 'review' : 'reviews'}` : 'no review yet',
         ],
-      ].map(([k, v, more]) => el('div', {}, el('dt', {}, k), el('dd', {}, el('strong', {}, v), el('small', {}, more)))),
-    ),
+    ]),
     el('div', { class: 'two' }, days('Sign-ups', data.signups, 'a'), days('Downloads', data.downloads, 'b')),
     el(
       'div',
@@ -300,6 +360,166 @@ function overview() {
           ),
         )
       : el('p', {}, 'Nothing yet. The first sign-up will be here.'),
+  ];
+}
+
+/** How many days the numbers go back. */
+const range = () =>
+  el(
+    'div',
+    { class: 'tabs', role: 'group', 'aria-label': 'How far back' },
+    [
+      [7, 'Week'],
+      [30, 'Month'],
+      [90, 'Three months'],
+      [365, 'Year'],
+    ].map(([n, name]) =>
+      el(
+        'button',
+        {
+          type: 'button',
+          'aria-pressed': String(view.days === n),
+          onclick: doing(async () => {
+            view.days = n;
+            await again();
+            $('page').querySelector('.tabs [aria-pressed=true]')?.focus();
+          }),
+        },
+        name,
+      ),
+    ),
+  );
+const MODE = { career: 'Career', friends: 'With friends', sandbox: 'Sandbox', challenge: 'Challenges' };
+const PRESET = { low: 'Low', medium: 'Medium', high: 'High', ultra: 'Ultra', custom: 'Own choice' };
+/** The steps up to the first paid order, as the guide of the game shows them. */
+const GUIDE = [
+  'Look around',
+  'Walk a few steps',
+  'Go into the workshop',
+  'Switch on the lights',
+  'Sign in at the computer',
+  'Accept the first order',
+  'Order steel and cartons',
+  'Open the shutter',
+  'Pick up the steel',
+  'Cut the strips',
+  'Drill the blanks',
+  'Inspect the plates',
+  'Pack a carton',
+  'Ship the order',
+  'Get paid',
+];
+/** `GrabCart:van` becomes "Grab cart, van". */
+const words = (k) => {
+  const t = k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(':', ', ').toLowerCase();
+  return t[0].toUpperCase() + t.slice(1);
+};
+const fps = (n) => (n ? String(Math.round(n)) : '–');
+function game() {
+  const v = data.stats;
+  const of = (n) => share(n, v.starts);
+  const top = el('div', { class: 'tools' }, range(), el('small', {}, 'Only from players who said yes to it'));
+  if (!v.all.n)
+    return [
+      el('h1', {}, 'Game'),
+      top,
+      el('p', {}, 'No numbers yet. They come from version 1.5.0 on, as soon as the first player has said yes.'),
+    ];
+  const used = v.uses.map((u) => [words(u.what), u.players, share(u.players, v.play.players), u.n.toLocaleString('en-IN')]);
+  const long = v.guide.reduce((a, g) => a + g.n, 0);
+  return [
+    el('h1', {}, 'Game'),
+    top,
+    figures([
+      ['Playing now', String(v.playing.n), v.playing.together ? `${v.playing.together} with friends` : 'at this moment'],
+      ['Players', String(v.play.players), `of ${v.all.n} in all`],
+      ['Played', span(v.play.minutes), `in ${count(v.play.sessions, 'session')}`],
+      ['Typical session', span(v.play.middle), 'half play longer'],
+      ['Back next day', share(v.keep.day.came, v.keep.day.n), `of ${count(v.keep.day.n, 'new player')}`],
+      ['Back after a week', share(v.keep.week.came, v.keep.week.n), `of ${count(v.keep.week.n, 'new player')}`],
+      ['With friends', share(v.play.friends, v.play.players), `${span(v.play.together)} together`],
+    ]),
+    el('div', { class: 'two' }, days('Players each day', v.active, 'a', v.days, true), days('New players', v.fresh, 'b', v.days)),
+    el(
+      'div',
+      { class: 'two' },
+      lines(
+        'How far they get',
+        [
+          ['Started', v.starts, String(v.starts)],
+          ...v.levels.map((l) => [`Level ${l.level}`, l.n, `${l.n}  (${of(l.n)})  ${span(l.minutes)}`]),
+        ],
+        'and after how much play',
+        true,
+      ),
+      lines(
+        'Where new players stop',
+        v.guide.map((g) => [GUIDE[g.step] ? `Before: ${GUIDE[g.step]}` : 'After the guide', g.n, `${g.n}  (${share(g.n, long)})`]),
+        'without a finished order',
+        true,
+      ),
+    ),
+    sheet('What they do', 'most used first', ['Action', 'Players', 'Share', 'Times'], used),
+    el('h2', {}, 'Computers'),
+    el(
+      'div',
+      { class: 'two' },
+      sheet(
+        'Graphics cards',
+        'pictures a second',
+        ['Card', 'Players', 'Usual', 'Slow moments'],
+        v.graphics.map((g) => [g.name.replace(/^ANGLE \(|\)$/g, ''), g.n, fps(g.fps), fps(g.low)]),
+      ),
+      sheet(
+        'Graphics settings',
+        'pictures a second',
+        ['Setting', 'Players', 'Usual', 'Slow moments', 'Loading'],
+        v.presets.map((p) => [PRESET[p.name] ?? p.name, p.n, fps(p.fps), fps(p.low), p.loading ? `${Math.round(p.loading)} s` : '–']),
+      ),
+    ),
+    el(
+      'div',
+      { class: 'two' },
+      lines('Versions', v.versions.map((x) => [x.name, x.n]), 'players'),
+      lines('How they play', v.modes.map((m) => [MODE[m.name] ?? m.name, m.minutes, `${span(m.minutes)}`]), 'time'),
+      lines('Windows', v.windows.map((x) => [x.name, x.n]), 'players', true),
+    ),
+    sheet(
+      'What went wrong',
+      v.errors.length ? count(v.errors.length, 'different error') : 'no errors',
+      ['Error', 'Players', 'Times', 'Version', 'Last'],
+      v.errors.map((e) => [el('code', {}, e.text), e.players, e.n, e.version, when(e.last)]),
+    ),
+  ];
+}
+function website() {
+  const v = data.stats;
+  const total = (k) => v.hits.filter((h) => h.what === k).reduce((a, h) => a + h.n, 0);
+  const [home, form, sent] = ['home', 'form', 'sent'].map(total);
+  return [
+    el('h1', {}, 'Website'),
+    el('div', { class: 'tools' }, range(), el('small', {}, 'Counted without cookies and without knowing anybody')),
+    figures([
+      ['Visits', String(home), `in ${v.days} days`],
+      ['Opened the form', share(form, home), String(form)],
+      ['Signed up', share(sent, home), String(sent)],
+    ]),
+    el(
+      'div',
+      { class: 'two' },
+      days('Visits', v.hits.filter((h) => h.what === 'home'), 'a', v.days),
+      lines('Where they come from', v.sources.map((s) => [s.name || 'Directly or unknown', s.n]), 'visits', true),
+    ),
+    lines(
+      'From visit to sign-up',
+      [
+        ['Visits', home, String(home)],
+        ['Opened the form', form, `${form}  (${share(form, home)})`],
+        ['Signed up', sent, `${sent}  (${share(sent, home)})`],
+      ],
+      '',
+      true,
+    ),
   ];
 }
 
@@ -467,6 +687,7 @@ async function addresses() {
 
 const WHICH = {
   open: ['Open', (f) => !f.done],
+  survey: ['Opinions', (f) => f.kind === 'survey'],
   review: ['Reviews', (f) => f.kind === 'review'],
   bug: ['Bugs', (f) => f.kind === 'bug'],
   idea: ['Ideas', (f) => f.kind === 'idea'],
@@ -499,7 +720,7 @@ function feedback() {
     const l = data.feedback.filter(
       (f) => WHICH[view.kind][1](f) && (!q || `${f.title} ${f.text} ${f.email} ${f.version}`.toLowerCase().includes(q)),
     );
-    list.replaceChildren(...l.map(word));
+    list.replaceChildren(...(view.kind === 'survey' && l.length ? opinions(l) : []), ...l.map(word));
     if (!l.length) {
       list.append(
         el(
@@ -537,7 +758,32 @@ function feedback() {
     list,
   ];
 }
+/** What the short questions say all together. */
+function opinions(l) {
+  const ticked = (k) =>
+    Object.entries(TICKS)
+      .map(([t, name]) => [name, l.filter((f) => f.answers?.[k]?.includes(t)).length])
+      .filter(([, n]) => n)
+      .sort((a, b) => b[1] - a[1]);
+  const tell = (k) => l.filter((f) => f.answers?.tell === k).length;
+  const said = tell('yes') + tell('maybe') + tell('no');
+  return [
+    figures([
+      ['Fun', (l.reduce((a, f) => a + (f.rating ?? 0), 0) / l.length).toFixed(1), `of 5, from ${count(l.length, 'player')}`],
+      ['Would tell a friend', share(tell('yes'), said), `and ${share(tell('maybe'), said)} maybe`],
+      ['Had played', span(middle(l.map((f) => f.answers?.minutes ?? 0))), 'in the middle'],
+    ]),
+    el(
+      'div',
+      { class: 'two' },
+      lines('Liked most', ticked('best'), '', true),
+      lines('Has to get better', ticked('better'), '', true),
+    ),
+  ];
+}
 function word(f) {
+  const ticks = (name, k) =>
+    f.answers?.[k]?.length ? el('p', { class: 'ticks' }, el('b', {}, name), ' ', f.answers[k].map((t) => TICKS[t] ?? t).join(', ')) : null;
   const long = f.text.length > 700 || f.text.split('\n').length > 12;
   const text = el('pre', { class: long ? 'long' : '' }, f.text);
   return el(
@@ -549,10 +795,14 @@ function word(f) {
       el('b', { class: `kind ${f.kind}` }, KIND[f.kind]),
       f.rating ? stars(f.rating) : null,
       f.version ? el('span', {}, f.version) : null,
+      f.answers ? el('span', {}, `Level ${f.answers.level}, ${span(f.answers.minutes)} played`) : null,
       when(f.at),
     ),
     f.title ? el('h2', {}, f.title) : null,
-    text,
+    ticks('Likes', 'best'),
+    ticks('Should get better', 'better'),
+    f.answers?.tell ? el('p', { class: 'ticks' }, el('b', {}, 'Would tell a friend'), ' ', PAY[f.answers.tell]) : null,
+    f.text ? text : null,
     long
       ? el(
           'button',
@@ -682,7 +932,7 @@ function server() {
 }
 
 // ---------------------------------------------------------------- going around
-const PAGES = { overview, players, feedback, server };
+const PAGES = { overview, game, website, players, feedback, server };
 function draw() {
   if (!data) return;
   const k = Object.hasOwn(PAGES, location.hash.slice(1)) ? location.hash.slice(1) : 'overview';

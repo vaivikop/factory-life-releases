@@ -328,6 +328,50 @@ summary {
   background: var(--a);
   border-radius: 0 4px 4px 0;
 }
+.lines.wide div {
+  grid-template-columns: minmax(120px, 210px) 1fr;
+}
+.lines.said dd {
+  grid-template-columns: 1fr 138px;
+}
+.lines.wide:not(.said) dd {
+  grid-template-columns: 1fr 48px;
+}
+#page > .chart {
+  margin-bottom: 18px;
+}
+.words .figures {
+  margin: 0;
+}
+.sheet td {
+  text-align: right;
+}
+.sheet thead th:not(:first-child) {
+  text-align: right;
+}
+.sheet th:first-child {
+  white-space: normal;
+  min-width: 200px;
+}
+.sheet tr > :last-child {
+  padding-right: 0;
+}
+.scroll:has(.sheet) {
+  max-height: 430px;
+  overflow: auto;
+}
+.sheet thead th {
+  position: sticky;
+  top: 0;
+  background: var(--side);
+}
+code {
+  font: 14px/1.4 Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+.ticks {
+  margin: 8px 0 0;
+}
 .recent {
   list-style: none;
   margin: 0;
@@ -512,6 +556,9 @@ article h2 {
 }
 .kind.review {
   color: var(--hot);
+}
+.kind.survey {
+  color: var(--good);
 }
 .kind.idea {
   color: #6bb1f7;

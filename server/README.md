@@ -169,8 +169,10 @@ The website asks `/health` by itself, and shows its form as soon as the answer i
 | Page | What is there |
 |---|---|
 | Overview | Players, downloads, who would pay and how much, the rating, sign-ups and downloads of the last 30 days, and what happened last |
+| Game | How the game is played, from players who have allowed it: who plays now, players each day, how long, who comes back, how far they get, where new players stop, what they use, computers and pictures a second, errors. For a week, a month, three months or a year |
+| Website | Visits, where they come from, and how many of them open the form and sign up |
 | Players | Everybody who has signed up. Search, filter, sort, send a new link, delete, save for Excel, copy the addresses of those who want news |
-| Feedback | Reviews, bugs and ideas from the game. Answer by mail, tick off, delete, save for Excel |
+| Feedback | Opinions, reviews, bugs and ideas from the game, and what the short questions say all together. Answer by mail, tick off, delete, save for Excel |
 | Server | Database, mail account, game files, and since when it runs |
 
 It keeps itself up to date every minute.
@@ -260,6 +262,8 @@ What is stored about people:
 |---|---|
 | Sign-up | Name, mail address, phone number if given, answers, when they agreed, number of downloads |
 | Feedback | The text, which the player has seen before sending it, the version of the game, technical details if switched on, a mail address if they want an answer |
+| Numbers of the game | Only after a yes in the game: a random number instead of a name, version, Windows, graphics card, memory, screen, minutes, level, orders, money in the game, how far the guide has come, how often something was done, pictures a second, errors. Switching it off in the game deletes all of it, and what has not been used for 18 months is deleted by itself |
+| Visits of the website | How many each day, and from which other website. No cookies, nothing about the visitor |
 | Links | Only a checksum of the link, so that nobody can use it who reads the database |
 | Downloads | Which file, which version, and when |
 | Playing together | Nothing. The two descriptions of how to reach each other, which contain internet addresses, are in memory for up to three minutes |
@@ -273,13 +277,17 @@ What is stored about people:
 |---|---|
 | `GET /health` | `200 {"ok":true}`, or `503` when the database does not answer |
 | `POST /api/join` | Sign-up from the website: `name`, `email`, `phone`, `pay` (`yes`, `maybe`, `no`), `amount`, `currency` (`INR`, `USD`), `agree`, `news`. `422` says what is wrong with which field |
-| `POST /api/feedback` | From the game: `kind` (`review`, `bug`, `idea`), `text`, `title`, `rating` (1 to 5), `email`, `version` |
+| `POST /api/feedback` | From the game: `kind` (`review`, `bug`, `idea`, `survey`), `text`, `title`, `rating` (1 to 5), `email`, `version`, and with `survey` the `answers` |
+| `POST /api/stats` | From the game, after a yes: numbers since it was started. A later report takes the place of the one before |
+| `POST /api/stats/forget` | From the game: deletes everything of `id` |
+| `POST /api/hit` | From the website: `what` (`home`, `form`, `sent`) and `source`, the name of the website somebody comes from |
 | `POST /api/room/open`, `/host`, `/look`, `/knock`, `/answer` | Introduces friends who [play together](#playing-together) |
 | `GET /d/<link>` | Page behind a download link, with `POST /d/<link>/get` and `POST /d/<link>/forget` |
 | `GET /get/<seal>/<file>` | The file itself. The address comes from the page above, works for six hours, and an interrupted download goes on where it was |
 | `GET /admin` | The admin panel |
 | `POST /admin/login`, `/admin/logout` | Signing in with `{"key": "..."}`, for the panel |
 | `GET /admin/overview` | Numbers of the last 30 days, and the state of the server |
+| `GET /admin/stats?days=30` | Everything on the pages Game and Website, for 7, 30, 90 or 365 days |
 | `POST /admin/players/<id>/link` | Sends a new link |
 | `POST /admin/feedback/<id>/done`, `/open` | Ticks a message off, or opens it again |
 | `POST /admin/files` | Looks for a new version now |
@@ -320,6 +328,7 @@ npm test
 | `server.mjs` | Everything about requests and mails |
 | `rooms.mjs` | Introduces friends who play together |
 | `db.mjs` | Everything about the database, with its tables |
+| `stats.mjs` | Numbers of the game and visits of the website: what is accepted, its tables, and what the panel shows |
 | `files.mjs` | Fetches the game, checks it, and gives it out |
 | `public/` | The admin panel, and the style of the pages behind the links |
 | `Dockerfile`, `compose.yaml` | Both images, and the stack |
