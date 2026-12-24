@@ -6,16 +6,19 @@
     <title>FACTORY LIFE: start with a saw, end with a factory</title>
     <meta
       name="description"
-      content="A first-person factory game for Windows. Work with your own hands, drive your van, open your own shop, and build until robots do the work. Free during the beta."
+      content="A first-person factory game for Windows, alone or with up to three friends. Work with your own hands, drive your van, open your own shop, and build until robots do the work. Free during the beta."
     />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src https:; form-action https:; base-uri 'none'"
+      content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; media-src 'self'; connect-src https:; form-action https:; base-uri 'none'"
     />
     <link rel="canonical" href="https://vaivikop.github.io/factory-life-releases/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="FACTORY LIFE" />
-    <meta property="og:description" content="Start with a saw, end with a factory. Free for Windows during the beta." />
+    <meta
+      property="og:description"
+      content="Start with a saw, end with a factory. Alone or with friends, free for Windows during the beta."
+    />
     <meta property="og:image" content="https://vaivikop.github.io/factory-life-releases/img/share.jpg" />
     <meta property="og:url" content="https://vaivikop.github.io/factory-life-releases/" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -28,165 +31,276 @@
   </head>
   <body>
     <a class="skip" href="#main">To the content</a>
-    <header class="top">
-      <div class="col">
-        <h1>Factory <span>Life</span></h1>
-        <p class="lead">
-          You take over a small workshop with four machines. Cut, drill and pack with your own hands, get paid, and
-          build until robots do the work.
-        </p>
-        <a class="get" href="#play"><b>Play it free</b><span>Beta for Windows 10 and 11</span></a>
-        <nav aria-label="On this page">
-          <a href="#levels">What you do</a>
-          <a href="#need">What you need</a>
-          <a href="#questions">Questions</a>
-        </nav>
-      </div>
-      <picture class="hall">
-        <source media="(max-width: 820px)" srcset="img/factory-s.webp" />
-        <img
-          src="img/factory.webp"
-          width="1600"
-          height="900"
-          fetchpriority="high"
-          alt="A finished factory in the game, seen with your own eyes: machines, conveyors and people in a bright hall"
-        />
-      </picture>
+    <header class="bar">
+      <a class="mark" href="#top">Factory <span>Life</span></a>
+      <nav aria-label="On this page">
+        <a href="#together">Play together</a>
+        <a href="#career">What you do</a>
+        <a href="#need">What you need</a>
+        <a href="#questions">Questions</a>
+      </nav>
+      <a class="go" href="#play">Play it free</a>
     </header>
 
     <main id="main">
-      <section class="levels" id="levels" aria-labelledby="levels-title">
-        <h2 id="levels-title">Thirty levels, and the first one starts with a saw</h2>
-
-        <article>
-          <p class="no"><span>Level</span>1</p>
-          <div>
-            <h3>Your hands do the work</h3>
-            <p>
-              Every machine wants something else from you. Keep the needle in the green, let go at 90 degrees, follow
-              the seam. Careless work ruins the part, and the customer sends it back.
-            </p>
+      <section class="hero" id="top" aria-labelledby="title">
+        <img
+          src="img/yard.webp"
+          srcset="img/yard-s.webp 960w, img/yard.webp 1920w"
+          sizes="100vw"
+          width="1920"
+          height="1080"
+          fetchpriority="high"
+          alt="Your yellow van in front of your factory. The back doors are open, boxes stand ready, and the shutter is half up"
+        />
+        <div class="panel">
+          <h1 id="title">Factory <span>Life</span></h1>
+          <p>
+            You take over a small workshop with four worn-out machines. Cut, drill and pack with your own hands, get
+            paid, and build until robots do the work.
+          </p>
+          <div class="act">
+            <a class="get" href="#play"><b>Play it free</b></a>
+            <a class="film" href="trailer.mp4" id="film">Watch the trailer <small>1:00</small></a>
           </div>
-          <img
-            src="img/hands.webp"
-            srcset="img/hands-s.webp 800w, img/hands.webp 1600w"
-            sizes="(max-width: 820px) 100vw, 92vw"
-            width="1600"
-            height="900"
-            loading="lazy"
-            alt="Two gloved hands at a drilling machine: one holds the part, the other pulls the lever"
-          />
-        </article>
+        </div>
+      </section>
+      <ul class="strip">
+        <li>Windows 10 and 11</li>
+        <li>Free during the beta</li>
+        <li>One to four players</li>
+        <li>Works offline</li>
+      </ul>
 
-        <article>
-          <p class="no"><span>Level</span>5</p>
-          <div>
-            <h3>Drive your own van</h3>
-            <p>
-              Walter, who has always brought your steel, hands in his keys and sells you his old van. The hardware store
-              is across the road. Fill your cart, pay at the till, load up, drive home.
-            </p>
-          </div>
-          <img
-            src="img/van.webp"
-            srcset="img/van-s.webp 800w, img/van.webp 1600w"
-            sizes="(max-width: 820px) 100vw, 92vw"
-            width="1600"
-            height="900"
-            loading="lazy"
-            alt="A yellow van with the name of your company leaves the yard. The market hall and the hardware store are across the road"
-          />
-          <img
-            class="second"
-            src="img/store.webp"
-            srcset="img/store-s.webp 800w, img/store.webp 1600w"
-            sizes="(max-width: 820px) 100vw, 34vw"
-            width="1600"
-            height="900"
-            loading="lazy"
-            alt="Inside the hardware store: a shelf for every material and a table with the special offer"
-          />
-        </article>
+      <section class="together" id="together" aria-labelledby="together-title">
+        <div>
+          <p class="tag">New in 1.5</p>
+          <h2 id="together-title">Build it together</h2>
+          <p class="lead">
+            Up to four of you in one factory. One loads the van, one drives, one runs the saw, one answers the phone.
+          </p>
+          <ol>
+            <li>Press “Play together”. You get a code.</li>
+            <li>Send it to your friends. They type it in.</li>
+            <li>They knock, you press <kbd>Y</kbd>, and they stand in your hall.</li>
+          </ol>
+          <p class="code" aria-label="A code looks like this: KESTREL 4827">KESTREL-4827</p>
+          <p class="soft">
+            No account and no server to rent. There is a story for partners in six chapters, and in one of them somebody
+            has a secret.
+          </p>
+        </div>
+        <img
+          src="img/together.webp"
+          srcset="img/together-s.webp 800w, img/together.webp 1600w"
+          sizes="(max-width: 820px) 100vw, 62vw"
+          width="1600"
+          height="900"
+          loading="lazy"
+          alt="Your friend Ravi carries a blue bin to the open van. Your own hands are in front, and a loaded trolley stands beside you"
+        />
+      </section>
 
-        <article>
-          <p class="no"><span>Level</span>10</p>
-          <div>
-            <h3>Open your own shop</h3>
-            <p>
-              The old house at the gate becomes your factory outlet. People walk in, look around, queue at the till, or
-              leave if you are too dear. Later there is a stall in the market hall, and a website.
-            </p>
-          </div>
-          <img
-            src="img/outlet.webp"
-            srcset="img/outlet-s.webp 800w, img/outlet.webp 1600w"
-            sizes="(max-width: 820px) 100vw, 92vw"
-            width="1600"
-            height="900"
-            loading="lazy"
-            alt="Your factory outlet with shelves, a till and customers"
-          />
-          <img
-            class="second"
-            src="img/market.webp"
-            srcset="img/market-s.webp 800w, img/market.webp 1600w"
-            sizes="(max-width: 820px) 100vw, 34vw"
-            width="1600"
-            height="900"
-            loading="lazy"
-            alt="Your stall in the market hall"
-          />
-        </article>
+      <section class="career" id="career" aria-labelledby="career-title">
+        <header>
+          <h2 id="career-title">Thirty levels, and the first one starts with a saw</h2>
+          <nav class="marks" aria-label="Go to a level">
+            <a href="#level-1" aria-current="true"><span class="unseen">Level </span>1</a>
+            <a href="#level-5"><span class="unseen">Level </span>5</a>
+            <a href="#level-10"><span class="unseen">Level </span>10</a>
+            <a href="#level-18"><span class="unseen">Level </span>18</a>
+            <a href="#level-26"><span class="unseen">Level </span>26</a>
+            <a href="#level-30"><span class="unseen">Level </span>30</a>
+          </nav>
+        </header>
+        <div class="track" tabindex="0" role="region" aria-label="The career, level by level. Scrolls sideways">
+          <ul>
+            <li id="level-1" aria-label="Level 1">
+              <img
+                src="img/hands.webp"
+                srcset="img/hands-s.webp 800w, img/hands.webp 1600w"
+                sizes="(max-width: 820px) 88vw, 72vw"
+                width="1600"
+                height="900"
+                loading="lazy"
+                alt="Two gloved hands at a drilling machine: one holds the part, the other pulls the lever"
+              />
+              <div>
+                <h3>Your hands do the work</h3>
+                <p>
+                  Every machine wants something else from you. Keep the needle in the green, let go at 90 degrees,
+                  follow the seam. Careless work ruins the part, and the customer sends it back.
+                </p>
+              </div>
+            </li>
+            <li id="level-5" aria-label="Level 5">
+              <img
+                src="img/van.webp"
+                srcset="img/van-s.webp 800w, img/van.webp 1600w"
+                sizes="(max-width: 820px) 88vw, 72vw"
+                width="1600"
+                height="900"
+                loading="lazy"
+                alt="In the cab of the van: two hands on the wheel, the speedometer at 17, the road ahead"
+              />
+              <div>
+                <h3>Walter sells you his van</h3>
+                <p>
+                  Thirty-one years on the road, and third gear sticks. The hardware store is across the street: fill
+                  your cart, pay at the till, load up, drive home.
+                </p>
+              </div>
+            </li>
+            <li id="level-10" aria-label="Level 10">
+              <img
+                src="img/outlet.webp"
+                srcset="img/outlet-s.webp 800w, img/outlet.webp 1600w"
+                sizes="(max-width: 820px) 88vw, 72vw"
+                width="1600"
+                height="900"
+                loading="lazy"
+                alt="Your factory outlet with shelves, a till and customers"
+              />
+              <div>
+                <h3>Open your own shop</h3>
+                <p>
+                  The old house at the gate becomes your factory outlet. People walk in, look around, queue at the till,
+                  or leave if you are too dear. Later come a market stall and a website.
+                </p>
+              </div>
+            </li>
+            <li id="level-18" aria-label="Level 18">
+              <img
+                src="img/line.webp"
+                srcset="img/line-s.webp 800w, img/line.webp 1600w"
+                sizes="(max-width: 820px) 88vw, 72vw"
+                width="1600"
+                height="900"
+                loading="lazy"
+                alt="An automatic line with a saw, a drill, a robot arm behind a yellow fence, and conveyors"
+              />
+              <div>
+                <h3>The first line runs alone</h3>
+                <p>Conveyors, robot arms, transport robots, people, and rules you write yourself.</p>
+              </div>
+            </li>
+            <li id="level-26" aria-label="Level 26">
+              <img
+                src="img/rain.webp"
+                srcset="img/rain-s.webp 800w, img/rain.webp 1600w"
+                sizes="(max-width: 820px) 88vw, 72vw"
+                width="1600"
+                height="900"
+                loading="lazy"
+                alt="Evening rain in front of the market hall that you have fitted out, with street lamps you have given to the town, and your yellow van"
+              />
+              <div>
+                <h3>The town changes because of you</h3>
+                <p>
+                  A market hall, twelve ferries, a clinic, a railway, lifts, a wind park. What you give back stands
+                  across the road for everybody to see.
+                </p>
+              </div>
+            </li>
+            <li id="level-30" aria-label="Level 30">
+              <img
+                src="img/factory.webp"
+                srcset="img/factory-s.webp 800w, img/factory.webp 1600w"
+                sizes="(max-width: 820px) 88vw, 72vw"
+                width="1600"
+                height="900"
+                loading="lazy"
+                alt="A finished factory, seen with your own eyes: machines, conveyors and people in a bright hall"
+              />
+              <div>
+                <h3>You sit in the office and it works</h3>
+                <p>Look through the window into a hall that you have built, machine by machine.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="turn" hidden>
+          <button type="button" data-by="-1">Back</button>
+          <button type="button" data-by="1">Next</button>
+          <p class="unseen" role="status"></p>
+        </div>
+      </section>
 
-        <article>
-          <p class="no"><span>Level</span>18</p>
-          <div>
-            <h3>Then the hall runs without you</h3>
-            <p>
-              Conveyors, robot arms, transport robots, people, and rules you write yourself. You sit in the office, look
-              through the window, and it works.
-            </p>
-          </div>
-          <img
-            src="img/line.webp"
-            srcset="img/line-s.webp 800w, img/line.webp 1600w"
-            sizes="(max-width: 820px) 100vw, 92vw"
-            width="1600"
-            height="900"
-            loading="lazy"
-            alt="An automatic line with a saw, a drill, a robot arm behind a yellow fence, and conveyors"
-          />
-          <img
-            class="second"
-            src="img/desktop.webp"
-            srcset="img/desktop-s.webp 800w, img/desktop.webp 1600w"
-            sizes="(max-width: 820px) 100vw, 34vw"
-            width="1600"
-            height="900"
-            loading="lazy"
-            alt="FACTORY OS, the office computer in the game"
-          />
-        </article>
+      <section class="van" aria-labelledby="van-title">
+        <img
+          src="img/load.webp"
+          srcset="img/load-s.webp 800w, img/load.webp 1600w"
+          sizes="(max-width: 820px) 100vw, 58vw"
+          width="1600"
+          height="900"
+          loading="lazy"
+          alt="The open back of the van with bins and cartons side by side, and a loaded trolley in front of it"
+        />
+        <div>
+          <h2 id="van-title">She leans, she slides, and she has back doors</h2>
+          <p>
+            Springs, weight and grip are real now. A full van brakes later, wet roads slide, and the old gearbox takes
+            its time. Close the back doors before you drive, or your boxes stay on the road.
+          </p>
+        </div>
+        <img
+          class="second"
+          src="img/night.webp"
+          srcset="img/night-s.webp 800w, img/night.webp 1600w"
+          sizes="(max-width: 820px) 100vw, 40vw"
+          width="1600"
+          height="900"
+          loading="lazy"
+          alt="The van at night with its lamps on. The light falls on the road"
+        />
+      </section>
 
-        <article>
-          <p class="no"><span>Level</span>26</p>
-          <div>
-            <h3>The town changes because of you</h3>
-            <p>
-              Shelves for the market hall, parts for twelve ferries, a clinic, a railway, lifts, a wind park. Six large
-              projects tell the story, and what you give back stands across the road for everybody to see.
-            </p>
-          </div>
+      <section class="people" aria-labelledby="people-title">
+        <div>
+          <h2 id="people-title">The town talks to you</h2>
+          <p class="lead">54 people with a voice of their own, on the telephone, at the van and on the street.</p>
+          <ul>
+            <li>
+              <button type="button" data-voice="walter" aria-pressed="false">
+                <span class="unseen">Hear </span><b>Walter</b><small>Drove the van for thirty-one years, 0:13</small>
+              </button>
+              <q>I will not say a word about what you did to my gearbox.</q>
+            </li>
+            <li>
+              <button type="button" data-voice="arthur" aria-pressed="false">
+                <span class="unseen">Hear </span><b>Arthur Bell</b><small>Had the workshop before you, 0:08</small>
+              </button>
+              <q>The next storm will be afraid of you.</q>
+            </li>
+            <li>
+              <button type="button" data-voice="meera" aria-pressed="false">
+                <span class="unseen">Hear </span><b>Meera</b><small>Lives across the road, 0:04</small>
+              </button>
+              <q>That is Walter’s van, isn’t it? Third gear sticks.</q>
+            </li>
+          </ul>
+        </div>
+        <figure>
           <img
-            src="img/rain.webp"
-            srcset="img/rain-s.webp 800w, img/rain.webp 1600w"
-            sizes="(max-width: 820px) 100vw, 92vw"
+            src="img/talk.webp"
+            srcset="img/talk-s.webp 800w, img/talk.webp 1600w"
+            sizes="(max-width: 820px) 100vw, 50vw"
             width="1600"
             height="900"
             loading="lazy"
-            alt="Evening rain in front of the market hall, with street lamps you have given to the town"
+            alt="Gus Tanner calls on the mobile phone in your hand, and his words stand beside it"
           />
-        </article>
+          <img
+            src="img/office.webp"
+            srcset="img/office-s.webp 800w, img/office.webp 1600w"
+            sizes="(max-width: 820px) 100vw, 50vw"
+            width="1600"
+            height="900"
+            loading="lazy"
+            alt="Your office with a desk, a lounge corner, a meeting table and a window into the hall"
+          />
+          <figcaption>Somebody calls. And an office that you furnish yourself</figcaption>
+        </figure>
       </section>
 
       <section class="facts" aria-label="The game in numbers">
@@ -212,60 +326,6 @@
           <blockquote>Runs great. The visuals are clear, and the computer part is really good.</blockquote>
           <figcaption>One of the first players. Translated from Hindi</figcaption>
         </figure>
-      </section>
-
-      <section class="need" id="need" aria-labelledby="need-title">
-        <h2 id="need-title">What your computer needs</h2>
-        <div class="scroll">
-          <table>
-            <thead>
-              <tr>
-                <td></td>
-                <th scope="col">At least</th>
-                <th scope="col">Recommended</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Windows</th>
-                <td>10 or 11, 64 bit</td>
-                <td>11, 64 bit</td>
-              </tr>
-              <tr>
-                <th scope="row">Processor</th>
-                <td>4 cores</td>
-                <td>6 cores or more</td>
-              </tr>
-              <tr>
-                <th scope="row">Memory</th>
-                <td>8 GB</td>
-                <td>16 GB</td>
-              </tr>
-              <tr>
-                <th scope="row">Graphics</th>
-                <td>Intel UHD or better, on Low</td>
-                <td>A graphics card like the GeForce RTX 4060 Laptop, on High</td>
-              </tr>
-              <tr>
-                <th scope="row">Storage</th>
-                <td>1 GB</td>
-                <td>1 GB on an SSD</td>
-              </tr>
-              <tr>
-                <th scope="row">Control</th>
-                <td colspan="2">Keyboard and mouse</td>
-              </tr>
-              <tr>
-                <th scope="row">Internet</th>
-                <td colspan="2">For the download and for updates. You play without it</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="soft">
-          “Recommended” was tested, on Windows 11 with 16 GB. “At least” is an estimate. If the game does not run well
-          on your computer, tell me, and I will write it here.
-        </p>
       </section>
 
       <section class="play" id="play" aria-labelledby="play-title">
@@ -385,49 +445,123 @@
         </div>
       </section>
 
-      <section class="questions" id="questions" aria-labelledby="questions-title">
-        <h2 id="questions-title">Questions</h2>
-        <div>
-          <details>
-            <summary>Windows shows a blue warning. Is that normal?</summary>
-            <p>
-              Yes. Windows shows it for every program that few people have downloaded so far. Choose “More info”, then
-              “Run anyway”. If there is no “Run anyway”, Smart App Control is switched on. Leave it on, and write to me.
-            </p>
-          </details>
-          <details>
-            <summary>How long is the game?</summary>
-            <p>
-              A simulated player who makes no mistakes reaches the last level after eight hours. You will need longer.
-              There is a sandbox without limits, and there are challenges against the clock.
-            </p>
-          </details>
-          <details>
-            <summary>How do I get updates?</summary>
-            <p>
-              The main menu tells you when there is a new version, and one click installs it. Your saved games stay.
-            </p>
-          </details>
-          <details>
-            <summary>Can I play with friends?</summary>
-            <p>No. The game is made for one person.</p>
-          </details>
-          <details>
-            <summary>My link does not work any more</summary>
-            <p>
-              A link works for three downloads and seven days. Enter the same mail address again, and you get a new one.
-            </p>
-          </details>
-          <details>
-            <summary>Something is broken, or missing</summary>
-            <p>
-              In the game: “Community and support”. Or write to
-              <a href="mailto:shahvaivik@gmail.com">shahvaivik@gmail.com</a>. I read everything.
-            </p>
-          </details>
-        </div>
-      </section>
+      <div class="last">
+        <section class="need" id="need" aria-labelledby="need-title">
+          <h2 id="need-title">What your computer needs</h2>
+          <table>
+            <thead>
+              <tr>
+                <td></td>
+                <th scope="col">At least</th>
+                <th scope="col">Recommended</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Windows</th>
+                <td>10 or 11, 64 bit</td>
+                <td>11, 64 bit</td>
+              </tr>
+              <tr>
+                <th scope="row">Processor</th>
+                <td>4 cores</td>
+                <td>6 cores or more</td>
+              </tr>
+              <tr>
+                <th scope="row">Memory</th>
+                <td>8 GB</td>
+                <td>16 GB</td>
+              </tr>
+              <tr>
+                <th scope="row">Graphics</th>
+                <td>Intel UHD or better, on Low</td>
+                <td>GeForce RTX 4060 Laptop or similar, on High</td>
+              </tr>
+              <tr>
+                <th scope="row">Storage</th>
+                <td>1 GB</td>
+                <td>1 GB on an SSD</td>
+              </tr>
+              <tr>
+                <th scope="row">Control</th>
+                <td colspan="2">Keyboard and mouse</td>
+              </tr>
+              <tr>
+                <th scope="row">Internet</th>
+                <td colspan="2">For the download, for updates and to play with friends. Alone you play without it</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="soft">
+            “Recommended” was tested, on Windows 11 with 16 GB. “At least” is an estimate. If the game does not run well
+            on your computer, tell me, and I will write it here.
+          </p>
+        </section>
+
+        <section class="questions" id="questions" aria-labelledby="questions-title">
+          <h2 id="questions-title">Questions</h2>
+          <div>
+            <details>
+              <summary>Windows shows a blue warning. Is that normal?</summary>
+              <p>
+                Yes. Windows shows it for every program that few people have downloaded so far. Choose “More info”, then
+                “Run anyway”. If there is no “Run anyway”, Smart App Control is switched on. Leave it on, and write to
+                me.
+              </p>
+            </details>
+            <details>
+              <summary>How long is the game?</summary>
+              <p>
+                A simulated player who makes no mistakes reaches the last level after eight hours. You will need longer.
+                There is a sandbox without limits, and there are challenges against the clock.
+              </p>
+            </details>
+            <details>
+              <summary>How do I get updates?</summary>
+              <p>
+                The main menu tells you when there is a new version, and one click installs it. Your saved games stay.
+              </p>
+            </details>
+            <details>
+              <summary>Can I play with friends?</summary>
+              <p>
+                Yes, up to four of you in one factory, with a code and without an account. Everybody needs the game. You
+                are connected directly, so play with people you know.
+              </p>
+            </details>
+            <details>
+              <summary>Do you collect data about how I play?</summary>
+              <p>
+                Only if you say yes. The game asks once, shows you every line before it sends anything, and has no names
+                in it. You can switch it off in the settings, and then everything that was sent is deleted.
+              </p>
+            </details>
+            <details>
+              <summary>My link does not work any more</summary>
+              <p>
+                A link works for three downloads and seven days. Enter the same mail address again, and you get a new
+                one.
+              </p>
+            </details>
+            <details>
+              <summary>Something is broken, or missing</summary>
+              <p>
+                In the game: “Community and support”. Or write to
+                <a href="mailto:shahvaivik@gmail.com">shahvaivik@gmail.com</a>. I read everything.
+              </p>
+            </details>
+          </div>
+        </section>
+      </div>
     </main>
+
+    <dialog id="cinema" aria-label="Trailer">
+      <video controls preload="none" poster="img/trailer.webp" width="1600" height="670" playsinline>
+        <source src="trailer.mp4" type="video/mp4" />
+        <track kind="captions" src="trailer.vtt" srclang="en" label="English" default />
+      </video>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
 
     <footer>
       <span>Made by Vaivik Shah</span>
