@@ -33,6 +33,7 @@ The files are not signed yet, so Windows shows a blue window the first time: [wh
 | ![The factory outlet with customers](images/outlet.jpg) | ![Somebody calls: the mobile and the answers](images/telephone.jpg) |
 | ![An automatic line with a robot](images/pc-line.jpg) | ![Conveyors that split and join](images/pc-belts.jpg) |
 | ![The office](images/pc-office.jpg) | ![Placing a machine](images/pc-place.jpg) |
+| ![Two players load the van together](images/together.jpg) | ![Loading the van in the yard](images/load.jpg) |
 
 All of them are unretouched, from the game at the High level. The larger factories come from the sandbox.
 
@@ -40,7 +41,7 @@ All of them are unretouched, from the game at the High level. The larger factori
 
 - **Work with your hands.** Cut, drill, press, turn, mill, weld, coat, mould and assemble, each in its own way. Careless work ruins the part, and you can see it
 - **30 levels** that open everything step by step
-- **Your own van,** a hardware store with cart and till, a factory outlet, a market stall and a website
+- **Your own van** with springs, gears, lamps and back doors that you had better close, a hardware store with cart and till, a factory outlet, a market stall and a website
 - **21 products,** from steel plates to water pumps made of parts of parts
 - **34 kinds of equipment,** placed where you want in a hall that grows
 - **The telephone rings,** in the office and in your pocket: bargains, helpers, customers in trouble. You decide
@@ -49,9 +50,12 @@ All of them are unretouched, from the game at the High level. The larger factori
 - **Automation:** feeders, conveyors that split and join, robot arms, transport robots, and your own rules
 - **Employees** who carry, operate, pack and repair, for wages
 - **An office computer** with up to 19 programs, and an engineering studio that simulates your own hall
+- **The Partners,** a story in six chapters for two to four friends, where everybody is best at something
+- **An office that grows with you:** coffee corner, sofa, meeting table, a wall screen with live numbers, an aquarium
+- **People who speak:** 54 voices on the telephone, at the van and on the street
 - **Career, sandbox and challenges,** 27 research projects, a guide that explains everything new
 
-It is a **single-player** game. Playing together is an [idea for later](ROADMAP.md), not built.
+**Alone or together:** up to four friends in one factory, with a code and [without an account](GETTING_STARTED.md#play-with-friends).
 
 ## Before you play
 

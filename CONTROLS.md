@@ -9,8 +9,8 @@ Every key can be changed under Settings, Controls. Keys are taken by their place
 | Shift | Run |
 | Space | Jump |
 | C | Crouch |
-| E | Use, pick up, put down. Sit down on a chair. Look into an open carton. At the open delivery van: take a box out, or put a carton in. Talk to the driver |
-| F | Take one more box along, up to three. Open a packed carton, or pick an open one up. Sit down on a stool |
+| E | Use, pick up, put down. Set up the office at the yellow marks, drink a coffee. Sit down on a chair. Look into an open carton. At the open delivery van: take a box out, or put a carton in. Talk to the driver |
+| F | Take one more box along, up to three, or four as a driver among friends. Open a packed carton, or pick an open one up. Sit down on a stool |
 | Left click | Place a box, throw loose things |
 | Right click | Let go |
 | R | Turn a box or a machine |
@@ -20,7 +20,9 @@ Every key can be changed under Settings, Controls. Keys are taken by their place
 | Alt | Nobody calls: take out the mobile and call somebody. Tab goes through the names, a click calls, Alt puts it away |
 | 1, 2, ... | Say that answer, or call that person, at once |
 | V | See yourself from outside |
-| Tab | FACTORY OS on the tablet, from level 8 on |
+| Tab | FACTORY OS on the tablet, from level 8 on. With friends from the first day |
+| G | With friends: point at something. Everybody sees the mark |
+| Y or N | A friend knocks: let them in, or not |
 | N | Put a lesson aside |
 | H | Hide the display |
 | Esc | Pause. Closes the office computer |
@@ -30,13 +32,19 @@ Every key can be changed under Settings, Controls. Keys are taken by their place
 
 | Key | What it does |
 |---|---|
-| E | Get in at a door of the cab, get out when it stands |
+| E | Get in at a door of the cab, get out when it stands. With friends: on the left you ride along |
 | W S | Drive, backwards |
 | A D | Steer |
-| Space | Brake |
+| Space | Brake hard. The tyres can slide |
+| F | Open or close the back doors |
 | V | From inside or from behind |
 | Left click | Horn |
-| E, held at the back doors | Load or unload everything at once |
+| E at the handle of the back doors | Open or close them. Close them before you drive, or boxes fall out |
+| E, held at the open back | Load or unload everything at once |
+
+## Playing together
+
+One of you presses **Play together** in the main menu, chooses a factory and gets a code like `KESTREL-4827`. The others press **Play together** too, and type the code. [More about it](GETTING_STARTED.md#play-with-friends)
 
 ## At a machine
 

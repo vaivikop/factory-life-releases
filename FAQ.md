@@ -4,9 +4,13 @@
 
 **Does it cost anything?** No.
 
-**Do I need the internet or an account?** No. At the start it asks GitHub whether there is a new version, and you can switch that off. Everything else works without. Links in Community and support open your browser or mail program, when you click them.
+**Do I need the internet or an account?** No. At the start it asks GitHub whether there is a new version, and you can switch that off. Playing with friends needs it, everything else works without. Links in Community and support open your browser or mail program, when you click them.
 
-**Can I play with friends?** Not yet. It is an idea for later, without a date.
+**Can I play with friends?** Yes, from version 1.5 on: up to four of you in one factory, with a code and without an account. [How it works](GETTING_STARTED.md#play-with-friends)
+
+**Does everybody need the game?** Yes, in the same version. It is free during the beta.
+
+**Are the voices real people?** No. An open voice model has spoken them, and they are recordings in the game. [Credits](CREDITS.md)
 
 **Which languages?** English. Amounts are shown in rupees or dollars.
 
@@ -14,7 +18,7 @@
 
 **Mac or Linux?** Only Windows is built and tested.
 
-**Is my data collected?** No. [Privacy](PRIVACY.md)
+**Is my data collected?** Only if you say yes. The game asks once whether it may send numbers about how it is played, and shows every line of it. No names. Switching it off in the settings deletes everything. [Privacy](PRIVACY.md)
 
 **Why does Windows warn me?** The game has no paid signature yet. [How to check the file](GETTING_STARTED.md#windows-warns-me)
 

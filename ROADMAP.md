@@ -6,8 +6,6 @@ The game is in **open beta**. What players write decides the order. Nothing here
 |---|---|
 | **1.1** | The Windows version: installer, portable, saved games as files, community and support. Released 2026-12-22 |
 | 1.2 | **More to do after the first order:** calls with decisions, new kinds of orders, customers who remember you, shifts with goals. Released 2026-12-23 |
-| 1.4 | **Beyond the gate:** levels and projects for the town, a van, a hardware store, your own shops with customers, a website, rain. **Out now, the open beta** |
-| 1.4.x | Only what you report: whatever stops the game from starting first, then bugs |
-| Maybe one day | Playing with friends |
-
-Playing together does **not** exist yet. Say in a review whether you want it.
+| 1.4 | **Beyond the gate:** levels and projects for the town, a van, a hardware store, your own shops with customers, a website, rain. Released 2026-12-23 |
+| 1.5 | **Together:** up to four friends in one factory, a story for them, and voices for everybody. **Out now, the open beta** |
+| 1.5.x | Only what you report: whatever stops the game from starting first, then bugs |

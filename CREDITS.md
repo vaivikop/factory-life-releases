@@ -9,6 +9,8 @@
 | Furniture, tools, plants, photographs of surfaces | [Poly Haven](https://polyhaven.com) | CC0 |
 | Sounds | rubberduck, TinyWorlds, qubodup, Fantozzi, Thimras and laleksic on [OpenGameArt](https://opengameart.org) | CC0 |
 | Music | Slow Stride by isaiah658, Chill lofi inspired by omfgdude (loop by qubodup), Blue Intermission by congusbongus | CC0 |
+| Voices | Spoken by [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open voice model by hexgrad, and recorded for this game | Apache 2.0 |
+| Voice of the trailer | Spoken by Qwen3-TTS, an open voice model by Alibaba | Apache 2.0 |
 | Fonts | Barlow by Jeremy Tribby, IBM Plex Mono by IBM | SIL Open Font License |
 | Built with | Electron, three.js, React, React Three Fiber, Zustand, React Flow, Vite, Rapier and others | MIT, Apache 2.0, ISC, BSD |
 

@@ -1,5 +1,29 @@
 # What has changed
 
+## 1.5.1 (2026-12-24), open beta
+
+Contains 1.5.0, which was never published on its own.
+
+- Play together: up to four friends in one factory. Press "Play together" in the main menu, and send your friends the code
+- The Partners: a story for two to four, in six chapters. Sign the contract, drive the van together, and find out who can keep a secret
+- Everybody is best at something: maker, checker, driver or office. You can change it at any time
+- Ride along in the van, point at things with G, see each other work and carry
+- Everybody speaks now, with recorded voices: on the telephone, at the van and on the street. "Voices" in the settings makes them louder or quieter
+- A new office: a wooden wall with your company sign, a whiteboard with your real orders, a shelf that shows one of everything you have ever made
+- Set up your office with E at the yellow marks: a coffee corner that makes you faster, a sofa corner where time flies, a wall screen with live numbers, a meeting table, and an aquarium
+- With more friends the orders are larger, and everybody has the tablet from the first day
+- A new van: curved body, a cab with a working speedometer, and lamps that light the road
+- It drives like a van: springs, weight, grip and gears. A full one brakes later, wet roads slide, and third gear sticks
+- Its back doors open and close, with E at the handle or F in the cab. Whoever drives off with open doors loses boxes
+- New trolley and stacker: they lean, roll on and lag behind. Boxes stand side by side with straps, and the forks lift
+- New vans and lorries on the road
+- A calm main menu: one large button that goes on where you were, a few entries, and the trailer in the corner
+- Sandbox, challenges and the engineering studio are together under "More ways to play"
+- The game asks once whether it may send numbers about how it is played. Nothing is sent before a yes, you can read every line, and switching it off deletes everything
+- Whoever plays regularly can answer a few short questions in the main menu
+- The name, the face and the figure of an employee fit together
+- Fixed: the electric stacker was never faster than walking
+
 ## 1.4.3 (2026-12-23), open beta
 
 - The delivery van has a driver who gets out, opens the doors, carries everything into the yellow zone, takes empty bins back, and pushes crates to their place

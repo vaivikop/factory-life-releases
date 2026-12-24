@@ -1,6 +1,6 @@
 # Known issues
 
-**Version 1.4.3, open beta**
+**Version 1.5.1, open beta**
 
 | What | What helps |
 |---|---|
@@ -11,6 +11,10 @@
 | First start: about 12 seconds until the live view is there | A picture is shown meanwhile, and the menu works. Later starts are faster |
 | The portable program needs some seconds before its window appears: it unpacks itself | The installed version |
 | On graphics inside the processor only Low and Medium run well | Lower the resolution slider too |
+| Playing together: some networks, mostly in companies and on mobile data, allow no direct connection. The game says so then | Another network, or let somebody else be the host |
+| Playing together is new, and was tried by programs on one computer, not yet by friends far apart | Tell me how it went |
+| When the host closes the game, it is over for everybody. The factory is saved at the host | Everybody comes back with a new code |
+| The voices come from a computer. They do not say your name or the name of your company | |
 | No gamepad, English only | Planned if wanted: tell me |
 | New in 1.4, played by programs and hardly by people: van, shops, the late levels, prices and pay | Your opinion |
 

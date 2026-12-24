@@ -39,6 +39,25 @@ The guide at the top left always says what comes next, and an arrow shows where.
 
 Then: research Pressing, buy the hydraulic press, and choose its place in the hall.
 
+## Play with friends
+
+Up to four people in one factory. Everybody needs the game in the same version, and nobody needs an account.
+
+1. **The host** presses **Play together** in the main menu, starts a new factory or opens an old one, and gets a code like `KESTREL-4827`. A click copies it, with a text for your friends
+2. **The friends** press **Play together**, type the code and press **Join**
+3. The host sees who knocks, and lets them in with **Y**
+
+An old factory works too: pause, **Friends**, **Open the door for friends**.
+
+- The factory belongs to the host and is saved there. All of you share one account
+- Everything goes on while somebody is in the menu
+- When the host leaves, the game ends for all. With a new code you go on where you were
+- To talk, use a call in Discord or something like it. The game has no voice chat
+- You are connected directly, so the computers of your friends see your internet address. Play with people you know. [Privacy](PRIVACY.md)
+- Windows may ask about the firewall the first time. **Allow** helps, and most of the time it works without
+
+**It does not connect?** Try it the other way round: somebody else is the host. Company networks and mobile data sometimes allow no direct connection.
+
 ## Save
 
 The game saves by itself every 20 seconds, with every payment, and when you close it. Esc, **Save game** has three slots of your own. **Load game** in the main menu also exports and imports games, and brings back older copies.
