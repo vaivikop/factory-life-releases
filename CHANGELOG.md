@@ -1,5 +1,25 @@
 # What has changed
 
+## 1.5.2 (2026-12-24), open beta
+
+- New light: beams of sun with dust in them, reflections on polished and wet floors, evening haze, deeper colours
+- People really hold things now: hands on the handles, knees and backs that bend, bins that are tipped out over the tray, eyes that look at you
+- Goods fly from the box into the tray one after the other and back, and boxes are lifted and set down instead of jumping
+- Workers without work sweep, wipe machines, count what is there, drink a coffee or talk to each other
+- The delivery driver sits at the wheel, climbs out, and takes a sack truck for more than one box
+- Sparks, smoke, steam, dust, and the light of the welding arc. A machine that is broken smokes
+- Shops with real lamps, tiled floors and full shelves
+- Night: street lamps, headlights, and windows where somebody still works
+- New sleeves with folds and reflecting stripes, in the colour your friends see
+- Friends: you see them work at a machine, on the telephone, with the tablet, pointing, running. When one of you picks up, the other telephones are gone, and everybody reads what was answered
+- Friends: name tags are smaller and say what somebody is doing
+- A small display: one thin line at the top with pictures a second, level, time and money. News are one short line. H shows more, or nothing
+- The guide at the top left is gone after the first order. It comes back for something new, or with H
+- Faulty parts that you throw out lie on a red plate. The circle in the air is gone
+- The trolley slides along walls instead of getting stuck
+- The picture gets a little smaller by itself when the graphics card cannot keep up. New switches for all of it are under Settings, Graphics
+- Fixed: long arms in the air when a friend pushed a trolley
+
 ## 1.5.1 (2026-12-24), open beta
 
 Contains 1.5.0, which was never published on its own.
