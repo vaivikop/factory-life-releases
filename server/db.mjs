@@ -1,6 +1,7 @@
 /** The database: MySQL 8 through a small pool of connections. All times are UTC. */
 import { setTimeout as wait } from 'node:timers/promises';
 import mysql from 'mysql2/promise';
+import { SCHEMA as STATS, stats } from './stats.mjs';
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS players (
@@ -50,7 +51,11 @@ const SCHEMA = [
   ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4`,
 ];
 /** Columns that came later: table, column, what it is. They are added once, and what is stored stays. */
-const LATER = [['feedback', 'done', 'TINYINT UNSIGNED NOT NULL DEFAULT 0']];
+const LATER = [
+  ['feedback', 'done', 'TINYINT UNSIGNED NOT NULL DEFAULT 0'],
+  // what somebody has ticked in the short questions
+  ['feedback', 'answers', 'JSON NULL'],
+];
 /** Waiting does not help against these. */
 const HOPELESS = new Set(['ER_ACCESS_DENIED_ERROR', 'ER_DBACCESS_DENIED_ERROR', 'ER_BAD_DB_ERROR']);
 
@@ -71,7 +76,7 @@ export async function connect(env) {
   });
   for (let i = 1; ; i++) {
     try {
-      for (const sql of SCHEMA) await pool.query(sql);
+      for (const sql of [...SCHEMA, ...STATS]) await pool.query(sql);
       for (const [table, column, type] of LATER) {
         const [[{ n }]] = await pool.query(
           'SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?',
@@ -117,6 +122,7 @@ export async function connect(env) {
     ]);
 
   return {
+    ...stats({ run, together }),
     alive: () => run('SELECT 1'),
     close: () => pool.end(),
 
@@ -187,18 +193,22 @@ export async function connect(env) {
       }),
 
     addFeedback: (f) =>
-      run('INSERT INTO feedback (kind, rating, title, body, email, version, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [
-        f.kind,
-        f.rating,
-        f.title,
-        f.text,
-        f.email,
-        f.version,
-        new Date(),
-      ]),
+      run(
+        'INSERT INTO feedback (kind, rating, title, body, email, version, created_at, answers) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [
+          f.kind,
+          f.rating,
+          f.title,
+          f.text,
+          f.email,
+          f.version,
+          new Date(),
+          f.answers ? JSON.stringify(f.answers) : null,
+        ],
+      ),
     feedback: () =>
       run(
-        'SELECT id, created_at AS at, kind, rating, title, body AS text, email, version, done FROM feedback ORDER BY id DESC',
+        'SELECT id, created_at AS at, kind, rating, title, body AS text, email, version, done, answers FROM feedback ORDER BY id DESC',
       ),
     removeFeedback: async (id) => (await run('DELETE FROM feedback WHERE id = ?', [id])).affectedRows,
 

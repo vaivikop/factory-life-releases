@@ -9,6 +9,7 @@ import nodemailer from 'nodemailer';
 import { connect } from './db.mjs';
 import { FILES, shelf } from './files.mjs';
 import { iceFrom, rooms } from './rooms.mjs';
+import { report, visit } from './stats.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const PAY = ['yes', 'maybe', 'no'];
@@ -54,7 +55,25 @@ export function clean(b) {
   };
   return Object.keys(wrong).length ? { wrong } : { entry };
 }
-const KINDS = ['review', 'bug', 'idea'];
+const KINDS = ['review', 'bug', 'idea', 'survey'];
+/** What can be ticked in the short questions. The game and the panel know the words for it. */
+const TICKS = [
+  'making',
+  'van',
+  'business',
+  'friends',
+  'building',
+  'story',
+  'automation',
+  'looks',
+  'sound',
+  'speed',
+  'start',
+  'controls',
+  'bugs',
+  'more',
+];
+const ticks = (v) => (Array.isArray(v) ? [...new Set(v.filter((t) => TICKS.includes(t)))] : []);
 /** The same for what the game sends from "Community and support". The text keeps its lines. */
 export function heard(b) {
   const long = (v, max) =>
@@ -75,6 +94,18 @@ export function heard(b) {
     email: mail,
     version: text(b.version, 60).slice(0, 60),
   };
+  if (entry.kind === 'survey') {
+    const a = typeof b.answers === 'object' && b.answers !== null ? b.answers : {};
+    const n = (x, most) => (Number.isFinite(x) && x > 0 ? Math.min(most, Math.round(x)) : 0);
+    const answers = {
+      best: ticks(a.best),
+      better: ticks(a.better),
+      tell: ['yes', 'maybe', 'no'].includes(a.tell) ? a.tell : '',
+      minutes: n(a.minutes, 4_000_000),
+      level: n(a.level, 30),
+    };
+    return entry.rating ? { entry: { ...entry, answers } } : { wrong: { rating: 'Stars are missing' } };
+  }
   if (!entry.kind || entry.text.length < 3) return { wrong: { text: 'There is nothing in it' } };
   if (mail && !MAIL.test(mail)) return { wrong: { email: 'This does not look like a mail address' } };
   return { entry };
@@ -212,6 +243,36 @@ export async function start(env = process.env, mailer = null) {
     if (wrong) return json(res, 422, { wrong });
     await db.addFeedback(e);
     return json(res, 200, { ok: true });
+  }
+  /** Something small from the game or the website. Whatever makes no sense is dropped without a word. */
+  const small = async (req, most) => {
+    try {
+      return JSON.parse(await read(req, most));
+    } catch (e) {
+      if (e.code === 413) throw e;
+      return null;
+    }
+  };
+  /** Numbers from a game whose player has said yes, or the wish to delete them. */
+  async function numbers(req, res, forget) {
+    if (often(`stats ${who(req)}`, 400, HOUR)) return json(res, 429, { error: 'Too many at once' });
+    const b = await small(req, 40_000);
+    if (forget) {
+      if (typeof b?.id !== 'string' || !/^[\w-]{22}$/.test(b.id))
+        return json(res, 400, { error: 'That could not be read' });
+      await db.forgetReports(b.id);
+      return json(res, 200, { ok: true });
+    }
+    const r = report(b);
+    if (!r) return json(res, 400, { error: 'That could not be read' });
+    return (await db.addReport(r)) ? json(res, 200, { ok: true }) : json(res, 409, { error: 'Not like this' });
+  }
+  /** The website counts how often it is opened: only the day, the step and the website before. */
+  async function hit(req, res) {
+    const v = visit(await small(req, 500));
+    if (v && !often(`hit ${who(req)}`, 60, HOUR)) await db.addVisit(v);
+    res.writeHead(204, { ...HEAD, 'Access-Control-Allow-Origin': origin, Vary: 'Origin' });
+    res.end();
   }
   async function join_(req, res) {
     const cors = { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' };
@@ -379,6 +440,10 @@ export async function start(env = process.env, mailer = null) {
         ...(await db.overview(new Date(Date.now() - 30 * DAY))),
       });
     }
+    if (path === '/admin/stats' && req.method === 'GET') {
+      const n = Number(new URL(req.url, 'http://x').searchParams.get('days'));
+      return json(res, 200, await db.statistics(new Date(Date.now() - ([7, 30, 90, 365].includes(n) ? n : 30) * DAY)));
+    }
     if (path === '/admin/files' && req.method === 'POST') {
       void files.refresh();
       return json(res, 202, { ok: true });
@@ -473,6 +538,9 @@ export async function start(env = process.env, mailer = null) {
       if (g && (req.method === 'GET' || req.method === 'HEAD')) return await give(req, res, g[1], g[2], g[3]);
       if (path === '/api/join' && (req.method === 'POST' || req.method === 'OPTIONS')) return await join_(req, res);
       if (path === '/api/feedback' && req.method === 'POST') return await feedback(req, res);
+      if ((path === '/api/stats' || path === '/api/stats/forget') && req.method === 'POST')
+        return await numbers(req, res, path.endsWith('/forget'));
+      if (path === '/api/hit' && req.method === 'POST') return await hit(req, res);
       const r = /^\/api\/room\/(open|host|look|knock|answer)$/.exec(path);
       if (r && req.method === 'POST') return await room(req, res, r[1]);
       if (d) return await door(req, res, d[1], d[2]);
@@ -498,6 +566,8 @@ export async function start(env = process.env, mailer = null) {
   });
   const broom = setInterval(() => {
     db.sweep(new Date(Date.now() - 30 * DAY)).catch((e) => console.error('sweep:', e.message));
+    // numbers about the game are kept for a year and a half
+    db.sweepReports(new Date(Date.now() - 550 * DAY)).catch((e) => console.error('sweep:', e.message));
   }, 6 * HOUR);
   broom.unref();
   if (env.FILES_URL !== 'none')

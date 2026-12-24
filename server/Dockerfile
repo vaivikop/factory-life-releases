@@ -12,7 +12,7 @@ LABEL org.opencontainers.image.title="factory-life-api" \
 ENV NODE_ENV=production PORT=8080 FILES_PATH=/files
 WORKDIR /app
 COPY --chown=node:node --from=dependencies /app/node_modules ./node_modules
-COPY --chown=node:node package.json server.mjs db.mjs files.mjs rooms.mjs ./
+COPY --chown=node:node package.json server.mjs db.mjs files.mjs rooms.mjs stats.mjs ./
 COPY --chown=node:node public ./public
 # the volume for the files of the game gets its owner from here
 RUN mkdir /files && chown node:node /files

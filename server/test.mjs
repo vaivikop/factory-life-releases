@@ -9,6 +9,7 @@ import { after, before, test } from 'node:test';
 import mysql from 'mysql2/promise';
 import { part, shelf } from './files.mjs';
 import { iceFrom, rooms } from './rooms.mjs';
+import { report, visit } from './stats.mjs';
 import { cell, clean, smtp, start } from './server.mjs';
 
 // Needs a MySQL to play with. Its tables are emptied: never point this at the real one
@@ -91,7 +92,7 @@ before(async () => {
     password: DB.DB_PASSWORD,
     database: DB.DB_NAME,
   });
-  for (const t of ['links', 'players', 'feedback']) await c.query(`DELETE FROM ${t}`);
+  for (const t of ['links', 'players', 'feedback', 'installs', 'errors', 'hits']) await c.query(`DELETE FROM ${t}`);
   await c.end();
 });
 after(async () => {
@@ -490,6 +491,148 @@ test('the relay: its passwords are made with the key, kept for a while, and nobo
   assert.equal(n, 1);
   const broken = await iceFrom(env, async () => new Response('', { status: 500 }))();
   assert.ok(broken[0].urls[0].startsWith('stun:'));
+});
+const REPORT = {
+  id: 'a'.repeat(22),
+  session: 's'.repeat(22),
+  version: '1.5.0',
+  pc: { windows: 'Windows 11', graphics: 'NVIDIA GeForce RTX 4060', memory: 16, screen: '1920x1080' },
+  minutes: 12,
+  total: 42,
+  mode: 'career',
+  preset: 'high',
+  fps: 71,
+  low: 48,
+  loading: 11,
+  level: 3,
+  orders: 4,
+  money: 250000,
+  guide: 9,
+  levels: [
+    [2, 18],
+    [3, 40],
+  ],
+  did: { StartMachine: 30, VanDoors: 2, 'GrabCart:van': 1 },
+  wrong: [{ text: 'Cannot read properties of null', n: 2 }],
+};
+test('numbers from the game: stored once per session, added up for the panel, and deleted by the player', async () => {
+  const say = async (b) => (await post('/api/stats', b)).status;
+  assert.equal(await say(REPORT), 200);
+  // a later report of the same session takes the place of the first one
+  assert.equal(
+    await say({
+      ...REPORT,
+      minutes: 25,
+      total: 55,
+      level: 4,
+      levels: [[4, 54]],
+      did: { StartMachine: 44, VanDoors: 3 },
+    }),
+    200,
+  );
+  assert.equal(
+    await say({
+      ...REPORT,
+      id: 'b'.repeat(22),
+      session: 't'.repeat(22),
+      friends: 1,
+      together: 10,
+      fps: 51,
+      level: 2,
+      levels: [[2, 22]],
+      wrong: [],
+    }),
+    200,
+  );
+  assert.equal(await say({ ...REPORT, id: 'c'.repeat(22) }), 409); // somebody else's session
+  const v = await (await admin('/admin/stats?days=30')).json();
+  assert.equal(v.play.sessions, 2);
+  assert.equal(v.play.players, 2);
+  assert.equal(v.play.minutes, 37);
+  assert.equal(v.play.shared, 1);
+  assert.equal(v.playing.n, 2);
+  assert.deepEqual(
+    v.levels.map((l) => [l.level, l.n, l.minutes]),
+    [
+      [2, 2, 20],
+      [3, 1, 40],
+      [4, 1, 54],
+    ],
+  );
+  const use = (k) => v.uses.find((u) => u.what === k);
+  assert.deepEqual([use('StartMachine').players, use('StartMachine').n, use('VanDoors').n], [2, 74, 5]);
+  assert.equal(v.graphics[0].fps, 61);
+  assert.equal(v.presets[0].name, 'high');
+  assert.deepEqual([v.errors[0].text, v.errors[0].n, v.errors[0].players], ['Cannot read properties of null', 2, 1]);
+  assert.equal(v.active.length, 1);
+  assert.equal(
+    v.fresh.reduce((a, d) => a + d.n, 0),
+    v.all.n,
+  );
+  // only with the key
+  assert.equal((await fetch(at + '/admin/stats')).status, 401);
+  // and it is gone when the player wants that
+  assert.equal((await post('/api/stats/forget', { id: 'a'.repeat(22) })).status, 200);
+  const w = await (await admin('/admin/stats')).json();
+  assert.equal(w.play.sessions, 1);
+  assert.ok(!w.levels.some((l) => l.level > 2));
+  assert.equal((await post('/api/stats/forget', { id: "' OR 1=1" })).status, 400);
+});
+test('numbers that make no sense are left out', () => {
+  assert.equal(report(null), null);
+  assert.equal(report({ ...REPORT, id: 'short' }), null);
+  assert.equal(report({ ...REPORT, version: 'new' }), null);
+  const r = report({
+    ...REPORT,
+    pc: { windows: 7, graphics: 'x'.repeat(300), memory: -3, screen: '<b>' },
+    minutes: 1e12,
+    fps: 'fast',
+    mode: 'god',
+    level: 99,
+    levels: [['a', 1], [40, 1], [5, -2], 7],
+    did: { 'DROP TABLE': 4, constructor: 'x', Ok: 3, 'a:b:c': 1, Zero: 0 },
+    wrong: [{ text: 'a' }, null, { text: 'line one\nline two', n: 1e9 }],
+  });
+  assert.deepEqual(
+    [r.windows, r.graphics.length, r.memory, r.screen, r.minutes, r.fps, r.mode, r.level],
+    ['', 80, 0, '', 6000, 0, '', 30],
+  );
+  assert.deepEqual(r.levels, [[5, 0]]);
+  assert.deepEqual(r.did, [['Ok', 3]]);
+  assert.deepEqual(r.wrong, [['line one line two', 100000]]);
+  assert.equal(JSON.stringify(report({ ...REPORT, name: 'Asha', email: 'a@b.cd' })).includes('Asha'), false);
+});
+test('the website counts visits without knowing anybody', async () => {
+  for (const b of [
+    { what: 'home', source: 'www.reddit.com' },
+    { what: 'home', source: 'www.reddit.com' },
+    { what: 'form' },
+    { what: 'evil' },
+    'x',
+  ]) {
+    assert.equal((await post('/api/hit', b)).status, 204);
+  }
+  const v = await (await admin('/admin/stats?days=7')).json();
+  assert.deepEqual(v.hits.map((h) => [h.what, h.n]).sort(), [
+    ['form', 1],
+    ['home', 2],
+  ]);
+  assert.deepEqual(v.sources[0], { name: 'www.reddit.com', n: 2 });
+  assert.deepEqual(visit({ what: 'home', source: '<script>' }), { what: 'home', source: '' });
+});
+test('short questions: stars and ticks, words are welcome but not needed', async () => {
+  const ask = {
+    kind: 'survey',
+    rating: 4,
+    text: '',
+    version: '1.5.0',
+    answers: { best: ['van', 'friends', 'hack', 'van'], better: ['sound'], tell: 'yes', minutes: 190, level: 9 },
+  };
+  assert.equal((await post('/api/feedback', ask)).status, 200);
+  assert.equal((await post('/api/feedback', { ...ask, rating: null })).status, 422);
+  const [f] = await (await admin('/admin/feedback')).json();
+  assert.equal(f.kind, 'survey');
+  assert.deepEqual(f.answers, { best: ['van', 'friends'], better: ['sound'], tell: 'yes', minutes: 190, level: 9 });
 });
 // the last one, because nobody can sign up after it
 test('too many sign-ups from one place are slowed down', async () => {
