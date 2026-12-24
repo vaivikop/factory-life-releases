@@ -1,5 +1,9 @@
 # What has changed
 
+## 1.5.3 (2026-12-24), open beta
+
+- Fixed: since 1.5.2 the windows of the main menu (New career, Settings, saved games, Play together) were squeezed, and the button "Start" lay below the edge of the screen
+
 ## 1.5.2 (2026-12-24), open beta
 
 - New light: beams of sun with dust in them, reflections on polished and wet floors, evening haze, deeper colours
