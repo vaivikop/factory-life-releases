@@ -8,6 +8,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { after, before, test } from 'node:test';
 import mysql from 'mysql2/promise';
 import { part, shelf } from './files.mjs';
+import { iceFrom, rooms } from './rooms.mjs';
 import { cell, clean, smtp, start } from './server.mjs';
 
 // Needs a MySQL to play with. Its tables are emptied: never point this at the real one
@@ -420,6 +421,75 @@ test('understands which part of a file a browser wants', () => {
   assert.deepEqual(part('bytes=-10', 100), [90, 99]);
   assert.equal(part('bytes=100-', 100), false);
   assert.equal(part('bytes=9-3', 100), false);
+});
+test('introduces two friends: a code, a knock, an answer, and then it forgets them', async () => {
+  const ask = async (what, b) => {
+    const r = await post(`/api/room/${what}`, b);
+    return [r.status, await r.json()];
+  };
+  const [ok, room] = await ask('open', {});
+  assert.equal(ok, 200);
+  assert.match(room.code, /^[A-Z]+-\d{4}$/);
+  assert.ok(room.ice.some((i) => i.urls.some((u) => u.startsWith('stun:'))));
+  const { code, key } = room;
+  // the host waits, and hears the knock at once
+  const door = ask('host', { code, key });
+  assert.equal((await ask('look', { code: code.toLowerCase() }))[0], 200);
+  const [, k] = await ask('knock', { code, offer: 'how to reach Ravi' });
+  const [, heard] = await door;
+  assert.deepEqual(heard.knocks, [{ id: k.id, offer: 'how to reach Ravi' }]);
+  const answer = ask('answer', { code, id: k.id });
+  // each knock is told once, and only the host may answer
+  assert.deepEqual((await ask('host', { code, key, wait: false }))[1].knocks, []);
+  assert.equal((await ask('host', { code, key: 'x'.repeat(24), answers: [{ id: k.id, answer: 'me' }] }))[0], 404);
+  await ask('host', { code, key, wait: false, answers: [{ id: k.id, answer: 'how to reach Vaivik' }] });
+  assert.deepEqual(await answer, [200, { answer: 'how to reach Vaivik' }]);
+  assert.equal((await ask('answer', { code, id: k.id }))[0], 404);
+  // nonsense
+  assert.equal((await ask('knock', { code, offer: 'x'.repeat(24_001) }))[0], 400);
+  assert.equal((await ask('knock', { code, offer: { a: 1 } }))[0], 400);
+  assert.equal((await ask('look', { code: 'NOBODY-0000' }))[0], 404);
+  assert.equal((await ask('look', { code: ['A'] }))[0], 404);
+  assert.equal((await fetch(`${at}/api/room/open`)).status, 404);
+  assert.equal((await (await admin('/admin/overview')).json()).rooms, 1);
+  // whoever still waits hears that the host has gone
+  const [, late] = await ask('knock', { code, offer: 'too late' });
+  const left = ask('answer', { code, id: late.id });
+  await ask('host', { code, key, close: true });
+  assert.equal((await left)[0], 404);
+  assert.equal((await ask('look', { code }))[0], 404);
+});
+test('a room without its host is gone, and the doorbell has an end', async () => {
+  let t = 0;
+  const r = rooms(
+    async () => [],
+    () => t,
+  );
+  const [, { code, key }] = await r.open();
+  for (let i = 0; i < 12; i++) assert.equal((await r.knock({ code, offer: 'x' }))[0], 200);
+  assert.equal((await r.knock({ code, offer: 'x' }))[0], 429);
+  t = 40_000;
+  assert.equal((await r.host({ code, key, wait: false }))[1].knocks.length, 12);
+  t = 80_000;
+  assert.equal(r.size(), 1);
+  t = 86_000;
+  assert.equal(r.size(), 0);
+});
+test('the relay: its passwords are made with the key, kept for a while, and nobody is stuck without it', async () => {
+  let n = 0;
+  const env = { TURN_KEY_ID: 'id', TURN_KEY_TOKEN: 'secret' };
+  const list = [{ urls: ['stun:a'] }, { urls: ['turn:b'], username: 'u', credential: 'c' }];
+  const ice = iceFrom(env, async (url, o) => {
+    n++;
+    assert.equal(url, 'https://rtc.live.cloudflare.com/v1/turn/keys/id/credentials/generate-ice-servers');
+    assert.equal(o.headers.Authorization, 'Bearer secret');
+    return new Response(JSON.stringify({ iceServers: list }), { status: 201 });
+  });
+  assert.deepEqual(await ice(), list);
+  await ice();
+  assert.equal(n, 1);
+  const broken = await iceFrom(env, async () => new Response('', { status: 500 }))();
+  assert.ok(broken[0].urls[0].startsWith('stun:'));
 });
 // the last one, because nobody can sign up after it
 test('too many sign-ups from one place are slowed down', async () => {

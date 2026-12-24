@@ -98,6 +98,7 @@ All of them are environment variables. [.env.example](.env.example) has them rea
 | `SITE_URL` | | the website | The only website that may send sign-ups |
 | `DOWNLOADS_PER_LINK` | | `3` | How often a link works |
 | `LINK_DAYS` | | `7` | How long a link works |
+| `TURN_KEY_ID`, `TURN_KEY_TOKEN` | | | A relay for [playing together](#playing-together). It can cost money, and most people never need it |
 
 `MYSQL_*` count when the database is created for the first time. [Changing them later](#change-a-password) takes one more step.
 
@@ -178,6 +179,23 @@ It keeps itself up to date every minute.
 
 **A second lock, if you like:** Cloudflare can ask for a code by mail before the page even opens. Zero Trust, Access, Applications, **Add**, self-hosted, your address with the path `admin`, and a policy *Allow* with your own mail address. Only for the path `admin`, never for the whole address: the website and the game could not answer it.
 
+## Playing together
+
+From version 1.5 on, friends play in one factory. This server only introduces them:
+
+1. The host opens a game and gets a code like `KESTREL-4827`
+2. A friend types the code. Both computers tell each other through this server how they can be reached
+3. From then on they talk directly, encrypted, and nothing of the game comes by here
+
+The rooms are in memory only. Nothing about them is written into the database or a log, and a restart does not end games that are running: only new friends need a new code. The panel shows how many games are open.
+
+**A relay, only if you need it.** A few networks, mostly in companies and with some mobile providers, allow no direct connection. For those, Cloudflare can pass the data on:
+
+1. In the Cloudflare dashboard open **Realtime**, **TURN**, and create a key
+2. Put its id into `TURN_KEY_ID` and its token into `TURN_KEY_TOKEN`, and deploy again
+
+The game uses it only when there is no direct way. Cloudflare asks for money for what goes through it: 0.05 dollars for a gigabyte when this was written, and one player needs about 0.1 gigabytes an hour. Without the two settings everything else works, and nothing costs anything.
+
 ## Everyday work
 
 | Task | How |
@@ -233,7 +251,7 @@ On a new server: deploy as above, then the same command.
 - **Passwords** are never written into a log, an image or a backup. Whoever may use Docker or Portainer on the server can read them, so keep that to people you trust
 - **Always encrypted.** Whoever comes with `http://` is sent to `https://` before anything is read, and browsers remember that for a year
 - **Mails** only leave over an encrypted connection
-- **Against machines:** a hidden field, 30 sign-ups an hour from one address, 4 links a day for one mail address
+- **Against machines:** a hidden field, 30 sign-ups an hour from one address, 4 links a day for one mail address, 60 codes an hour to try for a game
 - **Never put `.env`, `data` or `backups` on GitHub.** `.gitignore` keeps them out
 
 What is stored about people:
@@ -244,6 +262,7 @@ What is stored about people:
 | Feedback | The text, which the player has seen before sending it, the version of the game, technical details if switched on, a mail address if they want an answer |
 | Links | Only a checksum of the link, so that nobody can use it who reads the database |
 | Downloads | Which file, which version, and when |
+| Playing together | Nothing. The two descriptions of how to reach each other, which contain internet addresses, are in memory for up to three minutes |
 | Never | Internet addresses |
 
 **What it cannot do:** the mails lead to this server only. But the game updates itself from its public release page, so whoever finds that page can download without signing up.
@@ -255,6 +274,7 @@ What is stored about people:
 | `GET /health` | `200 {"ok":true}`, or `503` when the database does not answer |
 | `POST /api/join` | Sign-up from the website: `name`, `email`, `phone`, `pay` (`yes`, `maybe`, `no`), `amount`, `currency` (`INR`, `USD`), `agree`, `news`. `422` says what is wrong with which field |
 | `POST /api/feedback` | From the game: `kind` (`review`, `bug`, `idea`), `text`, `title`, `rating` (1 to 5), `email`, `version` |
+| `POST /api/room/open`, `/host`, `/look`, `/knock`, `/answer` | Introduces friends who [play together](#playing-together) |
 | `GET /d/<link>` | Page behind a download link, with `POST /d/<link>/get` and `POST /d/<link>/forget` |
 | `GET /get/<seal>/<file>` | The file itself. The address comes from the page above, works for six hours, and an interrupted download goes on where it was |
 | `GET /admin` | The admin panel |
@@ -298,6 +318,7 @@ npm test
 | File | |
 |---|---|
 | `server.mjs` | Everything about requests and mails |
+| `rooms.mjs` | Introduces friends who play together |
 | `db.mjs` | Everything about the database, with its tables |
 | `files.mjs` | Fetches the game, checks it, and gives it out |
 | `public/` | The admin panel, and the style of the pages behind the links |

@@ -651,6 +651,14 @@ function server() {
         `${data.links} can be used now`,
         `Each works for ${data.rules.uses} downloads and ${data.rules.days} days`,
       ),
+      row(
+        'Playing together',
+        true,
+        `${data.rooms} ${data.rooms === 1 ? 'game is' : 'games are'} open to friends`,
+        data.relay
+          ? 'With a relay for networks that allow no direct way'
+          : 'Without a relay: some friends may not get through. Set TURN_KEY_ID and TURN_KEY_TOKEN',
+      ),
     ),
     el(
       'div',

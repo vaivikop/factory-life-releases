@@ -54,6 +54,8 @@ services:
       SMTP_FROM: ${SMTP_FROM:?set SMTP_FROM}
       DOWNLOADS_PER_LINK: ${DOWNLOADS_PER_LINK:-3}
       LINK_DAYS: ${LINK_DAYS:-7}
+      TURN_KEY_ID: ${TURN_KEY_ID:-}
+      TURN_KEY_TOKEN: ${TURN_KEY_TOKEN:-}
     # the files of the game. The server fetches them by itself, so they need no backup
     volumes: ['files:/files']
     # No "ports": only the tunnel reaches it, as http://factory-life-api:8080

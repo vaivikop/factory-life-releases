@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
 import { connect } from './db.mjs';
 import { FILES, shelf } from './files.mjs';
+import { iceFrom, rooms } from './rooms.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const PAY = ['yes', 'maybe', 'no'];
@@ -373,6 +374,8 @@ export async function start(env = process.env, mailer = null) {
         mail,
         files: { ...files.state, busy: files.busy() },
         rules: { uses, days },
+        rooms: meet.size(),
+        relay: !!(env.TURN_KEY_ID && env.TURN_KEY_TOKEN),
         ...(await db.overview(new Date(Date.now() - 30 * DAY))),
       });
     }
@@ -434,6 +437,23 @@ export async function start(env = process.env, mailer = null) {
     '/text.woff2': 'font/woff2',
     '/bold.woff2': 'font/woff2',
   };
+  const meet = rooms(iceFrom(env));
+  /** Friends who want to play together find each other here. The game asks, not a page, so nothing has to be allowed for other websites. */
+  async function room(req, res, what) {
+    // the host waits here all evening, and friends may mistype a code. But nobody can try them all
+    if (often(`room ${who(req)}`, 1200, HOUR) || (what === 'look' && often(`look ${who(req)}`, 60, HOUR)))
+      return json(res, 429, { error: 'Too many attempts. Please try again in an hour' });
+    let b;
+    try {
+      b = JSON.parse(await read(req, 60_000));
+    } catch (e) {
+      if (e.code === 413) throw e;
+      return json(res, 400, { error: 'That could not be read' });
+    }
+    if (typeof b !== 'object' || b === null) return json(res, 400, { error: 'That could not be read' });
+    const [code, v] = await meet[what](b);
+    return json(res, code, v);
+  }
   /** The file itself, after the page behind the link has said yes. */
   async function give(req, res, until, sign, file) {
     if (!same(sign, seal(`${until} ${file}`)) || Number(until) < Date.now() || !files.has(file)) return gone(res);
@@ -453,6 +473,8 @@ export async function start(env = process.env, mailer = null) {
       if (g && (req.method === 'GET' || req.method === 'HEAD')) return await give(req, res, g[1], g[2], g[3]);
       if (path === '/api/join' && (req.method === 'POST' || req.method === 'OPTIONS')) return await join_(req, res);
       if (path === '/api/feedback' && req.method === 'POST') return await feedback(req, res);
+      const r = /^\/api\/room\/(open|host|look|knock|answer)$/.exec(path);
+      if (r && req.method === 'POST') return await room(req, res, r[1]);
       if (d) return await door(req, res, d[1], d[2]);
       if (path === '/admin' || path.startsWith('/admin/')) return await admin(req, res, path);
       if (Object.hasOwn(STATIC, path))
