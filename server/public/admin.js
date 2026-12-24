@@ -423,7 +423,7 @@ function game() {
     return [
       el('h1', {}, 'Game'),
       top,
-      el('p', {}, 'No numbers yet. They come from version 1.5.0 on, as soon as the first player has said yes.'),
+      el('p', {}, 'No numbers yet. They come from version 1.5.1 on, as soon as the first player has said yes.'),
     ];
   const used = v.uses.map((u) => [words(u.what), u.players, share(u.players, v.play.players), u.n.toLocaleString('en-IN')]);
   const long = v.guide.reduce((a, g) => a + g.n, 0);
