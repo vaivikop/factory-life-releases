@@ -10,7 +10,7 @@ import mysql from 'mysql2/promise';
 import { part, shelf } from './files.mjs';
 import { iceFrom, rooms } from './rooms.mjs';
 import { report, visit } from './stats.mjs';
-import { cell, clean, smtp, start } from './server.mjs';
+import { cell, clean, home, smtp, start } from './server.mjs';
 
 // Needs a MySQL to play with. Its tables are emptied: never point this at the real one
 const DB = {
@@ -603,6 +603,9 @@ test('numbers that make no sense are left out', () => {
   assert.equal(JSON.stringify(report({ ...REPORT, name: 'Asha', email: 'a@b.cd' })).includes('Asha'), false);
 });
 test('the website counts visits without knowing anybody', async () => {
+  const here = { headers: { Origin: 'https://site.test' } };
+  assert.equal((await post('/api/hit', { what: 'home' }, { headers: { Origin: 'https://evil.test' } })).status, 204);
+  assert.equal((await post('/api/hit', { what: 'home' })).status, 204);
   for (const b of [
     { what: 'home', source: 'www.reddit.com' },
     { what: 'home', source: 'www.reddit.com' },
@@ -610,7 +613,7 @@ test('the website counts visits without knowing anybody', async () => {
     { what: 'evil' },
     'x',
   ]) {
-    assert.equal((await post('/api/hit', b)).status, 204);
+    assert.equal((await post('/api/hit', b, here)).status, 204);
   }
   const v = await (await admin('/admin/stats?days=7')).json();
   assert.deepEqual(v.hits.map((h) => [h.what, h.n]).sort(), [
@@ -633,6 +636,87 @@ test('short questions: stars and ticks, words are welcome but not needed', async
   const [f] = await (await admin('/admin/feedback')).json();
   assert.equal(f.kind, 'survey');
   assert.deepEqual(f.answers, { best: ['van', 'friends'], better: ['sound'], tell: 'yes', minutes: 190, level: 9 });
+});
+test('no website can let its visitors write here, only the game and our own page', async () => {
+  const evil = { headers: { Origin: 'https://evil.test' } };
+  for (const p of ['/api/feedback', '/api/stats', '/api/stats/forget', '/api/room/open', '/api/room/look', '/api/join'])
+    assert.equal((await post(p, {}, evil)).status, 403, p);
+  assert.equal((await post('/api/stats', {}, { headers: { Origin: 'null' } })).status, 403);
+  // our own page gets as far as being told what is missing, also without JavaScript
+  assert.equal((await post('/api/join', {}, { headers: { Origin: 'https://site.test' } })).status, 422);
+  const form = { 'Content-Type': 'application/x-www-form-urlencoded', Origin: 'null' };
+  assert.equal((await post('/api/join', {}, { headers: form, body: 'name=A' })).status, 422);
+  const n = mails.length;
+  assert.equal(
+    (await post('/api/join', body, { headers: { 'Content-Type': 'text/plain', Origin: 'null' } })).status,
+    403,
+  );
+  assert.equal(mails.length, n);
+});
+test('the mail carries no address that a stranger has written into the name', () => {
+  for (const name of ['Win at evil.com', 'http://evil.test', 'see www.evil', 'a@b.cd', 'evil.com/x', 'x<b>y'])
+    assert.ok(clean({ ...body, name }).wrong?.name, name);
+  for (const name of ['Asha Patel', 'J.R. Smith', 'Dr. O’Neil', 'St.John', 'Dr.med. Hans', 'अमित शाह', 'Ana-María'])
+    assert.equal(clean({ ...body, name }).wrong, undefined, name);
+});
+test('one home counts as one visitor, however many addresses it has', () => {
+  assert.equal(home('2405:201:1:2:aaaa::1'), home('2405:0201:0001:0002:bbbb:1:2:3'));
+  assert.notEqual(home('2405:201:1:2::1'), home('2405:201:1:3::1'));
+  assert.equal(home('2405:201::1'), '2405:201:0:0');
+  assert.equal(home('203.0.113.7'), '203.0.113.7');
+  assert.equal(home('::ffff:203.0.113.7'), '203.0.113.7');
+  assert.equal(home('::1'), '0:0:0:0');
+  assert.equal(home(undefined), '');
+});
+test('nobody can try all codes or use up all rooms, and a right code still works for others', async () => {
+  // another server without a proxy in front would believe this head as well: here it stands for Cloudflare
+  const q = await start(
+    {
+      PUBLIC_URL: 'https://api.test/',
+      SITE_URL: 'https://site.test/game',
+      ADMIN_KEY: KEY,
+      ...DB,
+      PORT: '0',
+      TRUST_PROXY: 'cloudflare',
+      FILES_URL: 'none',
+      FILES_PATH: join(dir, 'other'),
+    },
+    { sendMail: async () => undefined },
+  );
+  const ask = async (ip, what, b) =>
+    (
+      await fetch(`http://127.0.0.1:${q.address().port}/api/room/${what}`, {
+        method: 'POST',
+        headers: { 'cf-connecting-ip': ip },
+        body: JSON.stringify(b),
+      })
+    ).status;
+  try {
+    // from a new address each time, and through both doors at once
+    const tries = await Promise.all(
+      Array.from({ length: 60 }, (_, i) =>
+        ask(`2405:201:1:2::${(i + 1).toString(16)}`, i % 2 ? 'look' : 'knock', { code: 'NOBODY-0000', offer: 'x' }),
+      ),
+    );
+    assert.deepEqual([tries.filter((c) => c === 404).length, tries.filter((c) => c === 429).length], [40, 20]);
+    assert.equal(await ask('203.0.113.9', 'look', { code: 'NOBODY-0000' }), 404);
+    const opened = [];
+    for (let i = 0; i < 31; i++) opened.push(await ask('203.0.113.8', 'open', {}));
+    assert.deepEqual([opened.filter((c) => c === 200).length, opened.at(-1)], [30, 429]);
+    // a flood of others does not free somebody who has guessed keys
+    const key = (ip, k) =>
+      fetch(`http://127.0.0.1:${q.address().port}/admin/login`, {
+        method: 'POST',
+        headers: { 'cf-connecting-ip': ip },
+        body: JSON.stringify({ key: k }),
+      }).then((a) => a.status);
+    for (let i = 0; i < 10; i++) await key('198.51.100.1', 'guess');
+    assert.equal(await key('198.51.100.1', KEY), 429);
+    assert.equal(await key('198.51.100.2', KEY), 200);
+  } finally {
+    q.closeAllConnections();
+    await new Promise((done) => q.close(done));
+  }
 });
 // the last one, because nobody can sign up after it
 test('too many sign-ups from one place are slowed down', async () => {

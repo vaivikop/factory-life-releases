@@ -253,8 +253,24 @@ On a new server: deploy as above, then the same command.
 - **Passwords** are never written into a log, an image or a backup. Whoever may use Docker or Portainer on the server can read them, so keep that to people you trust
 - **Always encrypted.** Whoever comes with `http://` is sent to `https://` before anything is read, and browsers remember that for a year
 - **Mails** only leave over an encrypted connection
-- **Against machines:** a hidden field, 30 sign-ups an hour from one address, 4 links a day for one mail address, 60 codes an hour to try for a game
+- **Only the game and your website may write.** A browser always says from which website it comes. Every other website is refused
+- **Limits for one visitor,** and a home with many IPv6 addresses counts as one: 30 sign-ups an hour, 4 links a day for one mail address, 20 messages an hour, 30 games opened an hour, 40 wrong codes an hour, 100 new players a day
+- **Limits for all together:** 400 mails and 2000 messages a day. More would lock a Gmail account. The page **Server** of the panel shows when it was reached. A restart begins to count anew
+- **No links in names,** because the name stands in the mail
 - **Never put `.env`, `data` or `backups` on GitHub.** `.gitignore` keeps them out
+
+What everybody can reach, and why it cannot be locked:
+
+| Address | Who needs it | What a stranger gets |
+|---|---|---|
+| `/health` | The website | "It runs" |
+| `/api/join`, `/api/hit` | The website | Nothing. They can only send something |
+| `/api/feedback`, `/api/stats` | The game | Nothing. They can only send something |
+| `/api/room/…` | The game | Without a code nothing. With a code they can knock, and the host decides |
+| `/d/…`, `/get/…` | Players with a link from their mail | Nothing without the link |
+| `/admin` | You | An empty page that asks for the key |
+
+**There is no secret key in the game,** and that is on purpose: everybody who has the game could read it out. So somebody who tries hard can send invented numbers or messages. The limits keep that small, and nobody can read anything that way.
 
 What is stored about people:
 

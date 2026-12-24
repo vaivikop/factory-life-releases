@@ -32,6 +32,9 @@ export function clean(b) {
   const wrong = {};
   const name = text(b.name, 60);
   if (name.length < 2 || name.length > 60) wrong.name = 'Please write your name, 2 to 60 letters';
+  // it stands in the mail: nobody may use that to send strangers a link of their own
+  else if (/[/\\@:<>]|\bwww\./i.test(name) || /[a-z0-9-]\.[a-z]{2,}(?![a-z.])/.test(name))
+    wrong.name = 'Only your name, please, without an address';
   const email = text(b.email, 120).toLowerCase();
   if (!MAIL.test(email)) wrong.email = 'This does not look like a mail address';
   const phone = text(b.phone, 24).replace(/[\s().-]/g, '');
@@ -132,6 +135,18 @@ export const smtp = (env) => ({
   },
 });
 
+/** Whom an address belongs to. A home has a whole block of IPv6 addresses, and could otherwise come as somebody else each time. */
+export function home(ip = '') {
+  const v4 = /(?:^|:)(\d+\.\d+\.\d+\.\d+)$/.exec(ip)?.[1];
+  if (v4 || !ip.includes(':')) return v4 ?? ip;
+  const [head, tail] = ip.split('::').map((s) => s.split(':').filter(Boolean));
+  const all = tail ? [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail] : head;
+  return all
+    .slice(0, 4)
+    .map((h) => parseInt(h, 16).toString(16))
+    .join(':');
+}
+
 export async function start(env = process.env, mailer = null) {
   const missing = [...APP, ...(mailer ? [] : SMTP)].filter((k) => !env[k]?.trim());
   if (missing.length) throw new Error(`These settings are missing: ${missing.join(', ')}`);
@@ -168,20 +183,35 @@ export async function start(env = process.env, mailer = null) {
 
   // ponytail: counters in memory, one process. Behind several processes they belong into the database
   const seen = new Map();
+  /** When something has happened, as far as it still counts. */
+  const times = (key) => {
+    const q = seen.get(key);
+    return q ? q.l.filter((t) => t > Date.now() - q.ms) : [];
+  };
+  const tidy = () => {
+    for (const k of [...seen.keys()]) if (!times(k).length) seen.delete(k);
+    // a flood of visitors must not wipe out who has guessed keys, and what counts for the whole day
+    for (const k of [...seen.keys()]) {
+      if (seen.size <= 15_000) break;
+      if (!/^(key|all) /.test(k)) seen.delete(k);
+    }
+  };
   const often = (key, most, ms) => {
-    const now = Date.now();
-    if (seen.size > 20_000) seen.clear();
-    const l = (seen.get(key) ?? []).filter((t) => t > now - ms);
-    l.push(now);
-    seen.set(key, l);
-    return l.length > most;
+    if (seen.size > 20_000) tidy();
+    const l = times(key);
+    if (l.length >= most) return true;
+    l.push(Date.now());
+    seen.set(key, { l, ms });
+    return false;
   };
   /** The address of the visitor. Behind a proxy it is the last one that the proxy has added. It is never stored. */
   const who = (req) =>
-    (env.TRUST_PROXY === 'cloudflare' && req.headers['cf-connecting-ip']) ||
-    (env.TRUST_PROXY === '1'
-      ? (req.headers['x-forwarded-for'] ?? '').split(',').at(-1).trim() || req.socket.remoteAddress
-      : req.socket.remoteAddress);
+    home(
+      (env.TRUST_PROXY === 'cloudflare' && req.headers['cf-connecting-ip']) ||
+        (env.TRUST_PROXY === '1'
+          ? (req.headers['x-forwarded-for'] ?? '').split(',').at(-1).trim() || req.socket.remoteAddress
+          : req.socket.remoteAddress),
+    );
 
   const HEAD = {
     'X-Content-Type-Options': 'nosniff',
@@ -229,7 +259,7 @@ export async function start(env = process.env, mailer = null) {
   // ---------------------------------------------------------------- what can be asked for
   /** Reviews, bugs and ideas from inside the game. It has no browser and no form, so there is nothing to allow for other websites. */
   async function feedback(req, res) {
-    if (often(`say ${who(req)}`, 20, HOUR))
+    if (often(`say ${who(req)}`, 20, HOUR) || times('all feedback').length >= 2000)
       return json(res, 429, { error: 'Too many at once. Please try again later' });
     let b;
     try {
@@ -241,6 +271,7 @@ export async function start(env = process.env, mailer = null) {
     if (typeof b !== 'object' || b === null) return json(res, 400, { error: 'That could not be read' });
     const { entry: e, wrong } = heard(b);
     if (wrong) return json(res, 422, { wrong });
+    often('all feedback', 2000, DAY);
     await db.addFeedback(e);
     return json(res, 200, { ok: true });
   }
@@ -265,12 +296,16 @@ export async function start(env = process.env, mailer = null) {
     }
     const r = report(b);
     if (!r) return json(res, 400, { error: 'That could not be read' });
+    // many people can share one address, but not hundreds a day: made-up players would drown the real ones
+    if (!times(`id ${r.id}`).length && often(`ids ${who(req)}`, 100, DAY))
+      return json(res, 429, { error: 'Too many at once' });
+    often(`id ${r.id}`, 1, DAY);
     return (await db.addReport(r)) ? json(res, 200, { ok: true }) : json(res, 409, { error: 'Not like this' });
   }
   /** The website counts how often it is opened: only the day, the step and the website before. */
   async function hit(req, res) {
     const v = visit(await small(req, 500));
-    if (v && !often(`hit ${who(req)}`, 60, HOUR)) await db.addVisit(v);
+    if (v && req.headers.origin === origin && !often(`hit ${who(req)}`, 60, HOUR)) await db.addVisit(v);
     res.writeHead(204, { ...HEAD, 'Access-Control-Allow-Origin': origin, Vary: 'Origin' });
     res.end();
   }
@@ -297,6 +332,9 @@ export async function start(env = process.env, mailer = null) {
               : `<h1>Something is missing</h1><p>${html(Object.values(v.wrong ?? { a: v.error }).join('. '))}</p><p><a class="get" href="${html(SITE)}#play">Back</a></p>`,
           )
         : json(res, code, v, cors);
+    // only our own page. A browser without JavaScript may keep to itself where a form comes from
+    if (![undefined, origin, ...(form ? ['null'] : [])].includes(req.headers.origin))
+      return say(403, { error: 'Please use the form on our website' });
     // generous, because in mobile networks many people share one address
     if (often(`join ${who(req)}`, 30, HOUR))
       return say(429, { error: 'Too many attempts. Please try again in an hour' });
@@ -333,6 +371,8 @@ export async function start(env = process.env, mailer = null) {
   async function letter(p, token) {
     const link = `${HOME}/d/${token}`;
     try {
+      // ponytail: fits an account of Gmail, which is locked after 500 a day. A setting once the mails go another way
+      if (often('all mails', 400, DAY)) throw new Error('400 mails in one day, the rest has to wait');
       await post.sendMail({
         from,
         to: { name: p.name, address: p.email },
@@ -390,12 +430,10 @@ export async function start(env = process.env, mailer = null) {
       return send(res, 200, 'text/html; charset=utf-8', readFileSync(join(HERE, 'public/admin.html')));
     if (often(`admin ${who(req)}`, 2000, HOUR)) return json(res, 429, { error: 'Too many attempts' });
     // after ten wrong keys even the right one has to wait, otherwise one could go on guessing
-    const wrong = () => {
-      const l = seen.get(`key ${who(req)}`)?.filter((t) => t > Date.now() - HOUR) ?? [];
-      return l.length >= 10;
-    };
+    const wrong = () => times(`key ${who(req)}`).length >= 10;
     const refuse = () => {
       often(`key ${who(req)}`, 10, HOUR);
+      console.warn('a wrong key at the admin panel');
       return wrong()
         ? json(res, 429, { error: 'Too many attempts. Try again in an hour' })
         : json(res, 401, { error: 'Wrong key' });
@@ -505,9 +543,10 @@ export async function start(env = process.env, mailer = null) {
   const meet = rooms(iceFrom(env));
   /** Friends who want to play together find each other here. The game asks, not a page, so nothing has to be allowed for other websites. */
   async function room(req, res, what) {
-    // the host waits here all evening, and friends may mistype a code. But nobody can try them all
-    if (often(`room ${who(req)}`, 1200, HOUR) || (what === 'look' && often(`look ${who(req)}`, 60, HOUR)))
-      return json(res, 429, { error: 'Too many attempts. Please try again in an hour' });
+    const later = () => json(res, 429, { error: 'Too many attempts. Please try again in an hour' });
+    // the host waits here all evening, but does not open one game after the other: two people could use up all rooms
+    if (often(`room ${who(req)}`, 1200, HOUR) || (what === 'open' && often(`open ${who(req)}`, 30, HOUR)))
+      return later();
     let b;
     try {
       b = JSON.parse(await read(req, 60_000));
@@ -516,7 +555,11 @@ export async function start(env = process.env, mailer = null) {
       return json(res, 400, { error: 'That could not be read' });
     }
     if (typeof b !== 'object' || b === null) return json(res, 400, { error: 'That could not be read' });
+    // friends may mistype a code. But nobody can try them all, whichever way they ask
+    const asks = what === 'look' || what === 'knock';
+    if (asks && times(`code ${who(req)}`).length >= 40) return later();
     const [code, v] = await meet[what](b);
+    if (asks && code === 404) often(`code ${who(req)}`, 40, HOUR);
     return json(res, code, v);
   }
   /** The file itself, after the page behind the link has said yes. */
@@ -537,6 +580,9 @@ export async function start(env = process.env, mailer = null) {
       const g = /^\/get\/(\d{13})-([\w-]{32})\/([\w-]+\.exe)$/.exec(path);
       if (g && (req.method === 'GET' || req.method === 'HEAD')) return await give(req, res, g[1], g[2], g[3]);
       if (path === '/api/join' && (req.method === 'POST' || req.method === 'OPTIONS')) return await join_(req, res);
+      // a browser says from which website it writes, the game does not. So no website can let its visitors write here
+      if (/^\/api\/(feedback|stats|room)(\/|$)/.test(path) && req.headers.origin !== undefined)
+        return json(res, 403, { error: 'Only for the game' });
       if (path === '/api/feedback' && req.method === 'POST') return await feedback(req, res);
       if ((path === '/api/stats' || path === '/api/stats/forget') && req.method === 'POST')
         return await numbers(req, res, path.endsWith('/forget'));
