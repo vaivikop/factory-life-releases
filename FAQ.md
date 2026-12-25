@@ -14,7 +14,7 @@
 
 **Which languages?** English. Amounts are shown in rupees or dollars.
 
-**A gamepad?** Not yet. Keyboard and mouse.
+**A gamepad?** Yes, since 1.6: press any button on it, and the prompts show its buttons. It is new, so tell me what does not work.
 
 **Mac or Linux?** Only Windows is built and tested.
 

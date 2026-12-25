@@ -1,6 +1,6 @@
 # Known issues
 
-**Version 1.5.5, open beta**
+**Version 1.6.0, open beta**
 
 | What | What helps |
 |---|---|
@@ -16,8 +16,9 @@
 | Playing together is new, and was tried by programs on one computer, not yet by friends far apart | Tell me how it went |
 | When the host closes the game, it is over for everybody. The factory is saved at the host | Everybody comes back with a new code |
 | The voices come from a computer. They do not say your name or the name of your company | |
-| No gamepad, English only | Planned if wanted: tell me |
-| New since 1.5.4 and 1.5.5, played by programs and hardly by people: talking to customers, the website, repairs, one person at one machine, feeders for lines, cartons that open again, and the prices | Your opinion |
+| English only | Planned if wanted: tell me |
+| Gamepads are new, and were only tried with a simulated one | Tell me which one you have, and what does not work |
+| New in 1.6, played by programs and hardly by people: the office computer, orders, suppliers, chapters, the hand work at each machine, the two new places to buy | Your opinion |
 
 **Not tested:** Windows 10, AMD graphics, a freshly installed computer, several screens, Wine.
 

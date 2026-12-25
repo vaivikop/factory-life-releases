@@ -41,15 +41,16 @@ All of them are unretouched, from the game at the High level. The larger factori
 
 - **Work with your hands.** Cut, drill, press, turn, mill, weld, coat, mould and assemble, each in its own way. Careless work ruins the part, and you can see it
 - **30 levels** that open everything step by step
-- **Your own van** with springs, gears, lamps and back doors that you had better close, a hardware store with cart and till, a factory outlet, a market stall and a website
+- **Your own van** with springs, gears, lamps and back doors that you had better close, a hardware store with cart and till, a metal merchant, a yard with leftovers, a factory outlet, a market stall and a website
 - **21 products,** from steel plates to water pumps made of parts of parts
 - **34 kinds of equipment,** placed where you want in a hall that grows
 - **The telephone rings,** in the office and in your pocket: bargains, helpers, customers in trouble. You decide
-- **Orders with character:** rush, bulk with an advance, mixed, supply agreements. Customers rate every delivery and remember you
+- **Orders with character:** eleven kinds, from an urgent small job to a tender where you name the price. Customers rate every delivery and remember you
+- **Five chapters,** five ways to run your company, and goals you choose yourself
 - **Shifts** with three goals and an account at the end
 - **Automation:** feeders, conveyors that split and join, robot arms, transport robots, and your own rules
 - **Employees** who carry, operate, pack and repair, for wages
-- **An office computer** with up to 19 programs, and an engineering studio that simulates your own hall
+- **An office computer** with seven clear sections, and an engineering studio that simulates your own hall
 - **The Partners,** a story in six chapters for two to four friends, where everybody is best at something
 - **An office that grows with you:** coffee corner, sofa, meeting table, a wall screen with live numbers, an aquarium
 - **People who speak:** 54 voices on the telephone, at the van and on the street

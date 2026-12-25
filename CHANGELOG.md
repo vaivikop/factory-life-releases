@@ -1,5 +1,25 @@
 # What has changed
 
+## 1.6.0 (2026-12-25), open beta
+
+- A new office computer: seven sections (Today, Orders, Buy, Factory, Sell, Grow, Money) instead of a long list, one layout for every page, pictures of the things themselves, larger texts. It fits every size of window
+- Gamepads work, for walking, machines, menus and the computer. Press a button, and the prompts show its signs
+- Every machine asks for work of its own: measure and saw, drill in short pecks, bend a little too far because steel springs back, follow the line at the lathe. Who does it often gets better, up to master
+- After each batch the game says why it became as good as it is. Some faulty parts can be saved
+- The spray booth is easy to use: one sees how much paint is on each part, and going along the row once is enough
+- Whenever parts are spoilt, the game says what to do differently next time
+- All machines modelled anew, with covers, hoses, labels and wear, and a workshop that looks lived in. Bolts have threads, bearings have balls, gears have teeth
+- Eleven kinds of orders: small jobs, precision, custom work that begins with a sample, tenders where you name the price. Often there are two offers, and only one can be taken
+- Six suppliers without a best one. The computer suggests one, says why, and shows where a material is cheapest today
+- Meridian Metals, a metal merchant with whole packs for less money, from level 3. Ask for a better price once a day
+- Moss & Daughter, a yard with other leftovers every day, from level 2. Look closely before you buy. They also buy scrap
+- Five chapters with goals of your own choice and a last order each, and five ways to run the company
+- Money begins with one sentence: what came in, what went out, and why
+- The town changes with every project you finish: flags, a ferry, a clinic, the railway, wind turbines
+- Sounds have more weight and repeat less
+- Saved games are shown as cards, settings in five groups
+- After taking the mouse back, the first movement no longer turns the view
+
 ## 1.5.5 (2026-12-25), open beta
 
 - Fixed: a machine became invisible when an automatic feeder was fitted, until something in the hall was moved
