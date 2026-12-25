@@ -1,5 +1,29 @@
 # What has changed
 
+## 1.5.4 (2026-12-25), open beta
+
+- Your own store: the old gatehouse becomes glass, oak and light, with your name above the door, prices on every shelf and a board behind the counter
+- Customers are people now. They walk in, look around, take something in their hands and come to the counter. Talk to them, with keys 1 to 4
+- They haggle, ask for advice, look for things you do not have, order for later, or bring something back. What you answer decides about the sale, and about what the town thinks of your store
+- Twelve neighbours with a name, a face, a purse and a voice. Some of them come again and again
+- Something is missing? Run to the hall and bring a carton while they wait, or promise it for later
+- The website is a business of its own: your headline and design, a price for each product, parcels with a deadline, questions, reviews that you can answer, five kinds of advertising and special offers
+- A new cockpit for the van: a live map with the way, digital instruments, speed on the windscreen, a camera as a mirror, light in your colour, leather, and a sky of small lamps. Your own hands hold the wheel
+- Repairs are real work: a tool trolley rolls up, you turn the ratchet, take the cover off, wipe the old grease away and pump in new. Old tools are pulled out, new ones pushed in and tightened with a torque wrench. Parts that are stuck are rocked loose
+- The robot arm has a new body and a real hand: it comes down, closes its jaws, lifts the parts, carries them over and puts them down
+- Automation is worth it: parts that move by themselves bring experience day and night, and a factory that runs alone reaches the late levels a third to a half sooner
+- Prices, wages, rent and levels are balanced anew. The first levels come slower than before, the late ones much faster
+- The first order is there at the beginning, and its steel stands on the van: first cut after less than two minutes
+- Your career is safe: a challenge or a sandbox never replaces it any more. There are copies of the last ten days
+- Everything goes on while you sit at the computer: machines, wages, deliveries
+- Things that got stuck let go: boxes in the hands of somebody who left, robot arms, machines that nobody could reach
+- Boxes, bins, bundles and cartons are held properly by everybody, also when you look at yourself
+- With friends: a limit for what they can spend, and the big decisions stay with the host
+- Every person in the town has their own skin and hair
+- Menus and texts grow with the window, in four sizes
+- The game needs only a third of the graphics memory it needed before
+- If something goes wrong with the picture, the game saves, tells you, and goes on
+
 ## 1.5.3 (2026-12-24), open beta
 
 - Fixed: since 1.5.2 the windows of the main menu (New career, Settings, saved games, Play together) were squeezed, and the button "Start" lay below the edge of the screen

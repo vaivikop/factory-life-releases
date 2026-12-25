@@ -42,6 +42,14 @@ Every key can be changed under Settings, Controls. Keys are taken by their place
 | E at the handle of the back doors | Open or close them. Close them before you drive, or boxes fall out |
 | E, held at the open back | Load or unload everything at once |
 
+## In your store
+
+| Key | What it does |
+|---|---|
+| E at the till | Talk to whoever stands there |
+| 1, 2, 3, 4 | Say that answer at once |
+| Tab, then a click or E | Go through the answers, and choose one. A click while they still speak lets them come to the end |
+
 ## Playing together
 
 One of you presses **Play together** in the main menu, chooses a factory and gets a code like `KESTREL-4827`. The others press **Play together** too, and type the code. [More about it](GETTING_STARTED.md#play-with-friends)
@@ -49,5 +57,7 @@ One of you presses **Play together** in the main menu, chooses a factory and get
 ## At a machine
 
 Step up to a loaded machine and press E. Then everything is done with the mouse and its left button, and the panel says what to do: push to the mark, hold and keep the needle in the green, let go in time, follow the line. Esc or walking away steps back.
+
+**Service, a new tool, or a part that is stuck:** the buttons SERVICE, TOOL and RESET on the panel. A trolley with tools rolls up. Swing the spanner by moving the mouse left and right, pull towards you, push away, rub with the button held, and pump up and down.
 
 Too hard, or your hand hurts? Settings, Controls, **Easy hand work**: you only hold the button.

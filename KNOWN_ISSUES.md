@@ -1,14 +1,15 @@
 # Known issues
 
-**Version 1.5.3, open beta**
+**Version 1.5.4, open beta**
 
 | What | What helps |
 |---|---|
 | Windows warns at the first start: the files are not signed | [Check the file](GETTING_STARTED.md#windows-warns-me) |
 | Smart App Control of Windows 11 blocks the game completely, where it is switched on | [Nothing yet](TROUBLESHOOTING.md#smart-app-control-blocks-the-game) |
 | Version 1.2 sometimes does not close | Corrected in 1.4. If it still happens, please tell me. The game saves every 20 seconds |
-| About 2.8 GB of memory at High | Close other programs. Lower levels were not measured |
-| First start: about 12 seconds until the live view is there | A picture is shown meanwhile, and the menu works. Later starts are faster |
+| About 2 GB of memory at High, up to 2.3 GB while it loads | Close other programs. Lower levels were not measured |
+| Started twice at the same moment, with little free memory, both copies crashed while loading | Start it once, and close other large programs before |
+| First start: about 20 seconds until the live view is there | A picture is shown meanwhile, and the menu works. Later starts are faster |
 | The portable program needs some seconds before its window appears: it unpacks itself | The installed version |
 | On graphics inside the processor only Low and Medium run well | Lower the resolution slider too |
 | Playing together: some networks, mostly in companies and on mobile data, allow no direct connection. The game says so then | Another network, or let somebody else be the host |
@@ -16,7 +17,7 @@
 | When the host closes the game, it is over for everybody. The factory is saved at the host | Everybody comes back with a new code |
 | The voices come from a computer. They do not say your name or the name of your company | |
 | No gamepad, English only | Planned if wanted: tell me |
-| New in 1.4, played by programs and hardly by people: van, shops, the late levels, prices and pay | Your opinion |
+| New in 1.5.4, played by programs and hardly by people: talking to customers, the website, repairs, and the new prices | Your opinion |
 
 **Not tested:** Windows 10, AMD graphics, a freshly installed computer, several screens, Wine.
 
