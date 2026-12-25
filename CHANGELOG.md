@@ -1,5 +1,24 @@
 # What has changed
 
+## 1.5.5 (2026-12-25), open beta
+
+- Fixed: a machine became invisible when an automatic feeder was fitted, until something in the hall was moved
+- Employees really work: one person stands at one machine, with their hands on it, until its tray is empty. The machine only runs while somebody is there
+- You can hire more people in every size of the company (3, 5, 8 and 11 instead of 2, 4, 6 and 8), and machine operators cost about a quarter less
+- Automatic feeders have a job of their own now: they fit machines that are joined to a line, and then nobody has to stand there any more. Conveyors come first, feeders after them
+- The page Automation names the next step on the way from hand work to a line that runs alone, what it costs and what it changes, with one button
+- Orwell Hardware across the road opens at level 3 instead of 5: pick up material yourself instead of ordering it
+- Roller tracks from level 3: join two machines that stand close together, and parts roll on by themselves
+- Cartons can be opened, filled and closed again anywhere: come with a bin and press E, fill one straight from the inspection, pour one into another, or put it back on the packing bench. Before the label is on, the bench opens it again
+- The mouse stays in the game while you play, also with a second screen
+- A new level at the office computer is shown at the top, not in the corner
+- Any number of careers live beside each other. Starting or loading one never replaces another
+- Saved games know the version that wrote them and carry a checksum. A game that cannot be opened stays in the list, and says why. The game also saves when Windows shuts down
+- The tool of an automatic machine can be changed without stopping it first
+- Washers have real holes and lie sorted in small trays
+- Lines on the ground are clean, empty hands stay out of the picture, and in the office only the price tag beside you is shown
+- The first start is much faster, and full halls run smoother
+
 ## 1.5.4 (2026-12-25), open beta
 
 - Your own store: the old gatehouse becomes glass, oak and light, with your name above the door, prices on every shelf and a board behind the counter
