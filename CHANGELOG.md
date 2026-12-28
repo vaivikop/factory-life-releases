@@ -1,5 +1,24 @@
 # What has changed
 
+## 1.7.1 (2026-12-28), open beta
+
+- A factory for friends that stays: one code for good. Everybody who belongs to it can open it, also alone, and it goes on where the others left it. When the host leaves, the game goes on at the next friend
+- “Play together” shows all factories you have with friends: who is inside, who played last, and what happened while you were away
+- Without the internet you play on with your own copy. If somebody else has played meanwhile you see both and choose, and the other one is kept
+- Crafts, series and figures belong to you and not to the company, with 34 milestones of your own. New under Grow: “You” and “Your friends”
+- With friends the company grows a little more slowly than before, so that a level still means something
+- Hand a box to a friend, or throw it: whoever looks at it with free hands catches it
+- Show something with a hand: 1 waves, 2 says come here, 3 is a thumb up. Under the name of a friend stands what they are doing
+- Trolley and stacker roll on real wheels: they swing out, slide along walls and machines, and a load starts slowly. In a sharp bend at a run a box can fall
+- A box in your hands stays level at walls and door frames, and stays in view
+- The good offers on the telephone come early again: the old hand trolley after your first order, somebody who looks for work soon after
+- Research says clearly that it is only the know-how, and leads straight to the thing itself
+- A machine with a feeder keeps its new look, gets a loading arm over the blue tray, and is serviced at its own parts like all others
+- Fixed: a part that no order needed any more lay on a conveyor switch for ever and stopped the whole line
+- Employees no longer take breaks: whoever has nothing to do in their own job helps wherever hands are needed, and goes back when their own job calls
+- What is new is shown in the game: one card after an update, a short hint when you can use something for the first time, and a page “New” on the computer
+- The game needs a fifth less memory
+
 ## 1.7.0 (2026-12-28), open beta
 
 - Servicing is a job of its own at every machine, on the machine itself: brush out chips, tighten a dripping hose, pour oil up to the mark, change filters or a gas bottle. One sees what is wrong before, and that it is clean afterwards

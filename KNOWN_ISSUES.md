@@ -1,23 +1,23 @@
 # Known issues
 
-**Version 1.7.0, open beta**
+**Version 1.7.1, open beta**
 
 | What | What helps |
 |---|---|
 | Windows warns at the first start: the files are not signed | [Check the file](GETTING_STARTED.md#windows-warns-me) |
 | Smart App Control of Windows 11 blocks the game completely, where it is switched on | [Nothing yet](TROUBLESHOOTING.md#smart-app-control-blocks-the-game) |
 | Version 1.2 sometimes does not close | Corrected in 1.4. If it still happens, please tell me. The game saves every 20 seconds |
-| About 2 GB of memory at High, up to 2.3 GB while it loads | Close other programs. Lower levels were not measured |
+| About 1.6 GB of memory at High (0.7 GB in the Task Manager), more while it loads | Close other programs. Lower levels were not measured |
 | Started twice at the same moment, with little free memory, both copies crashed while loading | Start it once, and close other large programs before |
 | First start: 10 to 20 seconds until the live view is there | A picture is shown meanwhile, and the menu works. Later starts are faster |
 | The portable program needs some seconds before its window appears: it unpacks itself | The installed version |
 | On graphics inside the processor only Low and Medium run well | Lower the resolution slider too |
 | Playing together: some networks, mostly in companies and on mobile data, allow no direct connection. The game says so then | Another network, or let somebody else be the host |
 | Playing together is new, and was tried by programs on one computer, not yet by friends far apart | Tell me how it went |
-| When the host closes the game, it is over for everybody. The factory is saved at the host | Everybody comes back with a new code |
+| A factory with friends that stays is new, and was tried by programs on one computer, not yet by friends far apart | Every partner has a copy, and older versions are kept: open the list of your factories. Tell me how it went |
 | The voices come from a computer. They do not say your name or the name of your company | |
 | English only | Planned if wanted: tell me |
-| A bin in the hands tilts when it touches a wall or a door frame | It can be put down and taken up again |
+| Whoever walks into a wall with a box in the hands does not see the box for that moment | Stand still, or step back |
 | Under a closed roller door a thin bright line can flicker | |
 | The trailer in the menu still shows an older van | |
 | Gamepads are new, and were only tried with a simulated one | Tell me which one you have, and what does not work |
