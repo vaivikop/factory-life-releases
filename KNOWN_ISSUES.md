@@ -1,6 +1,6 @@
 # Known issues
 
-**Version 1.7.3, open beta**
+**Version 1.7.4, open beta**
 
 | What | What helps |
 |---|---|
@@ -10,7 +10,8 @@
 | About 1.6 GB of memory at High (0.7 GB in the Task Manager), more while it loads | Close other programs. Lower levels were not measured |
 | Started twice at the same moment, with little free memory, both copies crashed while loading | Start it once, and close other large programs before |
 | First start: 10 to 20 seconds until the live view is there | A picture is shown meanwhile, and the menu works. Later starts are faster |
-| In the first seconds after loading the picture can stand still for up to two or three seconds: the graphics driver prepares the materials | Wait a moment. If it still happens later, please tell me which graphics card you have |
+| Loading takes clearly longer once after every update: the graphics driver prepares all materials. After “Continue” the picture can stand still for a second | Wait for it once. If it still stands still later in the game, please tell me which graphics card you have |
+| New in 1.7.4, played by programs and hardly by people: the long road, own deliveries, pallets, the shops of the suppliers | Your opinion |
 | The portable program needs some seconds before its window appears: it unpacks itself | The installed version |
 | On graphics inside the processor only Low and Medium run well | Lower the resolution slider too |
 | Playing together: some networks, mostly in companies and on mobile data, allow no direct connection. The game says so then | Another network, or let somebody else be the host |

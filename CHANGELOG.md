@@ -1,5 +1,33 @@
 # What has changed
 
+## 1.7.4 (2026-12-28), open beta
+
+**Faster**
+
+- About half as many drawing orders for every picture. A large factory no longer slows the game down as much
+- No more standing still when you get into the van
+- The graphics are prepared completely before the menu lets you in, instead of holding up the game afterwards. That makes loading a few seconds longer, and clearly longer once after an update. Meanwhile there is a press at work, and something to read about your factory
+- Whoever has a frame limit gets even pictures instead of as many as possible: that looks smoother
+
+**The long road**
+
+- A road out of the town and back: along the harbour, past the station with its level crossing, up to the clinic and the turbines. New places open with your level
+- “We bring it”: from level 8 on you can take an order to the customer in your own van
+- A shop for every supplier, east of the town and near the harbour. At the counter everything costs less, and there is no delivery fee
+- “Go there” at the computer: it closes, the van knows the way, and an arrow leads you
+- Pallets with film, from level 10 on
+
+**People who think along**
+
+- Employees carry several boxes at once, put material onto shelves, hand back empty bins, and sell cartons that nobody has ordered when goods-out fills up
+- The most urgent order comes first, for people and for machines
+- With several machines of one kind nobody waits for the other any more, and one machine out of reach keeps nobody from the rest
+- A conveyor that would shut in another machine is refused, and says so
+
+**More space**
+
+- Rent the next part of the hall right at the chain, or on the first page of the computer. The North bay now comes with level 14
+
 ## 1.7.3 (2026-12-28), open beta
 
 A small update against stutter, and against factories that stood still.
