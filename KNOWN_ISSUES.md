@@ -1,6 +1,6 @@
 # Known issues
 
-**Version 1.6.0, open beta**
+**Version 1.7.0, open beta**
 
 | What | What helps |
 |---|---|
@@ -17,8 +17,11 @@
 | When the host closes the game, it is over for everybody. The factory is saved at the host | Everybody comes back with a new code |
 | The voices come from a computer. They do not say your name or the name of your company | |
 | English only | Planned if wanted: tell me |
+| A bin in the hands tilts when it touches a wall or a door frame | It can be put down and taken up again |
+| Under a closed roller door a thin bright line can flicker | |
+| The trailer in the menu still shows an older van | |
 | Gamepads are new, and were only tried with a simulated one | Tell me which one you have, and what does not work |
-| New in 1.6, played by programs and hardly by people: the office computer, orders, suppliers, chapters, the hand work at each machine, the two new places to buy | Your opinion |
+| New in 1.6 and 1.7, played by programs and hardly by people: the office computer, orders, suppliers, chapters, hand work and servicing at each machine, the new sounds, the two new places to buy | Your opinion |
 
 **Not tested:** Windows 10, AMD graphics, a freshly installed computer, several screens, Wine.
 

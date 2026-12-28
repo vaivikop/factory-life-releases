@@ -1,5 +1,22 @@
 # What has changed
 
+## 1.7.0 (2026-12-28), open beta
+
+- Servicing is a job of its own at every machine, on the machine itself: brush out chips, tighten a dripping hose, pour oil up to the mark, change filters or a gas bottle. One sees what is wrong before, and that it is clean afterwards
+- A tool is changed where it really sits: the blade at the saw, the bit in the chuck
+- Machines with a feeder open a door of their own, and the drive slides out
+- When a box is loaded onto a tray one sees every part go over, and collecting sweeps the parts into the box
+- Every machine sounds different, and one hears a blunt tool. Goods sound by material and weight. New: rain on the roof, birds, crickets, thunder
+- Seven volumes instead of four, mouse speed for hand work, and running after one press of the key
+- Hands hold what they carry: by the grips of a bin, by the sides of a carton. Heavy things feel heavy, and the middle of the screen stays free
+- The hall is worn where people walk, lamps hang where their light comes from, and rented parts get a new floor and more light
+- The way “Specialist” pays as much as the others: a fifth more for the own goods
+- Smoother light without dark rims, clearer floors, grey asphalt
+- The last machines modelled anew: automatic welding cell, spray booth, case packer, vision station, conveyors
+- Main menu, saved games, pause and display in one calm look, for every shape of screen. A switch for high contrast
+- Before a large purchase one sees what is left, what it costs every hour, and what it brings
+- The computer warns when a machine uses up material that your orders need, and shows which tool wears out next
+
 ## 1.6.0 (2026-12-25), open beta
 
 - A new office computer: seven sections (Today, Orders, Buy, Factory, Sell, Grow, Money) instead of a long list, one layout for every page, pictures of the things themselves, larger texts. It fits every size of window
