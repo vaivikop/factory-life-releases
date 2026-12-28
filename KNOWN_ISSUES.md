@@ -1,6 +1,6 @@
 # Known issues
 
-**Version 1.7.1, open beta**
+**Version 1.7.2, open beta**
 
 | What | What helps |
 |---|---|
@@ -21,7 +21,7 @@
 | Under a closed roller door a thin bright line can flicker | |
 | The trailer in the menu still shows an older van | |
 | Gamepads are new, and were only tried with a simulated one | Tell me which one you have, and what does not work |
-| New in 1.6 and 1.7, played by programs and hardly by people: the office computer, orders, suppliers, chapters, hand work and servicing at each machine, the new sounds, the two new places to buy | Your opinion |
+| New since 1.6, played by programs and hardly by people: the office computer, orders, suppliers, chapters, hand work and servicing at each machine, the new sounds, the two new places to buy | Your opinion |
 
 **Not tested:** Windows 10, AMD graphics, a freshly installed computer, several screens, Wine.
 

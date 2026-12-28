@@ -1,5 +1,14 @@
 # What has changed
 
+## 1.7.2 (2026-12-28), open beta
+
+- Packing is new. Bins and flat cartons beside the bench are used from where they stand, the display says for which order you pack and what is still missing, and finished cartons roll aside: one lift takes as many as you can carry, or a trolley beside the bench takes them all
+- Every carton stays as you have packed it, with crooked tape or a gap. What breaks easily gets brown paper, a neat carton gets a seal with your sign, and customers notice
+- Work by hand flows: bins beside a machine are used directly, and one batch follows the other without stepping back
+- One feels the metal: thick steel is heavy in the hand, aluminium runs, and a clean cut clicks a little higher every time. Practised hands meet hard spots and parts that slip
+- The van drives better: it steers with a few taps, one feels its weight, and it no longer spins in the rain. Three views with V, R looks back
+- Employees leave alone what you are about to use: the box you look at, and the machine you stand at
+
 ## 1.7.1 (2026-12-28), open beta
 
 - A factory for friends that stays: one code for good. Everybody who belongs to it can open it, also alone, and it goes on where the others left it. When the host leaves, the game goes on at the next friend
