@@ -1,5 +1,18 @@
 # What has changed
 
+## 1.7.3 (2026-12-28), open beta
+
+A small update against stutter, and against factories that stood still.
+
+- The picture no longer stands still for one or two seconds when a new hint or button appears, which happened mostly at the machines. In the first seconds after loading it can still happen
+- The setting “Lower the resolution by itself when it gets slow” no longer reacts to one such moment
+- Hand work answers the mouse directly again: thick steel and hard spots no longer slow the tool down, the last moment of a clean cut no longer runs in slow motion, and a worn tool no longer shakes the picture
+- Employees no longer stand around while there is work: cartons that are too poor for an order do not count for it any more, so better ones are made as long as good material is here
+- The packing bench fills whatever carton it can, and no longer waits because parts for another product are missing
+- Parts that somebody has put into a bin are brought back to the line when it needs them
+- Without a technician the others now change a worn tool at automatic machines too. Before, nobody did, and the machine made more and more faulty parts
+- On the pages of the machines the state can be read again. It was squeezed over the name
+
 ## 1.7.2 (2026-12-28), open beta
 
 - Packing is new. Bins and flat cartons beside the bench are used from where they stand, the display says for which order you pack and what is still missing, and finished cartons roll aside: one lift takes as many as you can carry, or a trolley beside the bench takes them all
