@@ -12,7 +12,7 @@ LABEL org.opencontainers.image.title="factory-life-api" \
 ENV NODE_ENV=production PORT=8080 FILES_PATH=/files
 WORKDIR /app
 COPY --chown=node:node --from=dependencies /app/node_modules ./node_modules
-COPY --chown=node:node package.json server.mjs db.mjs files.mjs rooms.mjs stats.mjs ./
+COPY --chown=node:node package.json server.mjs db.mjs factories.mjs files.mjs rooms.mjs stats.mjs ./
 COPY --chown=node:node public ./public
 # the volume for the files of the game gets its owner from here
 RUN mkdir /files && chown node:node /files
@@ -42,6 +42,7 @@ backup() {
   mkdir -p "$work/$name/database"
   MYSQL_PWD="$DB_PASSWORD" mysqldump --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" \
     --single-transaction --no-tablespaces --default-character-set=utf8mb4 \
+    --ignore-table="$DB_NAME.factory_saves" \
     --result-file="$work/$name/database/$DB_NAME.sql" "$DB_NAME"
   tail -n 1 "$work/$name/database/$DB_NAME.sql" | grep -q 'Dump completed'
   cp -R /code "$work/$name/code"

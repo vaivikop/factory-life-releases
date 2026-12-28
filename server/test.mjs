@@ -5,8 +5,10 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
+import { gzipSync } from 'node:zlib';
 import { after, before, test } from 'node:test';
 import mysql from 'mysql2/promise';
+import { connect } from './db.mjs';
 import { part, shelf } from './files.mjs';
 import { iceFrom, rooms } from './rooms.mjs';
 import { report, visit } from './stats.mjs';
@@ -92,7 +94,8 @@ before(async () => {
     password: DB.DB_PASSWORD,
     database: DB.DB_NAME,
   });
-  for (const t of ['links', 'players', 'feedback', 'installs', 'errors', 'hits']) await c.query(`DELETE FROM ${t}`);
+  for (const t of ['links', 'players', 'feedback', 'installs', 'errors', 'hits', 'factories'])
+    await c.query(`DELETE FROM ${t}`);
   await c.end();
 });
 after(async () => {
@@ -639,7 +642,15 @@ test('short questions: stars and ticks, words are welcome but not needed', async
 });
 test('no website can let its visitors write here, only the game and our own page', async () => {
   const evil = { headers: { Origin: 'https://evil.test' } };
-  for (const p of ['/api/feedback', '/api/stats', '/api/stats/forget', '/api/room/open', '/api/room/look', '/api/join'])
+  for (const p of [
+    '/api/feedback',
+    '/api/stats',
+    '/api/stats/forget',
+    '/api/room/open',
+    '/api/room/look',
+    '/api/factory/mine',
+    '/api/join',
+  ])
     assert.equal((await post(p, {}, evil)).status, 403, p);
   assert.equal((await post('/api/stats', {}, { headers: { Origin: 'null' } })).status, 403);
   // our own page gets as far as being told what is missing, also without JavaScript
@@ -716,6 +727,232 @@ test('nobody can try all codes or use up all rooms, and a right code still works
   } finally {
     q.closeAllConnections();
     await new Promise((done) => q.close(done));
+  }
+});
+/** A server behind Cloudflare, so that every question can come from another home. The rules themselves are tried in the game (`tests/factories.test.ts`), here it is about MySQL, HTTP and the limits. */
+const another = async () => {
+  const q = await start(
+    {
+      PUBLIC_URL: 'https://api.test/',
+      SITE_URL: 'https://site.test/game',
+      ADMIN_KEY: KEY,
+      ...DB,
+      PORT: '0',
+      TRUST_PROXY: 'cloudflare',
+      FILES_URL: 'none',
+      FILES_PATH: join(dir, 'other'),
+    },
+    { sendMail: async () => undefined },
+  );
+  const to = `http://127.0.0.1:${q.address().port}/api/factory/`;
+  let n = 0;
+  return {
+    ask: async (who, what, b = {}, ip = `10.1.${n >> 8}.${n++ & 255}`) => {
+      const r = await fetch(to + what, {
+        method: 'POST',
+        headers: { 'cf-connecting-ip': ip },
+        body: JSON.stringify({ key: who.repeat(32), ...b }),
+      });
+      return { status: r.status, ...(await r.json()) };
+    },
+    to,
+    async end() {
+      q.closeAllConnections();
+      await new Promise((done) => q.close(done));
+    },
+  };
+};
+const packed = (n) => gzipSync(JSON.stringify({ version: 3, n, name: 'Größe ₹ 🏭' })).toString('base64');
+const SUM = { name: 'Größe ₹ 🏭', level: 5, day: 3, clock: 600.25, money: -250000, units: 9, version: '1.7.1' };
+const face = (name) => ({ name, color: '#e0563f', look: 1 });
+const idOf = (who) => sha(who.repeat(32));
+const sql = async (q, v = []) => {
+  const c = await mysql.createConnection({
+    host: DB.DB_HOST,
+    port: Number(DB.DB_PORT),
+    user: DB.DB_USER,
+    password: DB.DB_PASSWORD,
+    database: DB.DB_NAME,
+  });
+  try {
+    return (await c.query(q, v))[0];
+  } finally {
+    await c.end();
+  }
+};
+test('a factory of friends: made, let in, played by each of them, also over a restart, and deleted without a trace', async () => {
+  let s = await another();
+  try {
+    const f = await s.ask('a', 'new', { card: face('Ann 🏭'), save: packed(1), sum: SUM });
+    assert.equal(f.status, 200, JSON.stringify(f));
+    const { code } = f;
+    const open = (who, o = {}) => s.ask(who, 'open', { code, card: face(who), game: '1.7.1', ...o });
+    assert.deepEqual(await open('b'), { status: 202, as: 'asking', inside: true });
+    assert.equal((await s.ask('a', 'let', { code, hash: idOf('b'), yes: true })).status, 200);
+    assert.equal((await open('b')).as, 'guest');
+    const mine = (await s.ask('b', 'mine')).list;
+    assert.equal(mine.length, 1);
+    assert.deepEqual(mine[0].sum, SUM);
+    assert.deepEqual(mine[0].inside, ['Ann 🏭']);
+    assert.deepEqual(
+      mine[0].members.map((m) => [m.hash, m.name, m.role]),
+      [
+        [idOf('a'), 'Ann 🏭', 'owner'],
+        [idOf('b'), 'b', 'partner'],
+      ],
+    );
+    assert.deepEqual((await s.ask('n', 'mine')).list, []);
+    // the server is redeployed while Ann plays: she goes on, and nobody takes it from her
+    await s.end();
+    s = await another();
+    assert.equal((await open('b')).as, 'guest');
+    const r = await s.ask('a', 'save', { code, lease: f.lease, rev: 1, save: packed(2), sum: SUM, in: [idOf('b')] });
+    assert.deepEqual([r.status, r.rev, r.room?.code], [200, 2, code]);
+    const end = {
+      code,
+      lease: f.lease,
+      rev: 2,
+      save: packed(3),
+      sum: { ...SUM, level: 6 },
+      log: [{ t: 'level', n: 6 }],
+    };
+    assert.deepEqual(await s.ask('a', 'close', end), { status: 200, rev: 3 });
+    const b = await open('b');
+    // exactly the bytes that were sent
+    assert.deepEqual([b.as, b.rev, b.save, b.sum.level], ['host', 3, packed(3), 6]);
+    const old = (await s.ask('b', 'old', { code })).list;
+    assert.deepEqual(
+      old.map((q) => [q.rev, q.by, q.sum.level]),
+      [
+        [2, 'Ann 🏭', 5],
+        [1, 'Ann 🏭', 5],
+      ],
+    );
+    await s.ask('b', 'close', { code, lease: b.lease, rev: 3, save: packed(4), sum: SUM });
+    assert.deepEqual(await s.ask('a', 'back', { code, rev: 1 }), { status: 200, rev: 5 });
+    assert.equal((await open('a')).save, packed(1));
+    // another code, the same factory
+    const fresh = (await s.ask('a', 'code', { code })).code;
+    assert.equal((await open('b')).status, 404);
+    assert.equal((await s.ask('b', 'mine')).list[0].code, fresh);
+    assert.equal((await s.ask('a', 'keep', { code: fresh, save: packed(9), sum: SUM })).status, 200);
+    // nobody who reads the database can come as somebody else
+    const all = JSON.stringify([
+      await sql('SELECT id, code, data FROM factories'),
+      await sql('SELECT * FROM factory_people'),
+    ]);
+    assert.ok(all.includes(idOf('a')));
+    assert.ok(!all.includes('a'.repeat(32)) && !all.includes('10.1.0'));
+    // Ben goes, and nothing of him stays
+    await s.ask('b', 'leave', { code: fresh });
+    const left = JSON.stringify([
+      await sql('SELECT data FROM factories'),
+      await sql('SELECT by_hash FROM factory_saves'),
+      await sql('SELECT * FROM factory_people'),
+    ]);
+    assert.ok(!left.includes(idOf('b')));
+    assert.equal((await (await admin('/admin/overview')).json()).factories, 1);
+    assert.equal((await s.ask('a', 'delete', { code: fresh })).status, 200);
+    for (const t of ['factories', 'factory_people', 'factory_saves'])
+      assert.deepEqual(await sql(`SELECT COUNT(*) AS n FROM ${t}`), [{ n: 0 }], t);
+  } finally {
+    await s.end();
+  }
+});
+test('of eight who open a factory in the same moment exactly one is the host, every time', async () => {
+  const s = await another();
+  try {
+    const { code, lease } = await s.ask('a', 'new', { card: face('Ann'), save: packed(1), sum: SUM });
+    const all = [...'abcdefgh'];
+    for (const w of all.slice(1)) {
+      await s.ask(w, 'open', { code, card: face(w), game: '1.7.1' });
+      assert.equal((await s.ask('a', 'let', { code, hash: idOf(w), yes: true })).status, 200);
+    }
+    await s.ask('a', 'close', { code, lease, rev: 1, save: packed(1), sum: SUM });
+    for (let round = 0; round < 8; round++) {
+      const l = await Promise.all(all.map((w) => s.ask(w, 'open', { code, card: face(w), game: '1.7.1' })));
+      assert.deepEqual(
+        l.map((q) => q.as).sort(),
+        [...Array(7).fill('guest'), 'host'],
+        JSON.stringify(l.map((q) => [q.status, q.as, q.error])),
+      );
+      const i = l.findIndex((q) => q.as === 'host');
+      // others ask, are let in and look at their lists meanwhile: nobody gets in anybody's way
+      const r = await Promise.all([
+        s.ask(all[i], 'close', { code, lease: l[i].lease, rev: l[i].rev, save: packed(round), sum: SUM }),
+        ...all.map((w) => s.ask(w, 'mine')),
+        ...all.map((w) => s.ask(w, 'new', { card: face(w), save: packed(1), sum: SUM })),
+        s.ask('z', 'open', { code, card: face('z'), game: '1.7.1' }),
+      ]);
+      assert.deepEqual(
+        [...new Set(r.map((q) => q.status))].sort(),
+        [200, 202],
+        JSON.stringify(r.filter((q) => q.status >= 400)),
+      );
+    }
+    // a year later
+    const db = await connect(DB);
+    assert.equal((await sql('SELECT COUNT(*) AS n FROM factories'))[0].n, 65);
+    await db.factories.sweep(new Date(Date.now() - 1000 * 3600));
+    assert.equal(await db.factories.size(), 65);
+    await db.factories.sweep(new Date(Date.now() + 1000));
+    assert.equal(await db.factories.size(), 0);
+    await db.close();
+  } finally {
+    await s.end();
+  }
+});
+test('factories: too much, too often and nonsense', async () => {
+  const s = await another();
+  try {
+    const b = { card: face('Eve'), save: packed(1), sum: SUM };
+    // said beforehand, and only found out while reading
+    const huge = JSON.stringify({ key: 'e'.repeat(32), x: 'x'.repeat(600_000) });
+    const send = (body, o = {}) =>
+      fetch(`${s.to}mine`, { method: 'POST', headers: { 'cf-connecting-ip': '10.9.0.1' }, body, ...o });
+    assert.equal((await send(huge)).status, 413);
+    assert.equal((await send(new Blob([huge]).stream(), { duplex: 'half' })).status, 413);
+    for (const x of ['', '5', 'null', '[]', '{', '"a"']) assert.equal((await send(x)).status, 400, x);
+    assert.equal((await fetch(`${s.to}mine`)).status, 404);
+    assert.equal((await s.ask('e', 'nothing')).status, 404);
+    // half an emoji, and what other databases have fallen for
+    const r = await s.ask('e', 'new', {
+      ...b,
+      card: { name: "\ud83c'; DROP TABLE factories; --", color: 'red', look: -1 },
+      sum: { ...SUM, name: `${'x'.repeat(59)}🏭` },
+    });
+    assert.equal(r.status, 200, JSON.stringify(r));
+    assert.equal((await s.ask('e', 'mine')).list[0].members[0].name, "'; DROP TABLE fac");
+    for (const code of ["' OR 1=1", '%', ['x'], { a: 1 }, null, 5, 'A-1', 'KESTREL-48271'])
+      assert.equal((await s.ask('e', 'delete', { code })).status, 404, String(code));
+    // ten new ones a day for one home, whoever asks
+    const made = [];
+    for (let i = 0; i < 12; i++) made.push((await s.ask(String.fromCharCode(97 + i), 'new', b, '10.9.0.2')).status);
+    assert.deepEqual(made, [...Array(10).fill(200), 429, 429]);
+    // sixty times through the door in an hour
+    const { code } = r;
+    const doors = [];
+    for (let i = 0; i < 61; i++)
+      doors.push((await s.ask('e', 'open', { code, card: face('Eve'), game: '1.7.1' }, '10.9.0.3')).status);
+    assert.deepEqual([doors.filter((q) => q === 200).length, doors.at(-1)], [60, 429]);
+    // forty wrong codes, and then not even a right one
+    const tries = [];
+    for (let i = 0; i < 41; i++)
+      tries.push(
+        (await s.ask('q', 'open', { code: 'NOBODY-0000', card: face('q'), game: '1.7.1' }, '10.9.0.4')).status,
+      );
+    assert.deepEqual([tries.filter((q) => q === 404).length, tries.at(-1)], [40, 429]);
+    assert.equal((await s.ask('e', 'open', { code, card: face('Eve'), game: '1.7.1' }, '10.9.0.4')).status, 429);
+    // a room is never opened with the code of a factory
+    const room = await fetch(s.to.replace('factory', 'room') + 'look', {
+      method: 'POST',
+      headers: { 'cf-connecting-ip': '10.9.0.5' },
+      body: JSON.stringify({ code }),
+    });
+    assert.equal(room.status, 200);
+  } finally {
+    await s.end();
+    await sql('DELETE FROM factories');
   }
 });
 // the last one, because nobody can sign up after it

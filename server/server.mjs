@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
 import { connect } from './db.mjs';
+import { factories, LIMITS } from './factories.mjs';
 import { FILES, shelf } from './files.mjs';
 import { iceFrom, rooms } from './rooms.mjs';
 import { report, visit } from './stats.mjs';
@@ -245,6 +246,11 @@ export async function start(env = process.env, mailer = null) {
     new Promise((done, fail) => {
       const l = [];
       let n = 0;
+      // whoever says beforehand that it is too much is not listened to at all
+      if (Number(req.headers['content-length']) > most) {
+        req.resume();
+        return fail(Object.assign(new Error('too large'), { code: 413 }));
+      }
       req.on('data', (c) => {
         if ((n += c.length) > most) {
           // the rest is read and thrown away, so that the answer still gets through
@@ -474,6 +480,7 @@ export async function start(env = process.env, mailer = null) {
         files: { ...files.state, busy: files.busy() },
         rules: { uses, days },
         rooms: meet.size(),
+        factories: await db.factories.size(),
         relay: !!(env.TURN_KEY_ID && env.TURN_KEY_TOKEN),
         ...(await db.overview(new Date(Date.now() - 30 * DAY))),
       });
@@ -540,7 +547,8 @@ export async function start(env = process.env, mailer = null) {
     '/text.woff2': 'font/woff2',
     '/bold.woff2': 'font/woff2',
   };
-  const meet = rooms(iceFrom(env));
+  const meet = rooms(iceFrom(env), Date.now, db.factories.taken);
+  const works = factories(db.factories, meet);
   /** Friends who want to play together find each other here. The game asks, not a page, so nothing has to be allowed for other websites. */
   async function room(req, res, what) {
     const later = () => json(res, 429, { error: 'Too many attempts. Please try again in an hour' });
@@ -558,8 +566,32 @@ export async function start(env = process.env, mailer = null) {
     // friends may mistype a code. But nobody can try them all, whichever way they ask
     const asks = what === 'look' || what === 'knock';
     if (asks && times(`code ${who(req)}`).length >= 40) return later();
-    const [code, v] = await meet[what](b);
+    const [code, v] = await works.room(what, b);
     if (asks && code === 404) often(`code ${who(req)}`, 40, HOUR);
+    return json(res, code, v);
+  }
+  /** Factories that friends have together. What may be asked, and by whom, stands in `factories.mjs`. Here is only how often. */
+  async function factory(req, res, what) {
+    const at = who(req);
+    if (
+      often(`factory ${at}`, 1200, HOUR) ||
+      (what === 'open' && often(`enter ${at}`, 60, HOUR)) ||
+      (what === 'new' && (times('all factories').length >= 2000 || often(`found ${at}`, 10, DAY)))
+    )
+      return json(res, 429, { error: 'Too many attempts. Please try again later' });
+    let b;
+    try {
+      b = JSON.parse(await read(req, LIMITS.body));
+    } catch (e) {
+      if (e.code === 413) throw e;
+      return json(res, 400, { error: 'That could not be read' });
+    }
+    // the same count as for the rooms: a code is a code, whichever door somebody tries
+    if (what === 'open' && times(`code ${at}`).length >= 40)
+      return json(res, 429, { error: 'Too many attempts. Please try again in an hour' });
+    const [code, v] = await works.ask(what, b);
+    if (what === 'open' && code === 404) often(`code ${at}`, 40, HOUR);
+    if (what === 'new' && code === 200) often('all factories', 2000, DAY);
     return json(res, code, v);
   }
   /** The file itself, after the page behind the link has said yes. */
@@ -581,7 +613,7 @@ export async function start(env = process.env, mailer = null) {
       if (g && (req.method === 'GET' || req.method === 'HEAD')) return await give(req, res, g[1], g[2], g[3]);
       if (path === '/api/join' && (req.method === 'POST' || req.method === 'OPTIONS')) return await join_(req, res);
       // a browser says from which website it writes, the game does not. So no website can let its visitors write here
-      if (/^\/api\/(feedback|stats|room)(\/|$)/.test(path) && req.headers.origin !== undefined)
+      if (/^\/api\/(feedback|stats|room|factory)(\/|$)/.test(path) && req.headers.origin !== undefined)
         return json(res, 403, { error: 'Only for the game' });
       if (path === '/api/feedback' && req.method === 'POST') return await feedback(req, res);
       if ((path === '/api/stats' || path === '/api/stats/forget') && req.method === 'POST')
@@ -589,6 +621,8 @@ export async function start(env = process.env, mailer = null) {
       if (path === '/api/hit' && req.method === 'POST') return await hit(req, res);
       const r = /^\/api\/room\/(open|host|look|knock|answer)$/.exec(path);
       if (r && req.method === 'POST') return await room(req, res, r[1]);
+      const w = /^\/api\/factory\/([a-z]+)$/.exec(path);
+      if (w && req.method === 'POST') return await factory(req, res, w[1]);
       if (d) return await door(req, res, d[1], d[2]);
       if (path === '/admin' || path.startsWith('/admin/')) return await admin(req, res, path);
       if (Object.hasOwn(STATIC, path))
@@ -604,7 +638,13 @@ export async function start(env = process.env, mailer = null) {
       if (path === '/') return send(res, 302, 'text/plain', '', { Location: SITE });
       return json(res, 404, { error: 'There is nothing here' });
     } catch (e) {
-      if (e.code !== 413) console.error(req.method, req.url.replace(/\/(d|get)\/[\w-]+/, '/$1/…'), e.message);
+      // what MySQL says can contain what somebody has sent, for example a code
+      if (e.code !== 413)
+        console.error(
+          req.method,
+          req.url.split('?')[0].replace(/\/(d|get)\/[\w-]+/, '/$1/…'),
+          e.sqlState ? e.code : e.message,
+        );
       if (res.headersSent) return;
       if (e.code === 413) json(res, 413, { error: 'That is too large' }, { Connection: 'close' });
       else json(res, 500, { error: 'Something went wrong. Please try again' });
@@ -614,6 +654,8 @@ export async function start(env = process.env, mailer = null) {
     db.sweep(new Date(Date.now() - 30 * DAY)).catch((e) => console.error('sweep:', e.message));
     // numbers about the game are kept for a year and a half
     db.sweepReports(new Date(Date.now() - 550 * DAY)).catch((e) => console.error('sweep:', e.message));
+    // a factory where nobody has been for a year
+    db.factories.sweep(new Date(Date.now() - 365 * DAY)).catch((e) => console.error('sweep:', e.message));
   }, 6 * HOUR);
   broom.unref();
   if (env.FILES_URL !== 'none')

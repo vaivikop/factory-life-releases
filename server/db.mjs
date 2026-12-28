@@ -49,6 +49,35 @@ const SCHEMA = [
     KEY downloads_created (created_at),
     CONSTRAINT downloads_player_fk FOREIGN KEY (player_id) REFERENCES players (id) ON DELETE CASCADE
   ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4`,
+  // factories that friends have together. `data` is what `factories.mjs` knows about one: people, questions, who is in it. `save` is the newest version
+  `CREATE TABLE IF NOT EXISTS factories (
+    id CHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
+    code VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    data JSON NOT NULL,
+    save MEDIUMBLOB NOT NULL,
+    used_at DATETIME(3) NOT NULL,
+    UNIQUE KEY factories_code (code),
+    KEY factories_used (used_at)
+  ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4`,
+  // who belongs to which, by the checksum of their secret
+  `CREATE TABLE IF NOT EXISTS factory_people (
+    hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    factory_id CHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    PRIMARY KEY (hash, factory_id),
+    KEY factory_people_factory (factory_id),
+    CONSTRAINT factory_people_fk FOREIGN KEY (factory_id) REFERENCES factories (id) ON DELETE CASCADE
+  ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4`,
+  // older versions. The nightly backup leaves this table out, see Dockerfile
+  `CREATE TABLE IF NOT EXISTS factory_saves (
+    factory_id CHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    rev BIGINT UNSIGNED NOT NULL,
+    at BIGINT UNSIGNED NOT NULL,
+    by_hash VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    summary JSON NOT NULL,
+    save MEDIUMBLOB NOT NULL,
+    PRIMARY KEY (factory_id, rev),
+    CONSTRAINT factory_saves_fk FOREIGN KEY (factory_id) REFERENCES factories (id) ON DELETE CASCADE
+  ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4`,
 ];
 /** Columns that came later: table, column, what it is. They are added once, and what is stored stays. */
 const LATER = [
@@ -58,6 +87,85 @@ const LATER = [
 ];
 /** Waiting does not help against these. */
 const HOPELESS = new Set(['ER_ACCESS_DENIED_ERROR', 'ER_DBACCESS_DENIED_ERROR', 'ER_BAD_DB_ERROR']);
+
+/** The factories of friends, as `factories.mjs` wants to have them. The same in memory stands in `tests/factory-server.ts` of the game. */
+function shared({ run, together }) {
+  const join = (q, id, hash) => q('INSERT INTO factory_people (hash, factory_id) VALUES (?, ?)', [hash, id]);
+  return {
+    size: async () => (await run('SELECT COUNT(*) AS n FROM factories'))[0].n,
+    taken: async (code) => (await run('SELECT 1 FROM factories WHERE code = ?', [code])).length > 0,
+    of: async (hash) =>
+      (
+        await run('SELECT f.data FROM factory_people p JOIN factories f ON f.id = p.factory_id WHERE p.hash = ?', [
+          hash,
+        ])
+      ).map((r) => r.data),
+    count: async (hash) => (await run('SELECT COUNT(*) AS n FROM factory_people WHERE hash = ?', [hash]))[0].n,
+    create: (f, save) =>
+      together(async (q) => {
+        await q('INSERT INTO factories (id, code, data, save, used_at) VALUES (?, ?, ?, ?, ?)', [
+          f.id,
+          f.code,
+          JSON.stringify(f),
+          save,
+          new Date(f.used),
+        ]);
+        for (const m of f.members) await join(q, f.id, m.hash);
+        return true;
+      }).catch((e) => {
+        if (e.code === 'ER_DUP_ENTRY') return false;
+        throw e;
+      }),
+    change: (code, work) =>
+      together(async (q) => {
+        // locked until everything is written: of two who come in the same moment, one waits here
+        const [row] = await q('SELECT id, data FROM factories WHERE code = ? FOR UPDATE', [code]);
+        if (!row) return work(null, null);
+        const { id, data: f } = row;
+        const was = JSON.stringify(f);
+        const people = f.members.map((m) => m.hash);
+        const put = (sql, v, rest = []) =>
+          q(`REPLACE INTO factory_saves (factory_id, rev, at, by_hash, summary, save) ${sql}`, [
+            id,
+            v.rev,
+            v.at,
+            v.by,
+            JSON.stringify(v.sum),
+            ...rest,
+          ]);
+        const answer = await work(f, {
+          read: async () => (await q('SELECT save FROM factories WHERE id = ?', [id]))[0].save,
+          write: (save) => q('UPDATE factories SET save = ? WHERE id = ?', [save, id]),
+          archive: async (v) =>
+            put('VALUES (?, ?, ?, ?, ?, ?)', v, [(await q('SELECT save FROM factories WHERE id = ?', [id]))[0].save]),
+          add: (v, save) => put('VALUES (?, ?, ?, ?, ?, ?)', v, [save]),
+          list: () =>
+            q('SELECT rev, at, by_hash AS `by`, summary AS `sum` FROM factory_saves WHERE factory_id = ?', [id]),
+          get: async (rev) =>
+            (await q('SELECT save FROM factory_saves WHERE factory_id = ? AND rev = ?', [id, rev]))[0].save,
+          drop: (revs) =>
+            q(`DELETE FROM factory_saves WHERE factory_id = ? AND rev IN (${revs.map(() => '?')})`, [id, ...revs]),
+          unname: (hash) => q("UPDATE factory_saves SET by_hash = '' WHERE factory_id = ? AND by_hash = ?", [id, hash]),
+        });
+        if (f.gone) await q('DELETE FROM factories WHERE id = ?', [id]);
+        else if (JSON.stringify(f) !== was) {
+          await q('UPDATE factories SET code = ?, data = ?, used_at = ? WHERE id = ?', [
+            f.code,
+            JSON.stringify(f),
+            new Date(f.used),
+            id,
+          ]);
+          const now = f.members.map((m) => m.hash);
+          for (const h of now) if (!people.includes(h)) await join(q, id, h);
+          for (const h of people)
+            if (!now.includes(h)) await q('DELETE FROM factory_people WHERE hash = ? AND factory_id = ?', [h, id]);
+        }
+        return answer;
+      }),
+    /** Factories that nobody has opened since. */
+    sweep: (before) => run('DELETE FROM factories WHERE used_at < ?', [before]),
+  };
+}
 
 export async function connect(env) {
   const pool = mysql.createPool({
@@ -123,6 +231,7 @@ export async function connect(env) {
 
   return {
     ...stats({ run, together }),
+    factories: shared({ run, together }),
     alive: () => run('SELECT 1'),
     close: () => pool.end(),
 

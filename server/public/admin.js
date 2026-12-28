@@ -216,7 +216,11 @@ function days(title, list, color, over = 30, mean = false) {
       el(
         'table',
         {},
-        el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, week > 1 ? 'Week from' : 'Day'), el('th', { scope: 'col' }, title))),
+        el(
+          'thead',
+          {},
+          el('tr', {}, el('th', { scope: 'col' }, week > 1 ? 'Week from' : 'Day'), el('th', { scope: 'col' }, title)),
+        ),
         el(
           'tbody',
           {},
@@ -264,12 +268,25 @@ const sheet = (title, note, heads, rows) =>
           el(
             'table',
             { class: 'sheet' },
-            el('thead', {}, el('tr', {}, heads.map((h) => el('th', { scope: 'col' }, h)))),
+            el(
+              'thead',
+              {},
+              el(
+                'tr',
+                {},
+                heads.map((h) => el('th', { scope: 'col' }, h)),
+              ),
+            ),
             el(
               'tbody',
               {},
               rows.map(([first, ...r]) =>
-                el('tr', {}, el('th', { scope: 'row' }, first), r.map((c) => el('td', {}, c instanceof Node ? c : String(c)))),
+                el(
+                  'tr',
+                  {},
+                  el('th', { scope: 'row' }, first),
+                  r.map((c) => el('td', {}, c instanceof Node ? c : String(c))),
+                ),
               ),
             ),
           ),
@@ -311,20 +328,28 @@ function overview() {
     el('h1', {}, 'Overview'),
     troubles().map((t) => el('p', { class: 'trouble' }, t, ' ', el('a', { href: '#server' }, 'Look'))),
     figures([
-      ...(data.stats.all.n ? [['Playing now', String(data.stats.playing.n), `${count(data.stats.play.players, 'player')} in ${data.stats.days} days`]] : []),
-        ['Players', String(l.length), 'have signed up'],
-        ['Downloaded', String(got), `${share(got, l.length)} of them`],
-        ['Would pay', share(of('yes'), l.length), `and ${share(of('maybe'), l.length)} maybe`],
-        [
-          'Fair price',
-          fair('INR') === null ? '–' : `₹${fair('INR')}`,
-          fair('USD') === null ? 'in the middle' : `or $${fair('USD')}, in the middle`,
-        ],
-        [
-          'Rating',
-          mean ?? '–',
-          rated.length ? `from ${rated.length} ${rated.length === 1 ? 'review' : 'reviews'}` : 'no review yet',
-        ],
+      ...(data.stats.all.n
+        ? [
+            [
+              'Playing now',
+              String(data.stats.playing.n),
+              `${count(data.stats.play.players, 'player')} in ${data.stats.days} days`,
+            ],
+          ]
+        : []),
+      ['Players', String(l.length), 'have signed up'],
+      ['Downloaded', String(got), `${share(got, l.length)} of them`],
+      ['Would pay', share(of('yes'), l.length), `and ${share(of('maybe'), l.length)} maybe`],
+      [
+        'Fair price',
+        fair('INR') === null ? '–' : `₹${fair('INR')}`,
+        fair('USD') === null ? 'in the middle' : `or $${fair('USD')}, in the middle`,
+      ],
+      [
+        'Rating',
+        mean ?? '–',
+        rated.length ? `from ${rated.length} ${rated.length === 1 ? 'review' : 'reviews'}` : 'no review yet',
+      ],
     ]),
     el('div', { class: 'two' }, days('Sign-ups', data.signups, 'a'), days('Downloads', data.downloads, 'b')),
     el(
@@ -411,7 +436,10 @@ const GUIDE = [
 ];
 /** `GrabCart:van` becomes "Grab cart, van". */
 const words = (k) => {
-  const t = k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(':', ', ').toLowerCase();
+  const t = k
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(':', ', ')
+    .toLowerCase();
   return t[0].toUpperCase() + t.slice(1);
 };
 const fps = (n) => (n ? String(Math.round(n)) : '–');
@@ -425,13 +453,22 @@ function game() {
       top,
       el('p', {}, 'No numbers yet. They come from version 1.5.1 on, as soon as the first player has said yes.'),
     ];
-  const used = v.uses.map((u) => [words(u.what), u.players, share(u.players, v.play.players), u.n.toLocaleString('en-IN')]);
+  const used = v.uses.map((u) => [
+    words(u.what),
+    u.players,
+    share(u.players, v.play.players),
+    u.n.toLocaleString('en-IN'),
+  ]);
   const long = v.guide.reduce((a, g) => a + g.n, 0);
   return [
     el('h1', {}, 'Game'),
     top,
     figures([
-      ['Playing now', String(v.playing.n), v.playing.together ? `${v.playing.together} with friends` : 'at this moment'],
+      [
+        'Playing now',
+        String(v.playing.n),
+        v.playing.together ? `${v.playing.together} with friends` : 'at this moment',
+      ],
       ['Players', String(v.play.players), `of ${v.all.n} in all`],
       ['Played', span(v.play.minutes), `in ${count(v.play.sessions, 'session')}`],
       ['Typical session', span(v.play.middle), 'half play longer'],
@@ -439,7 +476,12 @@ function game() {
       ['Back after a week', share(v.keep.week.came, v.keep.week.n), `of ${count(v.keep.week.n, 'new player')}`],
       ['With friends', share(v.play.friends, v.play.players), `${span(v.play.together)} together`],
     ]),
-    el('div', { class: 'two' }, days('Players each day', v.active, 'a', v.days, true), days('New players', v.fresh, 'b', v.days)),
+    el(
+      'div',
+      { class: 'two' },
+      days('Players each day', v.active, 'a', v.days, true),
+      days('New players', v.fresh, 'b', v.days),
+    ),
     el(
       'div',
       { class: 'two' },
@@ -454,7 +496,11 @@ function game() {
       ),
       lines(
         'Where new players stop',
-        v.guide.map((g) => [GUIDE[g.step] ? `Before: ${GUIDE[g.step]}` : 'After the guide', g.n, `${g.n}  (${share(g.n, long)})`]),
+        v.guide.map((g) => [
+          GUIDE[g.step] ? `Before: ${GUIDE[g.step]}` : 'After the guide',
+          g.n,
+          `${g.n}  (${share(g.n, long)})`,
+        ]),
         'without a finished order',
         true,
       ),
@@ -474,15 +520,34 @@ function game() {
         'Graphics settings',
         'pictures a second',
         ['Setting', 'Players', 'Usual', 'Slow moments', 'Loading'],
-        v.presets.map((p) => [PRESET[p.name] ?? p.name, p.n, fps(p.fps), fps(p.low), p.loading ? `${Math.round(p.loading)} s` : '–']),
+        v.presets.map((p) => [
+          PRESET[p.name] ?? p.name,
+          p.n,
+          fps(p.fps),
+          fps(p.low),
+          p.loading ? `${Math.round(p.loading)} s` : '–',
+        ]),
       ),
     ),
     el(
       'div',
       { class: 'two' },
-      lines('Versions', v.versions.map((x) => [x.name, x.n]), 'players'),
-      lines('How they play', v.modes.map((m) => [MODE[m.name] ?? m.name, m.minutes, `${span(m.minutes)}`]), 'time'),
-      lines('Windows', v.windows.map((x) => [x.name, x.n]), 'players', true),
+      lines(
+        'Versions',
+        v.versions.map((x) => [x.name, x.n]),
+        'players',
+      ),
+      lines(
+        'How they play',
+        v.modes.map((m) => [MODE[m.name] ?? m.name, m.minutes, `${span(m.minutes)}`]),
+        'time',
+      ),
+      lines(
+        'Windows',
+        v.windows.map((x) => [x.name, x.n]),
+        'players',
+        true,
+      ),
     ),
     sheet(
       'What went wrong',
@@ -507,8 +572,18 @@ function website() {
     el(
       'div',
       { class: 'two' },
-      days('Visits', v.hits.filter((h) => h.what === 'home'), 'a', v.days),
-      lines('Where they come from', v.sources.map((s) => [s.name || 'Directly or unknown', s.n]), 'visits', true),
+      days(
+        'Visits',
+        v.hits.filter((h) => h.what === 'home'),
+        'a',
+        v.days,
+      ),
+      lines(
+        'Where they come from',
+        v.sources.map((s) => [s.name || 'Directly or unknown', s.n]),
+        'visits',
+        true,
+      ),
     ),
     lines(
       'From visit to sign-up',
@@ -769,7 +844,11 @@ function opinions(l) {
   const said = tell('yes') + tell('maybe') + tell('no');
   return [
     figures([
-      ['Fun', (l.reduce((a, f) => a + (f.rating ?? 0), 0) / l.length).toFixed(1), `of 5, from ${count(l.length, 'player')}`],
+      [
+        'Fun',
+        (l.reduce((a, f) => a + (f.rating ?? 0), 0) / l.length).toFixed(1),
+        `of 5, from ${count(l.length, 'player')}`,
+      ],
       ['Would tell a friend', share(tell('yes'), said), `and ${share(tell('maybe'), said)} maybe`],
       ['Had played', span(middle(l.map((f) => f.answers?.minutes ?? 0))), 'in the middle'],
     ]),
@@ -783,7 +862,9 @@ function opinions(l) {
 }
 function word(f) {
   const ticks = (name, k) =>
-    f.answers?.[k]?.length ? el('p', { class: 'ticks' }, el('b', {}, name), ' ', f.answers[k].map((t) => TICKS[t] ?? t).join(', ')) : null;
+    f.answers?.[k]?.length
+      ? el('p', { class: 'ticks' }, el('b', {}, name), ' ', f.answers[k].map((t) => TICKS[t] ?? t).join(', '))
+      : null;
   const long = f.text.length > 700 || f.text.split('\n').length > 12;
   const text = el('pre', { class: long ? 'long' : '' }, f.text);
   return el(
@@ -904,7 +985,7 @@ function server() {
       row(
         'Playing together',
         true,
-        `${data.rooms} ${data.rooms === 1 ? 'game is' : 'games are'} open to friends`,
+        `${data.rooms} ${data.rooms === 1 ? 'game is' : 'games are'} open to friends, ${data.factories} saved ${data.factories === 1 ? 'factory' : 'factories'}`,
         data.relay
           ? 'With a relay for networks that allow no direct way'
           : 'Without a relay: some friends may not get through. Set TURN_KEY_ID and TURN_KEY_TOKEN',

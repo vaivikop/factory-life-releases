@@ -40,6 +40,25 @@ Only when you press **Play together** and host or join a game:
 
 The host's computer remembers which friends it has let in, for as long as the game is open.
 
+### A factory that stays for all of you
+
+From version 1.7.1 on, a factory that you make for friends is saved on the server of the game, so that each of you can go on with it. The game tells you this once before the first one. Nothing of a career that you play alone goes there.
+
+| What is on the server | Why |
+|---|---|
+| The factory itself, as in any saved game, with up to ten older versions and one for each of the last 14 days. In it are the name of the company and what you have written in the game | So that everybody finds it as it was left, and one can go back |
+| For everybody who belongs to it: the name in the game, the colour, the figure, and when they were last in it | For your list of factories |
+| What happened in it: minutes played, orders shipped, what was bought, the level | “While you were away” |
+| A checksum of a secret number that your game has made up | To know you again. The number itself is not stored, and nobody can work it out from the checksum |
+| The name and the colour of somebody who has asked to come in, for 30 days | So that you can say yes or no later |
+
+No mail address, no internet address, and nothing about your computer. Everybody who belongs to a factory sees the names and what happened. **Whoever knows the code can only ask to come in.** One of you has to say yes once.
+
+- **Leave** takes you off the list at once, with your name in the older versions. What you have built, and names that stand in the saved factory itself, stay with the others
+- **Delete factory**, for its owner, removes all of that from the server at once. Copies on the computers of your friends stay there
+- What nobody has opened for a year is deleted by itself
+- Every night the server makes a backup of its database, in case it breaks. The newest version of your factory is in it as well. These files are kept until I delete them, and nobody looks into them for anything else. Write to me if yours should go from there too
+
 ## What is stored on your computer
 
 | What | Where in Windows | In a browser |
@@ -68,4 +87,4 @@ Reviews, bug reports and ideas are voluntary, and the game shows you the whole t
 
 Vaivik Shah, shahvaivik@gmail.com
 
-Last changed: 2026-12-24
+Last changed: 2026-12-28

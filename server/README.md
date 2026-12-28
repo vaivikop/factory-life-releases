@@ -5,6 +5,7 @@ The small server behind [the website](https://vaivikop.github.io/factory-life-re
 - stores sign-ups and sends each of them a personal download link by mail,
 - gives out the game itself behind these links,
 - takes reviews, bug reports and ideas that players send from inside the game,
+- introduces friends who want to play together, and keeps the factories they have together,
 - shows everything in an [admin panel](#admin-panel) that opens with your key only.
 
 A new version is published on GitHub as before, because the game updates itself from there. The server looks for it every ten minutes, fetches it, compares its checksum, and gives it out from then on. Nothing has to be copied by hand.
@@ -183,13 +184,23 @@ It keeps itself up to date every minute.
 
 ## Playing together
 
-From version 1.5 on, friends play in one factory. This server only introduces them:
+From version 1.5 on, friends play in one factory. This server introduces them:
 
 1. The host opens a game and gets a code like `KESTREL-4827`
 2. A friend types the code. Both computers tell each other through this server how they can be reached
 3. From then on they talk directly, encrypted, and nothing of the game comes by here
 
-The rooms are in memory only. Nothing about them is written into the database or a log, and a restart does not end games that are running: only new friends need a new code. The panel shows how many games are open.
+The rooms are in memory only. Nothing about them is written into the database or a log, and a restart does not end games that are running. The panel shows how many games are open.
+
+**A factory that stays** (from version 1.7.1 of the game on) is saved here, so that each of the friends can go on with it, also alone, and always with the same code:
+
+- One of them is the host and has the true factory. Their game saves it here every minute. When they go, the next one who opens it is the host
+- Who may open it is decided once, by somebody who belongs to it. The code alone only allows to ask
+- Nothing is replaced without a word: a version that does not follow the last one is refused, and the game shows both
+- The newest ten versions stay, and the last one of each of 14 days. Only the owner can go back to one, or delete the factory
+- One of them takes 10 to 20 KB, all its older versions together about 300 KB. That is a guess from careers up to level 20. The panel shows how many there are
+
+Games up to 1.7.0 do not notice any of this. **For an update you do nothing but Pull and redeploy**: the three tables `factories`, `factory_people` and `factory_saves` make themselves.
 
 **A relay, only if you need it.** A few networks, mostly in companies and with some mobile providers, allow no direct connection. For those, Cloudflare can pass the data on:
 
@@ -225,12 +236,13 @@ Every night `factory-life-backup` writes one file into `BACKUP_PATH`:
 
 ```
 backup-factory-life-<unix time>.zip
-├── database/factory_life.sql   all tables, as mysqldump writes them
+├── database/factory_life.sql   the tables, as mysqldump writes them
 └── code/                       this folder, without any passwords
 ```
 
 - **One right now:** `docker exec factory-life-backup backup`
 - **They are not deleted by themselves.** An empty one is 32 KB. Copy them to another computer now and then: a backup on the same disk does not survive the disk
+- **Older versions of factories** (the table `factory_saves`) are not in it, only the newest one of each. Otherwise every night would copy all of them again
 - **The settings are not in it,** because they are secret. Keep a copy of them in a password manager
 
 ### Put a backup back
@@ -243,7 +255,7 @@ unzip -p backup-factory-life-1234567890.zip '*/database/factory_life.sql' \
   | docker exec -i factory-life-mysql sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"'
 ```
 
-On a new server: deploy as above, then the same command.
+On a new server: deploy as above, then the same command. Into a database that you have emptied by hand: `docker restart factory-life-api` afterwards, so that it makes the table which is not in the backup.
 
 ## Security
 
@@ -254,8 +266,8 @@ On a new server: deploy as above, then the same command.
 - **Always encrypted.** Whoever comes with `http://` is sent to `https://` before anything is read, and browsers remember that for a year
 - **Mails** only leave over an encrypted connection
 - **Only the game and your website may write.** A browser always says from which website it comes. Every other website is refused
-- **Limits for one visitor,** and a home with many IPv6 addresses counts as one: 30 sign-ups an hour, 4 links a day for one mail address, 20 messages an hour, 30 games opened an hour, 40 wrong codes an hour, 100 new players a day
-- **Limits for all together:** 400 mails and 2000 messages a day. More would lock a Gmail account. The page **Server** of the panel shows when it was reached. A restart begins to count anew
+- **Limits for one visitor,** and a home with many IPv6 addresses counts as one: 30 sign-ups an hour, 4 links a day for one mail address, 20 messages an hour, 30 games opened an hour, 40 wrong codes an hour, 60 times into a factory an hour, 10 new factories a day, 100 new players a day
+- **Limits for all together:** 400 mails, 2000 messages and 2000 new factories a day, 20,000 factories in all. More would lock a Gmail account. The page **Server** of the panel shows when it was reached. A restart begins to count anew
 - **No links in names,** because the name stands in the mail
 - **Never put `.env`, `data` or `backups` on GitHub.** `.gitignore` keeps them out
 
@@ -267,6 +279,7 @@ What everybody can reach, and why it cannot be locked:
 | `/api/join`, `/api/hit` | The website | Nothing. They can only send something |
 | `/api/feedback`, `/api/stats` | The game | Nothing. They can only send something |
 | `/api/room/…` | The game | Without a code nothing. With a code they can knock, and the host decides |
+| `/api/factory/…` | The game | Without a code nothing. With a code they can ask to come in, and hear whether somebody is there. Who belongs to it, they do not hear |
 | `/d/…`, `/get/…` | Players with a link from their mail | Nothing without the link |
 | `/admin` | You | An empty page that asks for the key |
 
@@ -283,6 +296,7 @@ What is stored about people:
 | Links | Only a checksum of the link, so that nobody can use it who reads the database |
 | Downloads | Which file, which version, and when |
 | Playing together | Nothing. The two descriptions of how to reach each other, which contain internet addresses, are in memory for up to three minutes |
+| Factories of friends | The saved factory with older versions, and for each who belongs to it the name in the game, colour, figure, last visit, and a checksum of a secret number of their game. What they did, in numbers. Names of those who ask to come in, for 30 days. Deleted by the owner at once, and after a year without anybody by itself |
 | Never | Internet addresses |
 
 **What it cannot do:** the mails lead to this server only. But the game updates itself from its public release page, so whoever finds that page can download without signing up.
@@ -298,6 +312,7 @@ What is stored about people:
 | `POST /api/stats/forget` | From the game: deletes everything of `id` |
 | `POST /api/hit` | From the website: `what` (`home`, `form`, `sent`) and `source`, the name of the website somebody comes from |
 | `POST /api/room/open`, `/host`, `/look`, `/knock`, `/answer` | Introduces friends who [play together](#playing-together) |
+| `POST /api/factory/mine`, `/new`, `/open`, `/save`, `/close`, `/keep`, `/let`, `/drop`, `/leave`, `/code`, `/rule`, `/old`, `/back`, `/delete` | Factories that friends have together. Always with `key`, the secret number of the game, which is never stored and never written into a log |
 | `GET /d/<link>` | Page behind a download link, with `POST /d/<link>/get` and `POST /d/<link>/forget` |
 | `GET /get/<seal>/<file>` | The file itself. The address comes from the page above, works for six hours, and an interrupted download goes on where it was |
 | `GET /admin` | The admin panel |
@@ -343,6 +358,7 @@ npm test
 |---|---|
 | `server.mjs` | Everything about requests and mails |
 | `rooms.mjs` | Introduces friends who play together |
+| `factories.mjs` | The rules for factories that friends have together. Knows nothing about MySQL or requests, so the game runs the same file in its tests |
 | `db.mjs` | Everything about the database, with its tables |
 | `stats.mjs` | Numbers of the game and visits of the website: what is accepted, its tables, and what the panel shows |
 | `files.mjs` | Fetches the game, checks it, and gives it out |
