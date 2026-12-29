@@ -1,5 +1,30 @@
 # What has changed
 
+## 1.8.0 (2026-12-29), open beta
+
+**A story in twelve chapters**
+
+- Arthur waits in your office, and a book lies on the desk. Sign it, and a page opens for each chapter, with your level. In a large factory several are open at once, one after the other
+- Alone or with up to three friends: places are advice, never locks, and whoever leaves holds up nobody
+- Almost every page has two or three ways. What you choose changes what you are paid, what the town owes you, and which of three endings you see
+- A chapter can go wrong. That is written in red ink, and the story goes on all the same
+- A saved game in the middle of a chapter begins that chapter again
+
+**What the card gives you is yours**
+
+- The task on the card stays the same until it is done. It always means the same box or the same machine, also when another order gets more urgent
+- For two minutes nobody else touches it: employees do not take that box, and do not load, empty, start or mend that machine. The card shows how long. After that they help
+- What somebody is doing already is no longer given to you. The card says who does it
+
+**A way you can see**
+
+- Arrows on the floor lead to the next task: around machines, through doors, out of the gate and along the streets. A ring marks the place
+- The marker says where it leads and how far it is, and is much larger when the place is behind you
+
+**Small things**
+
+- What waits in the book is shown at the edge of the picture, and marked on the desk
+
 ## 1.7.5 (2026-12-29), open beta
 
 **Labels for everything**
