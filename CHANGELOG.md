@@ -1,5 +1,41 @@
 # What has changed
 
+## 1.8.2 (2026-12-29), open beta
+
+**You decide what is made**
+
+- The new page “Factory: Plan”: how much of the hall works for orders, the outlet, stall 17, the website and your stock. Four ready divisions, or your own
+- Parcels of the website are made now. Before, only what happened to lie on a shelf was sent
+- Take goods out of the programme for a while, choose what stands on each shelf, and give a whole line to one kind of buyer
+- It says where the work piles up, in hours, and how much one more machine would help
+
+**A factory that no longer starves**
+
+- Racks and shelves give boxes more room. Before, 110 boxes were the most, whatever you had built, and then no steel came in any more
+- The control cabinet orders first what machines stand still for, and one material that cannot be had no longer holds up all the others
+- Employees fetch boxes from the back of a rack. Before, they tried it for ever and did nothing else
+- Whoever gets stuck at one thing does something else. Before, a trolley in a corner could stop all employees for hours
+
+**No more standing still outside**
+
+- The game stopped for up to six seconds when somebody came to the road or the market for the first time, and again after every return. That is prepared while loading now
+
+
+**Calmer tasks and ways**
+
+- The countdown on the card is gone, and nothing is held back any more because the card says it
+- Whoever really goes for a box or a machine has it: employees turn round and do something else, and as soon as you turn away it is theirs again. The same for friends
+- With employees the card only says what needs you, or what nobody gets to. What they do anyway is no longer on it
+- One line instead of a large card. It is only written out when it is new
+- The arrows on the floor only come when you press Q, for a few seconds. Pressed again, Q leads to something else. N puts a task aside
+- The marker is small, and says its name only when you look there. Under Settings, Game: only with Q, a small marker, or always
+
+**The van**
+
+- The board stands still in front of your eyes, and only the world outside moves. How much is under Settings, Display, with the movement of the head
+- The map turns smoothly instead of in jumps, and also stands on the display while you drive
+- On Walter's round the map now shows the way if you are alone
+
 ## 1.8.0 (2026-12-29), open beta
 
 **A story in twelve chapters**
