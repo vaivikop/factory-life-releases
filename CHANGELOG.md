@@ -1,5 +1,35 @@
 # What has changed
 
+## 1.7.5 (2026-12-29), open beta
+
+**Labels for everything**
+
+- Above every machine stands its name and what it makes, above every line a board with a letter, a name and a colour, and above every shelf what lies there
+- Look at a machine or a shelf and press L: give it a name of its own and a colour, and say what belongs on a shelf. Your people then put it there, and take away what stands wrong
+- The new page “Labels” at the computer shows for every product which machines make it, and what is still missing. One button labels everything at once
+- Under Settings, Display one can switch the labels off, or see them in the whole hall
+
+**The factory works for your shop**
+
+- With employees, empty shelves are planned by themselves: first what customers have asked for. Orders still go first
+- Cartons for the shop are carried to goods-out, and Walter takes them along with his next delivery, also when there is always a van at the door
+- A rule of the control cabinet no longer sells what the shop needs
+
+**Much smarter people**
+
+- They reach over a conveyor instead of giving up, and do not try again and again what is out of reach
+- They no longer wait for a conveyor that brings nothing, and clear a machine whose neighbour is full
+- No more bins on the floor: they go onto a shelf, or empty ones back to the supplier. Whoever has an empty bin in the hands uses it for the next task
+- Large deliveries go to the shelf on the trolley, which then comes back to where it stood
+- A conveyor to the assembly station only takes what finds room there
+
+**Repaired**
+
+- The buttons on the website page work again: prices, sales, advertising, answers and looks. So does “Build conveyor” on the page Line
+- Parts are no longer forgotten in a machine whose conveyor leads elsewhere
+- A packing bench without cartons gets some, also when another bench still has plenty
+- An order no longer takes away the cartons of a more urgent one that is nearly complete
+
 ## 1.7.4 (2026-12-28), open beta
 
 **Faster**
