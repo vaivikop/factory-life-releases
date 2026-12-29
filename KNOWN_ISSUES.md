@@ -1,6 +1,6 @@
 # Known issues
 
-**Version 1.8.2, open beta**
+**Version 1.8.3, open beta**
 
 | What | What helps |
 |---|---|
@@ -11,6 +11,7 @@
 | Started twice at the same moment, with little free memory, both copies crashed while loading | Start it once, and close other large programs before |
 | First start: 10 to 20 seconds until the live view is there | A picture is shown meanwhile, and the menu works. Later starts are faster |
 | Loading takes clearly longer once after every update: the graphics driver prepares all materials. After “Continue” the picture can stand still for a second or two, at that first start for up to five | Wait for it once. If it still stands still later in the game, please tell me which graphics card you have |
+| New in 1.8.3: hall 2 and the energy centre. Built and used by programs, and hardly by people | Tell me what is missing there |
 | New in 1.8.0: the story. All twelve chapters were played by programs, alone and with four, and hardly by people. Some lines of it are only written, not spoken yet | Tell me where you got stuck, and which page was too easy or too hard |
 | New since 1.7.4, played by programs and hardly by people: labels, a factory that works for your shop, the long road, own deliveries, pallets, the shops of the suppliers | Your opinion |
 | The portable program needs some seconds before its window appears: it unpacks itself | The installed version |

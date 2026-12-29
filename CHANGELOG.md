@@ -1,5 +1,32 @@
 # What has changed
 
+## 1.8.3 (2026-12-29), open beta
+
+**A second hall**
+
+- The empty lot in the west can become hall 2, from level 24 on: 490 square metres, with a bridge crane, windows in the roof, and a covered way from the side shutter. At the computer under Factory, Hall
+- One can watch how it is built within five hours: foundations, steel, walls, and then the doors open
+- Room for whole new lines. Machines, conveyors, shelves, employees and robots work there as they do in the first hall
+- Customers trust a company with two halls with more: two more orders at a time, and larger ones
+
+**An energy centre in the utility room**
+
+- A transformer of your own: 200 kW more than the distribution boards can give, and a better tariff
+- An air station: every machine works up to 8 percent faster
+- A cooling plant: machines wear up to 30 percent less
+- A battery store: fills up at night, when electricity is cheap
+- Each of them likes a look every day, two short things to do by hand. Who does not come loses a little of what they bring, and nothing ever stops. A technician does it if you do not
+
+**Goods get out of the yard**
+
+- The goods-out zone holds 40 cartons instead of 24. Large orders used to fill it with half-finished ones, employees carried cartons in and out again, and in the end no new material came in
+- When a lot is waiting, the driver gets a pallet truck out and moves up to 18 boxes at a time instead of four. The van had become the slowest part of every large factory
+- In one full factory of level 29 it earned about half as much again, measured with programs that played it for hours
+
+**Starting**
+
+- Two materials were prepared in the wrong form while loading, and once more in the right one after “Continue”. That is gone
+
 ## 1.8.2 (2026-12-29), open beta
 
 **You decide what is made**
