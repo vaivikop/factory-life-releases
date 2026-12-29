@@ -1,5 +1,14 @@
 # What has changed
 
+## 1.8.4 (2026-12-29), open beta
+
+**The delivery van always gets through**
+
+- After the storm your own van stayed in front of the shutter. Then it and the delivery van could block each other for ever: finished orders were not collected, and no material came. A game that hangs there goes on by itself after this update
+- When your van stands in the way and nobody sits in it, the driver parks it in the yard after a few seconds, and says so
+- After the storm your van goes back to its parking place
+- A box or a barrel on the way holds the delivery van up for 20 seconds at most
+
 ## 1.8.3 (2026-12-29), open beta
 
 **A second hall**
