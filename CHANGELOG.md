@@ -1,5 +1,132 @@
 # What has changed
 
+## 1.8.5 (2026-12-30), open beta
+
+**The gearbox of the eighth chapter gets out**
+
+- It could only be taken while no delivery van was in the yard. In a large factory the next one comes as soon as the last one leaves, and so the chapter could hardly be finished
+- During this chapter the van unloads beside goods-out, where nobody has to pass. If it stands in front of the shutter already, the driver moves on at once
+- It waits while somebody carries the gearbox, and it does not come while somebody stands at it, for a minute at most
+
+**The race of the tenth chapter can be won**
+
+- Up on the hill neither the straps nor the barriers could be reached: whoever lost the hub up there could not go on. Both work everywhere now
+- The hub is held by two real straps with ratchets at the back of the van. One pull of the lever for each press, quicker in rhythm, or keep the key down. Loose straps hang down and flap, and right after loading the hub you tighten them for the first time
+- The race goes on where the van stands when the game is opened again. A van that was left up on the ridge with 1.8.4 has the hub on it, and a new clock
+- The straps hold up to 25 km/h, and the card says so. It only names a barrier that really stands ahead
+- The same mistake was in two other places: a whole pallet could not be handed over at places up on a hill, such as the clinic, and nobody could sit on the roof of the van up on the ridge in the last night
+
+**Two halls, two factories**
+
+- Run each hall on its own: one for your shop and website, one for the orders. You say who works in each: everybody, only you, or a crew of its own
+- Builders set up hall 2 for you in four steps, with conveyors, robot arms, a door of its own and robots. They need a few hours, and you can watch them. You find them on the computer under Factory, Plan
+- Cartons ride from the packing benches to goods-out, and material rides into hall 2
+- The second door has a lorry of your company with a driver of its own. It collects orders of hall 2, waits for the traffic, and makes room for the van
+- Fix the jobs of a machine, and it takes no parts for anything else
+
+**Life after level 30**
+
+- Master ranks: every 5,000 experience above level 30 lets you choose one of three things, for good. The plate at the gate shows your rank
+- Great contracts: thirty turbines for a wind farm at sea. You sign with a deposit and deliver in four stages, and each stage builds something that you can see
+- Lights out: leave hall 2 to its machines. The display over its door counts the hours without anybody, with goals from 2 to 72 hours
+- Apprentices from the workshop school: one can begin every day, three at most, and you say what they learn
+- A bus line and a bandstand for the town: the bus stops across the road, and there is music in the evening
+
+**People like you and me**
+
+- Everybody in town has a face, clothes and habits of their own, and there are ten new neighbours
+- They meet, talk by turns, wait for the bus, sit down with a coffee, and look at you when you pass
+- When it rains, umbrellas and hoods go up. In a storm some of them wait under the arches of the market hall
+- They look left and right before they cross, and cars stop for them
+- Most of them are out at midday and after work, only a few at night, and in coats on cold mornings
+- Your employees wear helmets in different colours, and something of their own
+
+**The town looks lived in**
+
+- Look through the windows: offices, halls and flats have real rooms, and the lights go on in the evening
+- Grass in the whole town, with flowers, mown lawns, and long grass along the fences. It gives way when you walk or drive through
+- The houses have aged: gutters, pipes, chimneys, stains and repairs, and no two look the same
+- The road looks used: yellow lines, a bus stop, lids, and moss between the slabs
+
+**Things behave like real things**
+
+- Boxes bounce off vans, cars and people, and you can throw them into the open van. They used to fly straight through
+- The load of the van slides when you brake hard, every box for itself. Boxes no longer hover above each other
+- Cones, bins, boards, bottles, tins and crates stand around the town. Kick them, or drive over them. The next morning they are back
+- People step out of your way, and tell you when something hits them
+- Beside the road the van leaves tracks, slides more and shakes. On asphalt it drives as before
+- Things sound like what they fall on
+- Up to 400 boxes can be touched and carried. Above 220 the rest could not be picked up
+
+**Your van looks real, and gets dirty**
+
+- Real car paint with a clear coat, windows that reflect, and drops on both when it rains
+- Dust, splashes and mud gather with the way you drive, most of them low down and at the back. Rain washes a little of it off
+- Take the brush at the tap beside your parking place and wash it by hand: it gets clean where you hold the brush. Nobody has to
+- Dipped headlights with a real edge, and brake lights and indicators that light the road. It drives as before
+
+**Real weather**
+
+- The weather changes slowly: clouds, drizzle, rain, thunderstorms once in a while, and mist on some mornings
+- Roads get wet and dry again, the middle of the road first. Puddles grow while it rains, and stay the longest
+- One wind for grass, trees, clouds, smoke and rain
+- Lightning lights the clouds, and the thunder follows later. "Reduce motion" in the settings switches the flashes off
+- The van has wipers. Drops run down the windscreen, and up when you drive fast. On a wet road it holds less
+
+**A real map**
+
+- The van has a proper navigation screen: it turns softly, looks ahead, and comes closer before a turn
+- It says what comes next, how far it is, when you arrive, and how fast you may drive. Whoever takes a wrong turn gets a new way at once
+- The same map is on the computer and the tablet, under Buy, Map. Move it, choose a place, and your van knows the way
+- The roads have names now
+
+**Real traffic**
+
+- Hatchbacks, saloons, estates, vans, lorries, a bus and scooters: busy in the morning and the evening, quiet at night
+- Drivers keep their distance and brake softly. They brake for you, hoot when you stand in the way, and drive around you when the road is free
+- Brake lights, indicators and headlights work, and cars lean when they brake and in bends
+- More parked cars around the town, at the harbour and at the station
+- The delivery van waits for a gap in the traffic and is let out of the gate
+- The barriers on the long road lift for the people who live behind them
+
+**Machines show how they work**
+
+- Whoever stands beside a machine sees how the part comes into being: bars are cut, turned and milled step by step, plates are drilled hole by hole
+- Weld seams glow and cool down, powder settles, moulds open and let the part drop, wires are crimped
+- Chips fly and lie around for a while. Oil and wear on the floor in front of machines, and less of it after a service
+- Arms and feeders really hold what they move. Every machine has a signal lamp, and shows how many pieces it has made
+
+**Wrapping a pallet by hand**
+
+- You hold the roll of film in your hands. It turns while film comes off, and gets thinner
+- A clear sheet runs from the roll to the pallet. It stretches when you pull, and hangs when you come closer
+- The film climbs around the load as you walk, so that you see how far you are. At the end you tear it off
+- Both rounds go the same way: whoever walks back takes it off again. Too far away it tears
+
+**Full shelves in your shops**
+
+- Employees carry cartons for the factory outlet straight over the yard to its back door. They used to wait for the van, three quarters of an hour and more
+- Goods that drive around in your own van no longer count as stock, so the hall makes new ones for the shelves
+- Parcels of the website leave up to four pieces on each shelf for people who come to the shop
+- When a shelf is empty, half a carton is packed and brought at once, instead of waiting until it is full
+- Lines with conveyor switches can no longer stop themselves: a machine only puts a part on the conveyor while there is room for it at the other end
+
+**Smaller things**
+
+- A large factory loads faster: the menu read all saved games again at every step of the loading bar. Only the first start after an update takes longer, once, because the graphics driver prepares the new materials
+- The rules of the factory need less computing time
+- The book opens with a simpler movement, which spares the graphics card at the first opening
+- The first lesson about conveyors no longer leaves anybody waiting in front of an empty one
+- The switches of the fuse box in the storm have their colours again
+
+**Cartons are filled, and get to the van**
+
+- Employees bring the last pieces of several benches together, instead of closing a carton on each bench that is half empty
+- The pile in the goods-out zone no longer falls apart. What has slid off counts all the same, or is brought back
+- Goods for your own shops get a corner of the zone, so that the shelves do not wait behind every large order. Stock that nobody waits for goes onto the racks
+- A pallet for an order that is gone is cleared
+- Two cartons that somebody had to drop no longer sink into each other and into the ground
+
 ## 1.8.4 (2026-12-29), open beta
 
 **The delivery van always gets through**
