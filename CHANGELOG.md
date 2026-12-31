@@ -1,5 +1,30 @@
 # What has changed
 
+## 1.9.3 (2026-12-31), open beta
+
+**Talk with your friends**
+
+- Hold T and your friends hear you, wherever they are in the factory. Or choose **Always on**: then nobody holds a key, you are heard whenever you speak, and T switches you to silent
+- The name of whoever talks lights up. Each friend can be made louder, softer or silent, under Esc, Play together
+- Choose microphone and loudspeaker, and hear yourself before you begin: Settings, Sound. Machines step back a little while somebody speaks
+- Your voice goes directly to your friends, encrypted, and nothing is recorded
+
+**Short films for new things**
+
+- Whenever you buy a new part of the hall, a vehicle or the first machine of its kind, or a level opens something, the camera leaves your eyes for a few seconds and shows it to you
+- It waits until your hands are free, and brings you back to where you were, also to the page of the computer. Hold E to skip it. Settings, Game shows all of them, only the big ones, or none
+
+**For computers without a graphics card**
+
+- A new graphics level, **Very low**, for graphics inside the processor. It draws the same factory with much simpler light and surfaces, and starts several times faster. Such computers change to it by themselves, once. Every other level is still there to choose
+- The game no longer goes before every other program on the computer while it loads. On a small computer that could go so far that a Bluetooth mouse lost its connection
+- Sounds that nobody has heard for a while give their memory back
+
+**Corrected**
+
+- A black disc on the floor in the middle of the hall
+- On slow computers the menu could write errors until the trees were there
+
 ## 1.9.2 (2026-12-31), open beta
 
 - **A new career begins like a film:** when you open the front door for the first time, the camera goes in ahead of you. Four worn-out machines, a town that does not believe in you, and sunrise over the harbour. Then you are back in your own eyes, without a cut. Hold a key to skip it

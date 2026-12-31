@@ -1,6 +1,6 @@
 # Known issues
 
-**Version 1.9.2, open beta**
+**Version 1.9.3, open beta**
 
 | What | What helps |
 |---|---|
@@ -18,8 +18,9 @@
 | New in 1.8.0: the story. All twelve chapters were played by programs, alone and with four, and hardly by people. Some lines of it are only written, not spoken yet | Tell me where you got stuck, and which page was too easy or too hard |
 | New since 1.7.4, played by programs and hardly by people: labels, a factory that works for your shop, the long road, own deliveries, pallets, the shops of the suppliers | Your opinion |
 | The portable program needs some seconds before its window appears: it unpacks itself | The installed version |
-| On graphics inside the processor only Low and Medium run well | Lower the resolution slider too |
+| Graphics inside the processor: Very low is made for them, and was tried on one of them only. Low and Medium run on the faster ones | Lower the resolution slider too. Tell me which processor you have, and how it runs |
 | Playing together: some networks, mostly in companies and on mobile data, allow no direct connection. The game says so then | Another network, or let somebody else be the host |
+| Talking with friends is new. Four programs heard each other on one computer. How it sounds between real homes and headsets, nobody has tried yet | Headphones help. Tell me how it went |
 | Playing together is new, and was tried by programs on one computer, not yet by friends far apart | Tell me how it went |
 | A factory with friends that stays is new, and was tried by programs on one computer, not yet by friends far apart | Every partner has a copy, and older versions are kept: open the list of your factories. Tell me how it went |
 | The voices come from a computer. They do not say your name or the name of your company | |

@@ -21,6 +21,7 @@ Every key can be changed under Settings, Controls. Keys are taken by their place
 | 1, 2, ... | Say that answer, or call that person, at once |
 | V | See yourself from outside |
 | Tab | FACTORY OS on the tablet, from level 8 on. With friends from the first day |
+| T | With friends: hold it to talk. If your microphone is always on, it switches you to silent and back |
 | G | With friends: point at something. Everybody sees the mark |
 | Y or N | A friend knocks: let them in, or not |
 | N | Put a lesson aside |

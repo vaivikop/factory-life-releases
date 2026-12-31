@@ -36,6 +36,7 @@ Only when you press **Play together** and host or join a game:
 - **The server of the game introduces you.** It gets the code, and from each of you a short technical description of how your computer can be reached, with its internet address. That stays in memory for a few minutes and is never written down. The way there goes through Cloudflare
 - **To find that address,** your computer asks a server of Cloudflare or Google. Both see the address, and nothing about the game
 - **Then you are connected directly and encrypted.** Your name in the game, your colour, and what you do in the factory go to your friends only. **Their computers see your internet address, and yours sees theirs.** That tells roughly where somebody lives, so play with people you know
+- **Talking (from version 1.9.3 on):** your voice takes the same direct and encrypted way to your friends. It never reaches the server, and the game records nothing. The microphone stays off until you press the key for talking, try it in the settings, or choose “Always on” there yourself, and it is switched off again when you leave
 - **If no direct way exists,** a relay of Cloudflare may pass the encrypted data on
 
 The host's computer remembers which friends it has let in, for as long as the game is open.
