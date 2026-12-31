@@ -1,5 +1,39 @@
 # What has changed
 
+## 1.9.6 (2026-12-31), open beta
+
+**Every machine is built like the real one, and works like it**
+
+- **Turning centre and machining centre** are closed CNC machines with sliding doors and windows. Look inside: the turret and the tool changer really swap their tools, and every pass can be seen. At the turning centre, mouse down now goes into the metal
+- **Welding cell:** tubes into the fixture, clamps shut, helmet down, then along the joints. With a feeder a robot fetches the tubes, welds the frame and lays it on the tray
+- **Coating booth:** parts ride on hooks past the guns and through a glowing oven, and come out glossy
+- **Hydraulic press:** push the plates to the stops, hold both buttons, let go at the right angle. With a feeder two small robots load and unload it
+- **Cutting machine:** a cold saw with a big slow blade, a vice, a stop, and a table that tips the pieces onto the tray
+- **Drilling machine:** five holes with one stroke, and a jig that brings the plates
+- **Moulding machine:** real levers behind a safety gate, a sprue picker and a granulator
+- **Wire machine:** follow every lead from the drum through blades and crimping press to the tray. Coils are wound by pedal
+- **Assembly station:** a lamp shows the next part. With a feeder a gantry does it all
+- **Inspection bench:** a lens follows your hand and a gauge shows the size of each part. With a camera, faulty parts are pushed into the red box
+- Nothing floats in the air any more: whatever moves has something that moves it. Service, tool change and stuck parts happen at the new machines
+
+**More for you to do, and to see**
+
+- **Work by hand at machines with a feeder, too:** press E at the front. The feeder waits, and goes on when you leave
+- **A board at the head of every line** says what is made there, step by step, and what to load
+- A new feed station lifts one piece after the other onto the conveyor, conveyor switches have a turntable, the compressor turns, and the scrap baler really presses
+
+**Cartons and the carton line**
+
+- **Cartons are real corrugated cardboard,** with the mark of your company, the name of the goods, small signs, a shipping label and tape. No two are quite the same
+- **The carton line** lifts each carton off the bench, waits for a gap before it joins the others, and brings them down to a roller table at goods-out
+- **It says what is going on:** while builders are at work, a sign tells you when it will be ready. When a carton stays on a bench, the screen there says why
+
+**Corrected**
+
+- **The page for your own products no longer hangs or crashes.** It opened a second 3D drawing board each time, for which the graphics card had to prepare everything again. Now it opens at once
+- The sign of a line only names what its machines are allowed to make
+- The celebration of the real New Year is gone. The festivals of the town stay
+
 ## 1.9.5 (2026-12-31), open beta
 
 **A completely new packing bench**
