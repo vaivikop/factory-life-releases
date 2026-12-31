@@ -1,5 +1,11 @@
 # What has changed
 
+## 1.9.2 (2026-12-31), open beta
+
+- **A new career begins like a film:** when you open the front door for the first time, the camera goes in ahead of you. Four worn-out machines, a town that does not believe in you, and sunrise over the harbour. Then you are back in your own eyes, without a cut. Hold a key to skip it
+- **Real machines:** lathe, milling machine, drill press, saw, compressor, conveyor, harbour crane, van, pick-up, classic car and the horn of the ship are recordings of real ones now, made by museums that keep old machines alive
+- **Unpacking a machine no longer stops the game.** The first time somebody opened a crate, everything stood still for up to four seconds
+
 ## 1.9.1 (2026-12-31), open beta
 
 - **A new home screen:** a factory front with the name of the game lit on its roof, your company on the wall, and your own factory behind it, seen from the air at the hour at which you left it
