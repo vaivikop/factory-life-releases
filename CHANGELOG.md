@@ -1,5 +1,16 @@
 # What has changed
 
+## 1.9.1 (2026-12-31), open beta
+
+- **A new home screen:** a factory front with the name of the game lit on its roof, your company on the wall, and your own factory behind it, seen from the air at the hour at which you left it
+- **A new loading screen:** a shut gate with the drawing of your own hall, machine by machine. The letters on the roof go on one after the other, and when all of them shine the gate rolls up
+- **Own products no longer stops the game.** When the page was opened for the first time, everything stood still for half a minute, and it looked like a crash
+- **The drone starts from your hands:** you take it out, its arms snap open, the blades start, and it lifts off. It comes back the same way. The view no longer jumps when you press the key, and the first start no longer holds the game up for more than a second
+- **What was new sounds like itself:** each of the four cars has an engine of its own, and so have the crane, the ship, the drone, the garage doors and the fireworks. What drives past sounds higher on its way to you and lower on its way off
+- **Rooms sound like rooms:** the hall is long and hollow, the office and the shops are small, and in the van everything is close. Machines step back a little when somebody speaks
+- **Music from its places:** in the hardware store, at the café by the harbour and in the showroom upstairs. The radio goes on while it is switched off
+- **Quiet music for moments:** at dawn, on the long road, and with the drone, where it opens up the higher you fly. Then it rests for a long time. Settings, Sound switches it off
+
 ## 1.9.0 (2026-12-31), open beta
 
 **Export by sea**
