@@ -1,5 +1,55 @@
 # What has changed
 
+## 1.9.0 (2026-12-31), open beta
+
+**Export by sea**
+
+- Buy the berth at the harbour, fill a container, and a ship comes up the new canal for it. The bridge on Harbour Road opens, and the traffic waits
+- Drive the harbour crane yourself, from the cabin or from the ground: the load swings, and guides on deck help. Or leave it to its driver
+- Five ports pay their own prices. Storms, holidays and booms change them, and postcards come back from every one
+- Fill the container by hand or out of your van, or let your lorry drive there
+- Order a ship of your own, break the bottle, and see your name on her side
+
+**Cars of your own**
+
+- A pick-up that carries eight boxes, a saloon, a sports car and a classic. Each one drives differently
+- Carrow & Sons in the east show all four. Take one for a drive before you buy it
+- A garage in your yard with four doors that rise for whoever comes
+- The long road against the clock, for those who want it
+
+**Take over Meridian**
+
+- After the last page of the book, or from level 30: his lorries at an auction, his customers, his best worker, his steel, and at night his name
+- He does not give up without a fight. What becomes of Hugo Brandt is up to you, and you can visit him afterwards
+
+**Products with a name of your own**
+
+- Put two things on the table, choose name, colour and price, and open the doors for their first day
+- The name stands on the shelf, on the carton and in the reviews. Every port wants them
+
+**An upper floor above the office**
+
+- Steel stairs, and glass over the whole hall. Your own office up there, with walls, floor and wood as you like
+- A model of your factory that shows live what works, a shelf for what you have earned, and pedestals for your goods
+- Visitors come to the showroom. Show them round, and customers leave a better offer
+
+**Look up**
+
+- A camera drone, from level 8 on: fly over your own roof, down the long road and out to the harbour, and see everything through its camera
+- Festival nights with lamps all over the town, music, and fireworks over the harbour. Buy rockets and light them in your own yard
+- On the last night of the year the town celebrates with you until after midnight
+- Photo mode: stop the time, choose the hour, the weather and the lens. Your pictures lie in your folder for pictures, and the best ones hang on your wall
+
+**The van comes round corners**
+
+- It answers twice as quickly and turns much tighter. Walls and gates close by no longer take away a part of its steering
+- Turn the wheel and brake hard, and its back comes round. The camera looks into the bend earlier
+
+**Smaller things**
+
+- A job chosen by hand no longer holds up what your orders need: one machine that only made gears could fill a whole hall and let everything else run late
+- Trees and hedges along the long road have their leaves back
+
 ## 1.8.6 (2026-12-30), open beta
 
 **The last night can be played**
