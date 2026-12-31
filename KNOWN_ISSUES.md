@@ -1,6 +1,6 @@
 # Known issues
 
-**Version 1.9.3, open beta**
+**Version 1.9.4, open beta**
 
 | What | What helps |
 |---|---|

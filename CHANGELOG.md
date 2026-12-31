@@ -1,5 +1,26 @@
 # What has changed
 
+## 1.9.4 (2026-12-31), open beta
+
+**Voices like in the large games**
+
+- **Only your voice is left:** a small neural network on your own computer takes out hiss, hum, fans and the keyboard. Nothing is sent anywhere for it
+- **Always on** knows a voice from a noise now, and no longer cuts off the beginning of a word
+- Quiet and loud speakers come closer together, words are clearer, and several people at once no longer crackle
+- **On a bad line** every bit of a voice is sent twice, so that a lost one is not heard
+- Put on a headset or take it off while you play: the microphone changes over by itself
+
+**Films when you play together**
+
+- **The first door** of a factory for friends opens a film as well, for everybody at the same moment, and it shows the team: each of you with your name and colour. Also when you begin alone and open the door for friends first
+- **Whoever comes in** sees the factory from above, its day and level, and who is there
+- **When a friend buys something new,** all of you see it, and who bought it
+- Everybody can skip for themselves, talking goes on, and the names of whoever talks stay on the screen
+
+**Corrected**
+
+- The book on the desk could open without its pages while the graphics card was busy
+
 ## 1.9.3 (2026-12-31), open beta
 
 **Talk with your friends**
