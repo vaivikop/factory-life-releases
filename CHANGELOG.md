@@ -1,5 +1,17 @@
 # What has changed
 
+## 1.8.6 (2026-12-30), open beta
+
+**The last night can be played**
+
+- Nobody could climb onto the roof of the van: at its back only "Open the back doors" was offered, and so chapters eleven and twelve could not be finished. After 8 in the evening the shut back doors lead onto the roof now, and F opens them
+- The card says what is needed: after 8 in the evening, with the back doors shut
+
+**A full cart can be paid for**
+
+- In a large factory the till of the hardware store turned full carts away, because the factory had ordered so much by itself. What you fetch yourself has room of its own now, two vans full, also at the metal merchant, at the suppliers and at the yard with leftovers
+- If it really is too much, the till says how many boxes still fit
+
 ## 1.8.5 (2026-12-30), open beta
 
 **The gearbox of the eighth chapter gets out**
