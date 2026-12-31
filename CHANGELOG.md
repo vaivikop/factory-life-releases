@@ -1,5 +1,29 @@
 # What has changed
 
+## 1.9.5 (2026-12-31), open beta
+
+**A completely new packing bench**
+
+- A real packing station: goods come in on one side, a steel former holds the carton on a scale, a tape gun hangs on a balancer, a printer pushes out the label, a screen says what is in and what is missing, and the finished carton rolls away
+- **One flowing movement** from the flat carton to the label. Hold one button for a whole carton, or be quicker with your own hands. The next carton can be pulled while the last one still rolls away
+- Benches with a packing head have a gripper you can watch, and it waits while you pack by hand
+- It never gets stuck: walk away in the middle, run out of cartons or goods, change the order, or let a friend or an employee take over
+- The short words at the bench stay, and no longer leave you with bare bars
+
+**The engineering studio on your computer**
+
+- **Opens in a moment.** It used to prepare the graphics card again for every single small picture in its library, and that could take many minutes
+- **It says what would help your factory most,** with the reason, the price and what it brings. "Show me" leads to the machine, and "Do it" really does it
+- **Only what you have unlocked is shown,** and one line says what comes next
+- Three figures of your factory: how much the machines do alone, how much power they need, and which one is the slowest. "Check my plan" runs twenty minutes of work in a moment and names the machine that holds the others up
+- What is bought or built while the studio is open appears in your plan, and your changes stay
+- A plan and no longer a painting: without shadows and reflections it stays smooth, also with a full hall
+- No more false alarms about conveyors, room for hall 2, and robot arms as long as they are in the hall
+
+**Corrected**
+
+- Conveyors between machines that stand a little beside the grid run straight now, also in games you have saved
+
 ## 1.9.4 (2026-12-31), open beta
 
 **Voices like in the large games**
