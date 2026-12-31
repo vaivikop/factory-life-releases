@@ -1,5 +1,43 @@
 # What has changed
 
+## 1.9.7 (2027-01-01), open beta
+
+**Easier to understand: one thing at a time**
+
+- **The game says one thing, and then it is quiet.** Nothing interrupts you while you work, carry or drive, unless a machine has stopped. Nobody calls before your third paid order
+- **One task on the screen,** with a line that says why it matters. New things are explained one by one, and the next one waits until another order has been paid
+- **Small pictures show the way of an order:** cut, drill, check, pack, send. The step you are at is lit
+- **The display starts empty and grows with you:** money and level come with your first payment, stars with the second, the time with the first shift
+- **Every level brings one new idea,** in one sentence. The rest opens quietly at the computer. Levels after the sixth take longer. Whatever is open in your factory stays open, and your level stays as it is
+- Milestones, goals and new regular customers stand on the account of your next paid order, instead of a sign for each
+- A new workshop begins with its machines switched on and cartons at the bench
+
+**A story that takes its time**
+
+- At least a day of the game lies between two chapters, half a day between the first three. None begins at night, during a call, or while an order is about to be late
+- In between, somebody thinks of you: a letter in the new box at your gate, a visit, a call, an old picture on your wall. Some of it you only understand later. The book keeps everything
+- People speak one after the other, and the cold hall asks for one thing at a time
+
+**New: the material station**
+
+- **One place for all material.** Fill in whatever you have, eight kinds at once. It rides under the roof, over the lamps, and slides down a pipe into every feed station of the hall that runs low. You lay no conveyor
+- A board shows how many boxes of each are left, and what to fill in. Your people fill it as well. From level 20, under Equipment
+
+**Two halls**
+
+- **Material goes to the hall that needs it.** What you bought at the computer always went to the first hall, and the line into hall 2 stood still. Now every box has its hall, and your people send over what hall 2 needs
+- You can use that line yourself: carry a box to the lift beside goods-in and press E
+
+**Corrected**
+
+- With the wrong material in your hands, a machine now says why it does not take it, and which line does. It used to ask you to empty a tray that was empty
+- The guide no longer sends you for new steel while you inspect parts
+- People no longer try to stack boxes where a machine stands
+
+**Gone**
+
+- Festivals, fireworks and rockets
+
 ## 1.9.6 (2026-12-31), open beta
 
 **Every machine is built like the real one, and works like it**

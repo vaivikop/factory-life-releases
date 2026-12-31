@@ -1,6 +1,6 @@
 # Known issues
 
-**Version 1.9.6, open beta**
+**Version 1.9.7, open beta**
 
 | What | What helps |
 |---|---|
@@ -11,7 +11,7 @@
 | Started twice at the same moment, with little free memory, both copies crashed while loading | Start it once, and close other large programs before |
 | First start: 10 to 20 seconds until the live view is there | A picture is shown meanwhile, and the menu works. Later starts are faster |
 | Loading takes clearly longer once after every update: the graphics driver prepares all materials. After “Continue” the picture can stand still for one to four seconds, at that first start for up to five | Wait for it once. If it still stands still later in the game, please tell me which graphics card you have |
-| New in 1.9.0: export by sea, own cars, taking over Meridian, own products, the upper floor, drone, festivals and photo mode. Built and used by programs, and hardly by people. Their new lines are only written, not spoken yet | Tell me what is wrong or missing there |
+| New in 1.9.0: export by sea, own cars, taking over Meridian, own products, the upper floor, drone and photo mode. Built and used by programs, and hardly by people. Their new lines are only written, not spoken yet | Tell me what is wrong or missing there |
 | New in 1.8.5: two halls with rules of their own, the lorry, great contracts and master ranks, weather, traffic, people, and the map. Built and used by programs, and hardly by people | Tell me what is wrong or missing there |
 | Two halls with rules of their own were not tried together with friends | Tell me how it went |
 | New in 1.8.3: hall 2 and the energy centre. Built and used by programs, and hardly by people | Tell me what is missing there |
