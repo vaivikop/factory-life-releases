@@ -1,5 +1,28 @@
 # What has changed
 
+## 1.9.9 (2027-01-01), open beta
+
+**A new look**
+
+- **A new home page:** your factory, its numbers and a large button to go on stand in a rail on the left, and the rest of the picture belongs to your factory
+- **One frame for every window:** settings, saved games, playing together, the counter, a carton, a label. Each is as large as what is in it, has a bar with its name, and a cross to close it. Nothing covers half of the home page any more
+- Graphite instead of brown, at the office computer and on the screen too
+- The pause menu begins with a large button to go on
+- This list can be read again: its lines were cut off, and Escape did not close it
+
+**The material line reaches hall 2**
+
+- **One material station feeds both halls:** its belt goes through the passage, and boxes of both halls ride on the same line from goods-in
+- **A pipe to every machine that feeds itself,** right down to its tray. Feed stations are still served, but nobody needs one for this
+- The board at the station shows up to twelve materials
+
+**Corrected**
+
+- **The van drives with a friend in it.** Whoever rode along counted as an obstacle for their own driver, and stopped the van after a few metres. The same was true for cars
+- **A machine is serviced with a kit from the trolley or the van, too.** The button promised it, and after all the work the answer was that there is no kit. Your people can use those kits as well
+- Whoever cannot pay for a new tool hears it before the work, and not after it
+
+
 ## 1.9.8 (2027-01-01), open beta
 
 **New: the material line**
