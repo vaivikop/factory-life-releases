@@ -1,5 +1,19 @@
 # What has changed
 
+## 1.9.8 (2027-01-01), open beta
+
+**New: the material line**
+
+- **Boxes ride from goods-in to your material station,** like cartons ride out: rollers at the wall, a lift, a belt over your heads. A frame tips each box into the station, and the empty bin rides back out
+- **Nobody carries raw material any more:** the driver sets the boxes on the rollers, your people in the yard do it too, and so can you with E. It also works when the first hall is only for machines
+- Bought under Factory, Hall, new parts of the building. It needs a material station in the first hall
+
+**Corrected**
+
+- **The telephone:** while somebody waited for a good moment to ring, the card with the answers was already there, and no key answered. Now it only appears when it rings, and the key of the telephone lets it ring at once
+- A hall that is only for machines orders what they can really reach, and no longer counts boxes that nobody may carry
+- People no longer stack boxes where a machine stands
+
 ## 1.9.7 (2027-01-01), open beta
 
 **Easier to understand: one thing at a time**
@@ -32,7 +46,6 @@
 
 - With the wrong material in your hands, a machine now says why it does not take it, and which line does. It used to ask you to empty a tray that was empty
 - The guide no longer sends you for new steel while you inspect parts
-- People no longer try to stack boxes where a machine stands
 
 **Gone**
 
