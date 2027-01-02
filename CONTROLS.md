@@ -24,6 +24,10 @@ Every key can be changed under Settings, Controls. Keys are taken by their place
 | T | With friends: hold it to talk. If your microphone is always on, it switches you to silent and back |
 | G | With friends: point at something. Everybody sees the mark |
 | Y or N | A friend knocks: let them in, or not |
+| Q | What now, and where? Arrows on the floor show the way |
+| L | Give a machine or a shelf a name and a colour |
+| J | Start the camera drone, once you have bought it |
+| P | Photo mode |
 | N | Put a lesson aside |
 | H | Hide the display |
 | Esc | Pause. Closes the office computer |

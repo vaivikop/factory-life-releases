@@ -49,10 +49,11 @@ Up to four people in one factory. Everybody needs the game in the same version, 
 
 An old factory works too: pause, **Friends**, **Open the door for friends**.
 
-- The factory belongs to the host and is saved there. All of you share one account
+- The game asks once whether factories for friends may be kept on its server. After a yes, a factory has one code for good: everybody who belongs to it can open it on any day, also alone, and it goes on where the others left it
+- All of you share one account
 - Everything goes on while somebody is in the menu
-- When the host leaves, the game ends for all. With a new code you go on where you were
-- To talk, use a call in Discord or something like it. The game has no voice chat
+- When the host leaves, the game goes on at the next friend. After a no to the server it ends for all, and the code is a new one each time
+- To talk, hold **T**, or choose **Always on** under Settings, Sound. Your voice goes directly to your friends, encrypted, and nothing is recorded. Headphones help
 - You are connected directly, so the computers of your friends see your internet address. Play with people you know. [Privacy](PRIVACY.md)
 - Windows may ask about the firewall the first time. **Allow** helps, and most of the time it works without
 

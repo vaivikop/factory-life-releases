@@ -39,24 +39,34 @@ All of them are unretouched, from the game at the High level. The larger factori
 
 ## What is in it
 
-- **Work with your hands.** Cut, drill, press, turn, mill, weld, coat, mould and assemble, each in its own way. Careless work ruins the part, and you can see it
-- **30 levels** that open everything step by step
-- **Your own van** with springs, gears, lamps and back doors that you had better close, a hardware store with cart and till, a metal merchant, a yard with leftovers, a factory outlet, a market stall and a website
-- **21 products,** from steel plates to water pumps made of parts of parts
-- **34 kinds of equipment,** placed where you want in a hall that grows
-- **The telephone rings,** in the office and in your pocket: bargains, helpers, customers in trouble. You decide
-- **Orders with character:** eleven kinds, from an urgent small job to a tender where you name the price. Customers rate every delivery and remember you
-- **Five chapters,** five ways to run your company, and goals you choose yourself
-- **Shifts** with three goals and an account at the end
-- **Automation:** feeders, conveyors that split and join, robot arms, transport robots, and your own rules
-- **Employees** who carry, operate, pack and repair, for wages
-- **An office computer** with seven clear sections, and an engineering studio that simulates your own hall
-- **The Partners,** a story in six chapters for two to four friends, where everybody is best at something
-- **An office that grows with you:** coffee corner, sofa, meeting table, a wall screen with live numbers, an aquarium
-- **People who speak:** 54 voices on the telephone, at the van and on the street
-- **Career, sandbox and challenges,** 27 research projects, a guide that explains everything new
+**Make things**
 
-**Alone or together:** up to four friends in one factory, with a code and [without an account](GETTING_STARTED.md#play-with-friends).
+- **Work with your hands** at twelve machines, each built like the real one: cut, drill, press, turn, mill, weld, coat, mould, wire, assemble, inspect and pack. Careless work ruins the part, and you can see it
+- **31 products,** from steel plates to water pumps made of parts of parts. Ten of them carry a name and a price of your own
+- **35 kinds of equipment,** placed where you want, in two halls that grow
+- **Automation:** feeders, conveyors that split and join, robot arms, transport robots, a material line and a carton line under the roof, and your own rules. In the end a hall can run with nobody in it
+
+**Run a company**
+
+- **30 levels,** each with one new idea, and master ranks after that
+- **Orders with character:** eleven kinds, from an urgent small job to a tender where you name the price. Customers rate every delivery and remember you
+- **Your own shops:** a factory outlet, a market stall and a website, with customers who ask, haggle and come back
+- **Export by sea:** fill a container, drive the harbour crane, and send it to one of five ports
+- **Employees** who carry, operate, pack and repair, for wages
+- **Five ways to run your company,** shifts with goals, loans, and a rival you can take over in the end
+- **The telephone rings,** in the office and in your pocket: bargains, helpers, customers in trouble. You decide
+- **An office computer** with seven clear sections, 27 research projects, and an engineering studio that simulates your own hall
+
+**Live in a town**
+
+- **A story in twelve chapters,** alone or with friends. Almost every page can be solved in two or three ways, and there are three endings
+- **Your own van** with springs, gears, lamps and back doors that you had better close, four cars to buy, and a long road past the harbour, the station, the clinic and the wind park
+- **Real weather, traffic and people** with habits of their own. The town changes with what you do for it
+- **A camera drone and a photo mode,** and an office above the whole hall
+- **People who speak:** 54 voices on the telephone, at the van and on the street
+- **Career, sandbox and challenges,** and a guide that explains one thing at a time
+
+**Alone or together:** up to four friends in one factory that stays, with one code for good, [without an account](GETTING_STARTED.md#play-with-friends). You can talk to each other in the game.
 
 ## Before you play
 

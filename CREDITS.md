@@ -8,6 +8,7 @@
 | Hands | WebXR Input Profiles, copyright 2019 Amazon | MIT |
 | Furniture, tools, plants, photographs of surfaces | [Poly Haven](https://polyhaven.com) | CC0 |
 | Sounds | rubberduck, TinyWorlds, qubodup, Fantozzi, Thimras and laleksic on [OpenGameArt](https://opengameart.org) | CC0 |
+| Recordings of real machines and vehicles | [Work With Sounds](https://commons.wikimedia.org/wiki/Category:Work_With_Sounds), museums in Slovenia, Sweden, Finland, Poland, Germany and Belgium, on Wikimedia Commons, adapted: cut and levelled. Every recording is named in the game under licences | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Music | Slow Stride by isaiah658, Chill lofi inspired by omfgdude (loop by qubodup), Blue Intermission by congusbongus | CC0 |
 | Noise filter for the microphone | [RNNoise](https://github.com/xiph/rnnoise) by Jean-Marc Valin, Mozilla and Xiph.Org, compiled by [Jitsi](https://github.com/jitsi/rnnoise-wasm) | BSD, Apache 2.0 |
 | Voices | Spoken by [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open voice model by hexgrad, and recorded for this game | Apache 2.0 |
