@@ -1,5 +1,59 @@
 # What has changed
 
+## 2.0.0 (2027-01-02), open beta
+
+No new rules this time: the same game, but faster, and built anew wherever you look closely.
+
+**Ready sooner**
+
+- **The start takes less than half of the time.** With a large factory, on the computer it was measured on: 49 seconds before and about 18 now for the first start after an update, 36 and 12 to 16 for the second, and after some more about 20 and 9 to 14
+- The bar says what is really being done, and no longer guesses
+- What the first start has prepared stays on the disk, about 130 MB, so that the next ones do not have to do it again
+
+**Runs better**
+
+- **Low is a new level.** Shadows of the sun, light through the windows and a shine on metal, and still twice as fast as the old one without a graphics card: 59 pictures a second instead of 30 on the one it was measured on
+- What is too small or behind a wall is no longer drawn, and things far away have simpler shapes: a third of the triangles in the yard
+- **The game keeps up by itself** when the processor is too slow, and not only when the graphics card is. “Eased” beside the FPS says so
+- **Measure this computer:** in the settings, under Graphics. Fifteen seconds, and it says which level fits
+- **Save power on battery,** and limits of 45 and 90 pictures a second
+
+**Machines like real ones**
+
+- **All machines have been built anew up close:** castings with ribs, sheets with joints and hinges, motors with fins, cables and hoses that lead somewhere, chips and oil where they fall. Pillar drill, saw, press, inspection bench, lathe, mill, welding cell, coating booth, moulding machine, benches, conveyors and robots
+- **They move like real ones:** spindles and blades run up and run down, the press comes down quickly and presses slowly, robots speed up and settle
+
+**Looks like a workshop, and less like a toy**
+
+- **The workshop you begin in:** pipes for compressed air, cables, heaters below the roof, rust, mended walls, coats on hooks, oil on the floor
+- **Hall 2 is a modern hall:** strips of light, marked ways, a painted number on the wall
+- Paint that has been used for years, deeper corners, half the haze in the hall, and nights that are dark
+- The quay, the railway bridge, the hills and the towers have been built anew
+- Clouds that look like clouds, and real crowns for the trees on the hills
+
+**Hands, people and the van**
+
+- **Your hands:** leather gloves, relaxed fingers, and boxes that weigh something
+- **People hardly slide over the ground any more.** They turn with their weight, stand on one leg, and wear clothes that have been worked in
+- **The van,** outside and in the cab: real lamps, wheels and hinges, vents, switches and a worn wheel. The lorry and the cars on the road have new lamps and wheels too
+
+**Easier to begin**
+
+- One thing to do at a time in the first minutes, and it is the task that comes first
+- The graphics settings say what each level is for, and the rest is folded away
+
+**Sounds better**
+
+- Motors run up and down, halls and streets change softly when you walk in or out, and machines get quieter while somebody speaks
+- The closest sounds come first when there are many, and a limit holds the loudest moments
+
+**Corrected**
+
+- The words below the drawing at the start were hidden behind the menu
+- **Less is lost on loading:** material that was riding right to a machine and parts on the tray of a machine that has been given other work are still there, and what a customer had in their hands goes to the next shelf with room
+- Pale spots on the arms of some of your people, and black dots on distant firs
+- Messages you had read were shown again at the office computer
+
 ## 1.9.9 (2027-01-01), open beta
 
 **A new look**

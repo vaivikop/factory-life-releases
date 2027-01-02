@@ -15,10 +15,13 @@ Only what was really tried counts as tested. Everything else is an estimate, and
 
 One laptop: Core i7-13620H, 16 GB, Windows 11 build 26300.
 
-| Graphics | Level, 1920 x 1080 | Complete factory |
+Version 2.0.0, a large factory with two halls, pictures a second from the street to the quiet corners:
+
+| Graphics | Level | Large factory |
 |---|---|---|
-| GeForce RTX 4060 Laptop | High | about 140 pictures a second |
-| Intel UHD (13th generation) | Low | about 50, measured in the browser version |
+| GeForce RTX 4060 Laptop | High, 1920 x 1080 | 60 to 135 |
+| Intel UHD (13th generation) | Low, 1280 x 720 | 78 to 142 |
+| Intel UHD (13th generation) | Very low, 1280 x 720 | 95 to 143 |
 
 ## Not tested
 
